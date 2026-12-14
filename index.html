@@ -8,6 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Purple Hwasal">
     <link rel="manifest" href='data:application/manifest+json,{"name":"Purple Hwasal","short_name":"Purple Hwasal","start_url":".","display":"standalone","background_color":"#482e7c","theme_color":"#482e7c"}'>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
     <title>Purple Hwasal — Mounted &amp; Traditional Archery Tracker</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -631,18 +632,113 @@
             <!-- PANEL C: SPEED DRAW                           -->
             <!-- ============================================= -->
             <div id="panel-speed" class="hidden space-y-3.5 step-anim">
+                <details name="sd-entry" id="sd-entry-arrows" class="group bg-white rounded-3xl border-[1.5px] border-purple-200/90 shadow-xs">
+                    <summary aria-expanded="false" class="flex items-center gap-3 p-4 cursor-pointer list-none text-slate-900 rounded-3xl focus-visible:outline-purple-600">
+                        <span class="w-9 h-9 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0"><i aria-hidden="true" class="fa-solid fa-stopwatch"></i></span>
+                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold">Set Arrows Speed Drill</strong><span class="block text-[11px] font-semibold text-purple-700">Fixed arrow count · Measure total time</span></span>
+                        <i aria-hidden="true" class="fa-solid fa-chevron-down text-xs text-purple-500 group-open:rotate-180"></i>
+                    </summary>
+                    <form id="sd-entry-arrows-form" onsubmit="event.preventDefault(); saveRun('speed', 'arrows')" class="mx-4 pb-4 pt-3 border-t border-purple-100 space-y-3">
+                        <div>
+                            <label for="sd-entry-arrows-count" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Number of arrows</label>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" data-sd-setting="arrows" onclick="setSDGoal('arrows', 3)" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">3</button><button type="button" data-sd-setting="arrows" onclick="setSDGoal('arrows', 5)" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">5</button><button type="button" data-sd-setting="arrows" onclick="setSDGoal('arrows', 6)" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">6</button><button type="button" data-sd-setting="arrows" onclick="setSDGoal('arrows', 10)" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">10</button>
+                                <div class="ml-auto flex items-center gap-1">
+                                    <button type="button" data-sd-setting="arrows" onclick="stepSDGoal('arrows', -1)" aria-label="Decrease number of arrows" class="w-9 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-900 font-black text-base disabled:opacity-50">&minus;</button>
+                                    <input id="sd-entry-arrows-count" data-sd-setting="arrows" type="number" min="1" step="1" inputmode="numeric" value="5" required oninput="sdGoalChanged('arrows')" class="w-16 min-w-0 text-center bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                                    <button type="button" data-sd-setting="arrows" onclick="stepSDGoal('arrows', 1)" aria-label="Increase number of arrows" class="w-9 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-900 font-black text-base disabled:opacity-50 bg-purple-600 text-white">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-purple-100/65 border-[1.5px] border-purple-300/85 rounded-2xl p-3.5 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <output id="sd-arrows-display" aria-label="Elapsed time" class="block text-3xl font-black text-purple-950 tracking-tight tabular-nums">0.00s</output>
+                                    <p id="sd-arrows-status" role="status" class="text-[11px] font-semibold text-purple-700">Tap Start when ready</p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" id="sd-arrows-action" onclick="toggleSDClock('arrows')" class="px-4 py-3 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"><span aria-hidden="true"><i class="fa-solid fa-play mr-1"></i></span><span>Start</span></button>
+                                    <button type="button" onclick="resetSDClock('arrows')" aria-label="Reset stopwatch" class="w-10 h-11 rounded-2xl bg-white border border-purple-300 text-slate-600"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+                                </div>
+                            </div>
+                            <div class="pt-2.5 border-t border-purple-200/80 flex flex-wrap items-center justify-between gap-2">
+                                <label for="sd-entry-arrows-time" class="text-[11px] font-extrabold text-slate-700">Or enter total time (sec):</label>
+                                <input id="sd-entry-arrows-time" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 4.65" required class="w-28 text-right bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                                <button type="button" id="sd-arrows-use" onclick="copySDTime()" hidden class="text-xs font-extrabold text-purple-700 underline">Use displayed time</button>
+                            </div>
+                        </div>
+                        <div class="bg-purple-50/50 border border-purple-200 rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2"><label for="sd-entry-arrows-target" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700"><i class="fa-solid fa-bullseye text-purple-600 mr-1"></i>Target</label><button type="button" onclick="addSDTarget('arrows')" class="text-xs font-extrabold text-purple-700">+ Add</button></div>
+                            <select id="sd-entry-arrows-target" onchange="updateManualTarget('arrows')" class="custom-select w-full bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400"><option value="">No Target (Speed Only)</option></select>
+                            <div id="sd-entry-arrows-score-row" hidden><label id="sd-entry-arrows-score-label" for="sd-entry-arrows-score" class="block text-[11px] font-extrabold text-slate-700 mb-1">Hits (optional)</label>
+                                <input id="sd-entry-arrows-score" type="number" min="0" step="1" inputmode="numeric" class="w-full min-w-0 bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400"></div>
+                        </div>
+                        <button type="submit" id="sd-arrows-save" class="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-xs"><i class="fa-solid fa-check-circle mr-1"></i> Save Set Arrows Speed Drill</button>
+                    </form>
+                </details>
+                <details name="sd-entry" id="sd-entry-timer" class="group bg-white rounded-3xl border-[1.5px] border-purple-200/90 shadow-xs">
+                    <summary aria-expanded="false" class="flex items-center gap-3 p-4 cursor-pointer list-none text-slate-900 rounded-3xl focus-visible:outline-purple-600">
+                        <span class="w-9 h-9 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0"><i aria-hidden="true" class="fa-solid fa-hourglass-half"></i></span>
+                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold">Set Timer Speed Drill</strong><span class="block text-[11px] font-semibold text-purple-700">Countdown timer · Count arrows shot</span></span>
+                        <i aria-hidden="true" class="fa-solid fa-chevron-down text-xs text-purple-500 group-open:rotate-180"></i>
+                    </summary>
+                    <form id="sd-entry-timer-form" onsubmit="event.preventDefault(); saveRun('speed', 'timer')" class="mx-4 pb-4 pt-3 border-t border-purple-100 space-y-3">
+                        <div>
+                            <label for="sd-entry-timer-time" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Set timer duration (sec)</label>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 5)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">5s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 10)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">10s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 15)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">15s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 20)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">20s</button>
+                                <div class="ml-auto flex items-center gap-1">
+                                    <button type="button" data-sd-setting="timer" onclick="stepSDGoal('timer', -1)" aria-label="Decrease set timer duration (sec)" class="w-9 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-900 font-black text-base disabled:opacity-50">&minus;</button>
+                                    <input id="sd-entry-timer-time" data-sd-setting="timer" type="number" min="0.01" step="0.01" inputmode="decimal" value="10" required oninput="sdGoalChanged('timer')" class="w-16 max-[419px]:w-14 min-w-0 text-center bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                                    <button type="button" data-sd-setting="timer" onclick="stepSDGoal('timer', 1)" aria-label="Increase set timer duration (sec)" class="w-9 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-900 font-black text-base disabled:opacity-50 bg-purple-600 text-white">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-purple-100/65 border-[1.5px] border-purple-300/85 rounded-2xl p-3.5 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <output id="sd-timer-display" aria-label="Remaining time" class="block text-3xl font-black text-purple-950 tracking-tight tabular-nums">10.00s</output>
+                                    <p id="sd-timer-status" role="status" class="text-[11px] font-semibold text-purple-700">Tap Start to begin countdown</p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" id="sd-timer-action" onclick="toggleSDClock('timer')" class="px-4 py-3 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"><span aria-hidden="true"><i class="fa-solid fa-play mr-1"></i></span><span>Start</span></button>
+                                    <button type="button" onclick="resetSDClock('timer')" aria-label="Reset countdown" class="w-10 h-11 rounded-2xl bg-white border border-purple-300 text-slate-600"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="bg-purple-50/50 border border-purple-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+                            <label for="sd-entry-timer-count" class="text-xs font-extrabold text-slate-700">Arrows Shot within Time:</label>
+                            <input id="sd-entry-timer-count" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 6" required class="w-24 text-right bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        </div>
+                        <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-600"><input id="sd-timer-manual" type="checkbox" onchange="sdManualModeChanged()" class="accent-purple-600"> Log a previously completed session manually</label>
+                        <div class="bg-purple-50/50 border border-purple-200 rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2"><label for="sd-entry-timer-target" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700"><i class="fa-solid fa-bullseye text-purple-600 mr-1"></i>Target</label><button type="button" onclick="addSDTarget('timer')" class="text-xs font-extrabold text-purple-700">+ Add</button></div>
+                            <select id="sd-entry-timer-target" onchange="updateManualTarget('timer')" class="custom-select w-full bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400"><option value="">No Target (Speed Only)</option></select>
+                            <div id="sd-entry-timer-score-row" hidden><label id="sd-entry-timer-score-label" for="sd-entry-timer-score" class="block text-[11px] font-extrabold text-slate-700 mb-1">Hits (optional)</label>
+                                <input id="sd-entry-timer-score" type="number" min="0" step="1" inputmode="numeric" class="w-full min-w-0 bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400"></div>
+                        </div>
+                        <button type="submit" id="sd-timer-save" class="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-xs"><i class="fa-solid fa-check-circle mr-1"></i> Save Set Timer Speed Drill</button>
+                    </form>
+                </details>
+                <details name="sd-entry" id="sd-original" hidden class="group bg-white rounded-3xl border-[1.5px] border-purple-200/90 shadow-xs">
+                    <summary aria-expanded="false" class="flex items-center gap-3 p-4 cursor-pointer list-none text-purple-950 rounded-3xl focus-visible:outline-purple-600">
+                        <span class="w-9 h-9 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0"><i aria-hidden="true" class="fa-solid fa-stopwatch"></i></span>
+                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold"><span id="sd-original-title">Stopwatch</span></strong><span class="block text-[11px] font-semibold text-slate-500">Speed Draw Drill</span></span>
+                        <i aria-hidden="true" class="fa-solid fa-chevron-down text-xs text-purple-500 group-open:rotate-180"></i>
+                    </summary>
                 <div class="bg-white rounded-3xl p-4 border-[1.5px] border-purple-200/90 shadow-xs space-y-3.5">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                             <i class="fa-solid fa-stopwatch text-purple-500"></i>
-                            <span>Speed Draw Drill</span>
+                            <span id="sd-heading">Speed Draw Drill</span>
                         </span>
                         <span id="sd-pace-badge" class="text-[11px] font-extrabold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">0.00s / arrow</span>
                     </div>
 
                     <!-- Stopwatch + Manual Time Entry -->
                     <div class="bg-purple-100/65 border-[1.5px] border-purple-300/85 rounded-2xl p-3.5 space-y-3">
-                        <div class="flex items-center justify-between gap-2">
+                        <div id="sd-stopwatch-controls" class="flex items-center justify-between gap-2">
                             <div>
                                 <span id="sw-display" class="text-3xl font-black text-purple-950 tracking-tight block leading-none">0.00s</span>
                                 <span id="sw-sub" class="text-[11px] font-semibold text-purple-700 block mt-1">Tap Start when ready</span>
@@ -679,10 +775,20 @@
                         </div>
                     </div>
 
+                    <div id="sd-record-fields" hidden class="space-y-2">
+                        <label for="sd-record-target" class="block text-xs font-extrabold text-slate-700">Recorded target</label>
+                        <select id="sd-record-target" onchange="updateRecordedSpeedTarget(true)" class="custom-select w-full bg-white border border-purple-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800"></select>
+                        <div id="sd-record-score-row" hidden>
+                            <label for="sd-record-score" id="sd-record-score-label" class="block text-xs font-extrabold text-slate-700 mb-1">Hits (optional)</label>
+                            <input type="number" id="sd-record-score" min="0" step="1" class="w-28 bg-white border border-purple-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+                        </div>
+                    </div>
+
                     <button type="button" id="sd-save-btn" onclick="saveRun('speed')" class="w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs shadow-sm active:scale-[0.99] transition">
                         <i class="fa-solid fa-check-circle mr-1"></i> Save Speed Draw Drill
                     </button>
                 </div>
+                </details>
             </div>
 
             <!-- Optional Run Notes Field -->
@@ -1366,7 +1472,45 @@
         }
 
         function setEditingRunState(runId) {
+            const leavingSpeedEdit = !!speedEditSession;
+            if (leavingSpeedEdit) {
+                document.querySelectorAll('option[data-speed-record-option]').forEach(option => option.remove());
+                for (const [id, value] of Object.entries(speedEditSession.fields)) {
+                    document.getElementById(id).value = value;
+                }
+                populateTrackDropdown();
+                populateHorseDropdown();
+                document.getElementById('hb-track').value = speedEditSession.track;
+                document.getElementById('hb-horse').value = speedEditSession.horse;
+                setRunHand(speedEditSession.hand);
+                speedEditSession = null;
+                resetStopwatch();
+                setArrowCount(5);
+            }
             editingRunId = runId;
+            const record = runId === null ? null : state.runs.find(r => r.id === runId);
+            const speedEdit = record?.discipline === 'speed';
+            if (speedEdit || leavingSpeedEdit) {
+                for (const mode of ['arrows', 'timer']) {
+                    document.getElementById('sd-entry-' + mode).hidden = speedEdit;
+                }
+                document.getElementById('sd-original-title').textContent = speedEdit ? 'Edit saved record' : 'Stopwatch';
+                document.getElementById('sd-original').hidden = !speedEdit;
+                document.getElementById('sd-original').open = speedEdit;
+            }
+            if (speedEdit) {
+                const ids = [...Object.values(speedRecordSelects), 'log-date', 'log-notes'];
+                speedEditSession = {
+                    fields: Object.fromEntries(ids.map(id => [id, document.getElementById(id).value])),
+                    hand: runHand,
+                    track: document.getElementById('hb-track').value,
+                    horse: document.getElementById('hb-horse').value
+                };
+            }
+            document.getElementById('sd-heading').textContent = speedEdit ? speedModeLabel(record) + ' · Edit Record' : 'Speed Draw Drill';
+            document.getElementById('sd-record-fields').hidden = !speedEdit;
+            document.getElementById('sd-stopwatch-controls').classList.toggle('hidden', speedEdit);
+            document.querySelector('label[for="sd-manual-time"]').textContent = speedEdit ? 'Recorded time (sec):' : 'Or enter total time (sec):';
             const isEdit = runId !== null;
             const hbBtn = document.getElementById('hb-save-btn');
             const grBtn = document.getElementById('gr-save-btn');
@@ -1384,6 +1528,10 @@
 
         window.switchTab = function(tab) {
             collapseSessionDrawer();
+            if (tab !== 'log' && activeDiscipline === 'speed') {
+                resetStopwatch();
+                clearManualSpeedRecords();
+            }
             if (tab !== 'log' && editingRunId !== null) {
                 setEditingRunState(null);
             }
@@ -1449,46 +1597,42 @@
         };
 
         window.repeatLastRunInLog = function() {
-            const myRuns = state.runs.filter(r => (r.archer || state.activeArcher) === state.activeArcher);
-            const last = myRuns[0] || state.runs[0];
+            const last = state.runs.find(r => r.archer === state.activeArcher);
             if (!last) {
-                openLogWithMode('horseback');
+                showToast('No saved runs for ' + state.activeArcher + ' yet');
                 return;
             }
             openLogWithMode(last.discipline || 'horseback');
-            if (last.hand) setRunHand(last.hand);
-            if (last.event && state.events.includes(last.event)) document.getElementById('log-event').value = last.event;
-            if (last.venue && state.venues.includes(last.venue)) {
-                document.getElementById('log-venue').value = last.venue;
-                populateHorseDropdown();
-                populateTrackDropdown();
-            }
-            if (last.drawStyle && state.drawStyles.includes(last.drawStyle)) {
-                document.getElementById('log-draw-style').value = last.drawStyle;
-            }
-            if (last.bow && state.bows.includes(last.bow)) {
-                document.getElementById('log-bow').value = last.bow;
-            }
-            if (last.quiver && state.quivers.includes(last.quiver)) {
-                document.getElementById('log-quiver').value = last.quiver;
-            }
-            if (last.arrows && state.arrows.includes(last.arrows)) {
-                document.getElementById('log-arrows').value = last.arrows;
-            }
+            setRunHand(last.hand || 'RH');
+            document.getElementById('log-event').value = last.event ?? '';
+            document.getElementById('log-venue').value = last.venue ?? '';
+            populateHorseDropdown();
+            populateTrackDropdown();
+            document.getElementById('log-draw-style').value = last.drawStyle ?? '';
+            document.getElementById('log-bow').value = last.bow ?? '';
+            document.getElementById('log-quiver').value = last.quiver ?? '';
+            document.getElementById('log-arrows').value = last.arrows ?? '';
+            document.getElementById('log-notes').value = '';
             if (last.discipline === 'horseback') {
-                if (last.track) document.getElementById('hb-track').value = last.track;
-                if (last.horse) document.getElementById('hb-horse').value = last.horse;
+                document.getElementById('hb-track').value = last.track ?? '';
+                document.getElementById('hb-horse').value = last.horse ?? '';
                 handleHbTrackChange();
             } else if (last.discipline === 'ground') {
-                if (last.distance) document.getElementById('gr-dist').value = last.distance;
-                if (last.targetType) document.getElementById('gr-target').value = last.targetType;
+                document.getElementById('gr-dist').value = last.distance ?? '';
                 handleGroundDistChange();
+                if (last.targetType) document.getElementById('gr-target').value = last.targetType;
+                handleGroundTargetChange();
             } else if (last.discipline === 'speed') {
-                if (last.arrowsCount) setArrowCount(last.arrowsCount);
+                resetStopwatch();
+                openManualSpeedRecord(last);
             }
             updateSessionSummary();
             showToast('Loaded setup from last run');
         };
+
+        function speedModeLabel(r) {
+            return r.speedMode === 'timer' ? 'Set Timer' : 'Set Arrows';
+        }
 
         function formatRunCompact(r) {
             if (r.discipline === 'horseback') {
@@ -1523,8 +1667,8 @@
                 return {
                     badge: 'bg-indigo-100 text-indigo-800',
                     icon: 'fa-stopwatch',
-                    modeResult: `Speed Draw · ${r.secPerArrow}s/arrow (${r.time}s)`,
-                    title: `Speed · ${r.drawStyle || 'Thumb Draw'}`,
+                    modeResult: `Speed Draw · ${speedModeLabel(r)} · ${r.secPerArrow}s/arrow (${r.time}s)`,
+                    title: `${speedModeLabel(r)} · ${r.drawStyle || 'Thumb Draw'}`,
                     details: `${r.drawStyle || 'Thumb Draw'} · ${r.arrowsCount} Arrows · ${r.date} (${r.hand || 'RH'})`,
                     main: `${r.secPerArrow}s/arr`,
                     sub: `${r.arrowsCount} arr (${r.time}s)`
@@ -1616,6 +1760,13 @@
         };
 
         window.selectDiscipline = function(disc) {
+            if (activeDiscipline !== disc && (activeDiscipline === 'speed' || disc === 'speed')) {
+                if (editingRunId !== null) setEditingRunState(null);
+                if (activeDiscipline === 'speed') {
+                    resetStopwatch();
+                    clearManualSpeedRecords();
+                }
+            }
             activeDiscipline = disc;
             ['horseback', 'ground', 'speed'].forEach(d => {
                 const panel = document.getElementById(`panel-${d}`);
@@ -2192,15 +2343,16 @@
         };
 
         function getActiveSpeedSeconds() {
-            const manual = parseFloat(document.getElementById('sd-manual-time')?.value);
-            if (!isNaN(manual) && manual > 0) return manual;
+            const manual = document.getElementById('sd-manual-time');
+            if (!manual.validity.valid) return NaN;
+            if (manual.value !== '') return manual.valueAsNumber;
             return swElapsedMs > 0 ? Math.round((swElapsedMs / 1000) * 100) / 100 : 0;
         }
 
         window.updateSpeedPace = function() {
-            const count = Math.max(1, parseInt(document.getElementById('sd-arrow-count')?.value, 10) || 1);
+            const count = document.getElementById('sd-arrow-count').valueAsNumber;
             const secs = getActiveSpeedSeconds();
-            const pace = secs > 0 ? (secs / count).toFixed(2) : '0.00';
+            const pace = Number.isFinite(secs) && secs > 0 && Number.isSafeInteger(count) && count > 0 ? (secs / count).toFixed(2) : '0.00';
             document.getElementById('sd-pace-badge').textContent = `${pace}s / arrow`;
         };
 
@@ -2254,16 +2406,252 @@
 
         window.handleManualSpeedTime = function() {
             if (swRunning) toggleStopwatch();
-            const val = parseFloat(document.getElementById('sd-manual-time').value);
-            if (!isNaN(val) && val > 0) {
-                document.getElementById('sw-display').textContent = `${val.toFixed(2)}s`;
-                document.getElementById('sw-sub').textContent = 'Manual time entered';
-            }
+            swElapsedMs = 0;
+            const val = getActiveSpeedSeconds();
+            const valid = Number.isFinite(val) && val > 0;
+            document.getElementById('sw-display').textContent = valid ? `${val.toFixed(2)}s` : '0.00s';
+            document.getElementById('sw-sub').textContent = valid ? 'Manual time entered' : 'Tap Start when ready';
             updateSpeedPace();
         };
 
+        const speedRecordSelects = {
+            event: 'log-event', venue: 'log-venue', drawStyle: 'log-draw-style',
+            bow: 'log-bow', quiver: 'log-quiver', arrows: 'log-arrows'
+        };
+        let speedEditSession = null;
+
+        function manualField(mode, field) {
+            return document.getElementById('sd-entry-' + mode + '-' + field);
+        }
+
+        // General-purpose on-screen clocks. Results are entered/confirmed by the user.
+        const sdClocks = {
+            arrows: { phase: 'idle', value: 0, anchor: 0, job: null },
+            timer: { phase: 'idle', value: 10000, anchor: 0, job: null }
+        };
+        let sdAudio = null;
+        let sdTransientTargets = new Set();
+        const sdEl = (mode, part) => document.getElementById('sd-' + mode + '-' + part);
+        const sdGoal = mode => manualField(mode, mode === 'arrows' ? 'count' : 'time');
+        const sdLocked = mode => ['running', 'paused'].includes(sdClocks[mode].phase);
+        const sdAnyRunning = () => Object.values(sdClocks).some(c => c.phase === 'running');
+        const sdOther = mode => mode === 'arrows' ? 'timer' : 'arrows';
+        const sdManual = () => document.getElementById('sd-timer-manual').checked;
+        function sdValidGoal(mode) {
+            const field = sdGoal(mode), n = field.valueAsNumber;
+            return field.validity.valid && Number.isFinite(n) && n > 0 && (mode === 'arrows' ? Number.isSafeInteger(n) : Number.isSafeInteger(Math.round(n * 1000)) && n === Number(n.toFixed(2)));
+        }
+        function sdStopJob(mode) {
+            const c = sdClocks[mode];
+            if (c.job !== null) clearInterval(c.job);
+            c.job = null;
+        }
+        function sdEnableAudio() {
+            try {
+                const Audio = window.AudioContext || window.webkitAudioContext;
+                if (!Audio) return;
+                sdAudio ??= new Audio();
+                if (sdAudio.state !== 'running') sdAudio.resume().catch(() => {});
+            } catch { /* Visual completion remains available. */ }
+        }
+        function sdChime() {
+            try {
+                if (sdAudio?.state !== 'running') return;
+                const tone = sdAudio.createOscillator(), gain = sdAudio.createGain(), now = sdAudio.currentTime;
+                tone.frequency.value = 660;
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(0.06, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+                tone.connect(gain).connect(sdAudio.destination);
+                tone.onended = () => { tone.disconnect(); gain.disconnect(); };
+                tone.start(now); tone.stop(now + 0.19);
+            } catch { /* Audio is optional. */ }
+        }
+        function sdRender(mode) {
+            const c = sdClocks[mode], running = c.phase === 'running', paused = c.phase === 'paused', done = c.phase === 'done';
+            const valid = sdValidGoal(mode);
+            const manual = mode === 'timer' && sdManual();
+            const value = mode === 'timer' ? Math.ceil(Math.max(0, c.value) / 10) / 100 : Math.round(c.value / 10) / 100;
+            sdEl(mode, 'display').textContent = mode === 'timer' && c.phase === 'idle' && !valid ? '—' : value.toFixed(2) + 's';
+            const status = done ? "Time’s up" : running ? 'Running' : paused ? (mode === 'arrows' ? 'Stopped — use or enter time' : 'Paused') : manual ? 'Enter a completed session' : mode === 'arrows' ? 'Tap Start when ready' : 'Tap Start to begin countdown';
+            if (sdEl(mode, 'status').textContent !== status) sdEl(mode, 'status').textContent = status;
+            const action = sdEl(mode, 'action');
+            action.firstElementChild.hidden = running || paused;
+            action.lastElementChild.textContent = running ? (mode === 'arrows' ? 'Stop' : 'Pause') : paused ? 'Resume' : done ? 'Start again' : 'Start';
+            action.disabled = manual || sdClocks[sdOther(mode)].phase === 'running' || (!running && !paused && !valid);
+            document.querySelectorAll('[data-sd-setting="' + mode + '"]').forEach(el => el.disabled = running || paused || (mode === 'timer' && done));
+            sdEl(mode, 'save').disabled = running || (mode === 'timer' && !manual && !done);
+            if (mode === 'arrows') {
+                sdEl(mode, 'use').hidden = !paused || value <= 0;
+                manualField(mode, 'time').disabled = running;
+            } else {
+                manualField(mode, 'count').disabled = !manual && !done;
+                document.getElementById('sd-timer-manual').disabled = running || paused;
+            }
+        }
+        function sdTick(mode) {
+            const c = sdClocks[mode];
+            if (c.phase !== 'running') return;
+            const now = performance.now();
+            c.value = mode === 'timer' ? Math.max(0, c.anchor - now) : Math.max(0, now - c.anchor);
+            if (mode === 'timer' && c.value <= 0) {
+                c.phase = 'done'; sdStopJob(mode); sdChime();
+                sdRender(sdOther(mode));
+            }
+            sdRender(mode);
+        }
+        window.toggleSDClock = function(mode) {
+            const c = sdClocks[mode];
+            if (mode === 'timer' && sdManual()) return;
+            if (c.phase === 'running') {
+                sdTick(mode);
+                if (c.phase === 'running') { c.phase = 'paused'; sdStopJob(mode); }
+            } else {
+                if (sdClocks[sdOther(mode)].phase === 'running' || swRunning) { showToast('Stop or reset the other clock first'); return; }
+                if (c.phase !== 'paused' && !sdValidGoal(mode)) { sdGoal(mode).reportValidity(); return; }
+                if (c.phase !== 'paused') {
+                    c.value = mode === 'timer' ? Math.round(sdGoal(mode).valueAsNumber * 1000) : 0;
+                    if (mode === 'timer') manualField(mode, 'count').value = '';
+                    else manualField(mode, 'time').value = '';
+                    manualField(mode, 'score').value = '';
+                }
+                if (mode === 'timer') sdEnableAudio();
+                const now = performance.now();
+                c.anchor = mode === 'timer' ? now + c.value : now - c.value;
+                c.phase = 'running'; sdStopJob(mode);
+                c.job = setInterval(() => sdTick(mode), 30);
+                // No previous time is carried into a newly resumed measurement.
+                if (mode === 'arrows') manualField(mode, 'time').value = '';
+            }
+            sdRender(mode); sdRender(sdOther(mode));
+        };
+        function resetSDClock(mode, clearResult = true) {
+            const c = sdClocks[mode]; sdStopJob(mode);
+            c.phase = 'idle'; c.anchor = 0;
+            c.value = mode === 'timer' && sdValidGoal(mode) ? Math.round(sdGoal(mode).valueAsNumber * 1000) : 0;
+            if (clearResult) {
+                manualField(mode, mode === 'arrows' ? 'time' : 'count').value = '';
+                manualField(mode, 'score').value = '';
+            }
+            sdRender(mode); sdRender(sdOther(mode));
+        }
+        window.resetSDClock = resetSDClock;
+        window.sdGoalChanged = function(mode) {
+            if (sdLocked(mode) || (mode === 'timer' && sdClocks.timer.phase === 'done')) return;
+            resetSDClock(mode, true);
+        };
+        window.setSDGoal = function(mode, n) {
+            if (sdLocked(mode) || (mode === 'timer' && sdClocks.timer.phase === 'done')) return;
+            sdGoal(mode).value = n; sdGoalChanged(mode);
+        };
+        window.stepSDGoal = function(mode, delta) {
+            const n = sdGoal(mode).valueAsNumber;
+            setSDGoal(mode, Math.max(mode === 'arrows' ? 1 : 0.01, Number(((Number.isFinite(n) ? n : 0) + delta).toFixed(2))));
+        };
+        window.copySDTime = function() {
+            const c = sdClocks.arrows;
+            if (c.phase !== 'paused' || c.value <= 0) return;
+            manualField('arrows', 'time').value = (Math.round(c.value / 10) / 100).toFixed(2);
+        };
+        window.sdManualModeChanged = function() { resetSDClock('timer'); };
+        document.addEventListener('visibilitychange', () => { for (const mode of ['arrows','timer']) sdTick(mode); });
+        window.addEventListener('pagehide', () => { for (const mode of ['arrows','timer']) { sdStopJob(mode); sdClocks[mode].phase = 'idle'; } });
+        window.addEventListener('pageshow', () => { for (const mode of ['arrows','timer']) if (sdClocks[mode].phase === 'idle') resetSDClock(mode, false); });
+
+        function populateSDTargets(mode, selected = manualField(mode, 'target').value) {
+            const select = manualField(mode, 'target');
+            const targets = new Set(['5pt Target', ...state.otherTargets, ...sdTransientTargets, ...state.runs.filter(r => r.discipline === 'speed').map(r => r.targetType).filter(Boolean)]);
+            if (selected) targets.add(selected);
+            select.replaceChildren(new Option('No Target (Speed Only)', ''), ...Array.from(targets, name => new Option(name, name)));
+            select.value = selected || '';
+        }
+        window.addSDTarget = function(mode) {
+            const value = prompt('New target name:')?.trim();
+            if (!value) return;
+            sdTransientTargets.add(value);
+            populateSDTargets(mode, value);
+            populateSDTargets(sdOther(mode));
+            updateManualTarget(mode);
+        };
+        function updateManualTarget(mode) {
+            const target = manualField(mode, 'target').value.trim();
+            manualField(mode, 'score-row').hidden = !target;
+            manualField(mode, 'score-label').textContent = target === '5pt Target' ? 'Points (optional)' : 'Hits (optional)';
+            manualField(mode, 'score').value = '';
+        }
+        window.updateManualTarget = updateManualTarget;
+        function clearManualSpeedRecords() {
+            for (const mode of ['arrows', 'timer']) {
+                manualField(mode, 'form').reset();
+                populateSDTargets(mode, '');
+                updateManualTarget(mode);
+                document.getElementById('sd-entry-' + mode).open = false;
+                resetSDClock(mode);
+            }
+        }
+        function openManualSpeedRecord(setup) {
+            clearManualSpeedRecords();
+            const mode = setup.speedMode === 'timer' ? 'timer' : 'arrows';
+            if (mode === 'timer') manualField(mode, 'time').value = setup.time ?? 10;
+            else manualField(mode, 'count').value = setup.arrowsCount ?? 5;
+            resetSDClock(mode);
+            populateSDTargets(mode, setup.targetType ?? '');
+            updateManualTarget(mode);
+            document.getElementById('sd-entry-' + mode).open = true;
+        }
+        document.querySelectorAll('#panel-speed details').forEach(card => {
+            const heading = card.querySelector('summary');
+            heading.addEventListener('click', event => {
+                if (swRunning || sdAnyRunning()) {
+                    event.preventDefault();
+                    showToast('Stop, pause or reset the clock first');
+                }
+            });
+            card.addEventListener('toggle', () => {
+                heading.setAttribute('aria-expanded', String(card.open));
+                if (card.open && card.id !== 'sd-original') {
+                    const mode = card.id.endsWith('timer') ? 'timer' : 'arrows';
+                    populateSDTargets(mode);
+                    sdRender(mode);
+                }
+            });
+        });
+
+        function updateRecordedSpeedTarget(clearScore) {
+            const target = document.getElementById('sd-record-target').value;
+            document.getElementById('sd-record-score-row').hidden = !target;
+            document.getElementById('sd-record-score-label').textContent = target === '5pt Target' ? 'Points (optional)' : 'Hits (optional)';
+            if (clearScore) document.getElementById('sd-record-score').value = '';
+        }
+
+        // Keep discontinued or empty metadata selectable while its saved record is open.
+        function loadSpeedRecord(record) {
+            for (const [field, id] of Object.entries(speedRecordSelects)) {
+                const select = document.getElementById(id);
+                const value = record[field] ?? '';
+                if (![...select.options].some(option => option.value === value)) {
+                    const option = new Option(value || '—', value);
+                    option.dataset.speedRecordOption = '';
+                    select.add(option);
+                }
+                select.value = value;
+            }
+            const target = document.getElementById('sd-record-target');
+            target.replaceChildren(new Option('No Target (Speed Only)', ''));
+            for (const name of new Set(['5pt Target', ...state.otherTargets, record.targetType])) {
+                if (name) target.add(new Option(name, name));
+            }
+            target.value = record.targetType || '';
+            updateRecordedSpeedTarget(false);
+            document.getElementById('sd-record-score').value = record.rawPts ?? '';
+            resetStopwatch();
+            document.getElementById('sd-arrow-count').value = record.arrowsCount ?? '';
+            document.getElementById('sd-manual-time').value = record.time ?? '';
+            updateSpeedPace();
+        }
+
         // --- SAVE RUN ---
-        window.saveRun = function(discipline) {
+        window.saveRun = function(discipline, manualMode = null) {
             const getVal = (id, fallback = '') => document.getElementById(id)?.value ?? fallback;
             const date = getVal('log-date').trim() || getTodayYYMMDD();
             const eventName = getVal('log-event');
@@ -2289,6 +2677,7 @@
                 notes
             };
 
+            const wasEditingSpeed = discipline === 'speed' && editingRunId !== null;
             let savedRun = null;
 
             if (discipline === 'horseback') {
@@ -2394,15 +2783,46 @@
                     };
                 }
             } else if (discipline === 'speed') {
-                const arrowsCount = Math.max(1, parseInt(getVal('sd-arrow-count'), 10) || 5);
-                const secs = getActiveSpeedSeconds();
-                if (secs <= 0) {
-                    showToast('Start timer or enter time first');
+                if (manualMode && (editingRunId !== null || !['arrows', 'timer'].includes(manualMode))) return;
+                if (manualMode && (sdAnyRunning() || swRunning)) { showToast('Stop or pause the active clock first'); return; }
+                if (manualMode === 'timer' && !sdManual() && sdClocks.timer.phase !== 'done') { showToast('Finish the countdown or select manual record'); return; }
+                const countInput = manualMode ? manualField(manualMode, 'count') : document.getElementById('sd-arrow-count');
+                const arrowsCount = countInput.valueAsNumber;
+                if (!Number.isSafeInteger(arrowsCount) || arrowsCount <= 0) {
+                    showToast('Enter a positive whole number of arrows');
+                    return;
+                }
+                const secs = manualMode ? manualField(manualMode, 'time').valueAsNumber : getActiveSpeedSeconds();
+                if (!Number.isFinite(secs) || secs <= 0 || secs !== Number(secs.toFixed(2))) {
+                    showToast('Enter a positive time in seconds (up to two decimal places)');
                     return;
                 }
 
+                const previous = editingRunId === null ? null : state.runs.find(r => r.id === editingRunId);
+                if (editingRunId !== null && previous?.discipline !== 'speed') {
+                    showToast('Reopen this record from History');
+                    return;
+                }
+                const metadata = previous ? { ...previous } : { ...baseRun, speedMode: manualMode || 'arrows' };
+                if (previous) {
+                    for (const field of ['date', 'hand', 'event', 'venue', 'drawStyle', 'bow', 'quiver', 'arrows', 'notes']) {
+                        if ((previous[field] ?? '') !== baseRun[field]) metadata[field] = baseRun[field];
+                    }
+                }
+                if (previous || manualMode) {
+                    const targetType = manualMode ? manualField(manualMode, 'target').value.trim() : getVal('sd-record-target');
+                    const score = manualMode ? manualField(manualMode, 'score') : document.getElementById('sd-record-score');
+                    const rawPts = targetType && score.value !== '' ? score.valueAsNumber : null;
+                    const maxScore = (targetType === '5pt Target' ? 5 : 1) * arrowsCount;
+                    if (targetType && (!score.validity.valid || (rawPts !== null && (!Number.isSafeInteger(rawPts) || rawPts < 0 || rawPts > maxScore)))) {
+                        showToast('Enter a whole score from 0 to ' + maxScore);
+                        return;
+                    }
+                    if (!previous || (previous.targetType ?? '') !== targetType) metadata.targetType = targetType;
+                    if (!previous || (previous.rawPts ?? null) !== rawPts || targetType) metadata.rawPts = rawPts;
+                }
                 savedRun = {
-                    ...baseRun,
+                    ...metadata,
                     arrowsCount,
                     time: +secs.toFixed(2),
                     secPerArrow: +(secs / arrowsCount).toFixed(2)
@@ -2420,17 +2840,19 @@
             }
 
             const notesEl = document.getElementById('log-notes');
-            if (notesEl) notesEl.value = '';
+            if (notesEl && !wasEditingSpeed) notesEl.value = '';
             saveState();
             switchTab('home');
             openRunSavedModal(savedRun);
         };
 
         let lastSavedDiscipline = 'horseback';
+        let lastSpeedSetup = null;
 
         function openRunSavedModal(run) {
             if (!run) return;
             lastSavedDiscipline = run.discipline || 'horseback';
+            lastSpeedSetup = run.discipline === 'speed' ? run : null;
 
             const discLabelEl = document.getElementById('saved-modal-discipline');
             const headlineEl = document.getElementById('saved-modal-headline');
@@ -2472,11 +2894,19 @@
                 }
                 timeEl.textContent = run.time ? `${run.time}s` : 'Untimed round';
             } else {
-                discLabelEl.textContent = 'Speed Draw Drill';
+                discLabelEl.textContent = 'Speed Draw · ' + speedModeLabel(run);
                 headlineEl.textContent = `${run.drawStyle || 'Thumb Draw'} · ${run.arrowsCount} Arrows`;
                 scoreLblEl.textContent = 'Pace';
                 scoreEl.textContent = `${run.secPerArrow}s/arr`;
-                targetEl.textContent = `${run.arrowsCount} arrows timed`;
+                const target = run.targetType;
+                if (target && run.rawPts != null) {
+                    const score = target === '5pt Target'
+                        ? `${run.rawPts} pts`
+                        : `${run.rawPts}/${run.arrowsCount} hits (${Math.round(100 * run.rawPts / run.arrowsCount)}%)`;
+                    targetEl.textContent = `${target} · ${score}`;
+                } else {
+                    targetEl.textContent = target || `${run.arrowsCount} arrows timed`;
+                }
                 timeEl.textContent = `${run.time}s total`;
             }
 
@@ -2493,6 +2923,7 @@
         window.logAnotherRun = function() {
             closeRunSavedModal();
             openLogWithMode(lastSavedDiscipline);
+            if (lastSpeedSetup) openManualSpeedRecord(lastSpeedSetup);
             if (lastSavedDiscipline === 'horseback' && hbSeriesMode === 'series') {
                 if (hbSeriesRunNum < 6) {
                     hbSeriesRunNum += 1;
@@ -2943,9 +3374,7 @@
                 document.getElementById('gr-opt-time').value = r.time != null ? r.time : '';
                 updateGroundSummary();
             } else if (r.discipline === 'speed') {
-                document.getElementById('sd-arrow-count').value = r.arrowsCount ?? 5;
-                document.getElementById('sd-manual-time').value = r.time != null ? r.time : '';
-                updateSpeedPace();
+                loadSpeedRecord(r);
             }
 
             updateSessionSummary();
@@ -3376,15 +3805,21 @@
         };
 
         window.exportRunsCsv = function() {
-            const headers = ['Date', 'Archer', 'Discipline', 'Venue', 'Session', 'Track_or_Dist', 'Horse', 'Target', 'Hand', 'DrawStyle', 'Bow', 'Quiver', 'Arrows', 'RawPts', 'TotalScore', 'TimeSec', 'Notes'];
-            const rows = state.runs.map(r => [
+            const csvRow = values => values.map(value => {
+                const text = String(value ?? '');
+                return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+            }).join(',');
+            const headers = ['Date', 'Archer', 'Discipline', 'Venue', 'Session', 'Track_or_Dist', 'Horse', 'Target', 'Hand', 'DrawStyle', 'Bow', 'Quiver', 'Arrows', 'RawPts', 'TotalScore', 'TimeSec', 'Notes', 'SpeedMode', 'ArrowsCount'];
+            const rows = state.runs.map(r => csvRow([
                 r.date, r.archer || state.activeArcher, r.discipline, r.venue || '', r.event || '',
                 r.track || r.distance || '', r.horse || '', r.targetType || '',
                 r.hand || 'RH', r.drawStyle || '', r.bow || '', r.quiver || '', r.arrows || '',
                 r.rawPts ?? r.scoreVal ?? '', r.totalScore ?? r.secPerArrow ?? '', r.time ?? '',
-                `"${String(r.notes || '').replace(/"/g, '""')}"`
-            ].join(','));
-            const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+                r.notes || '',
+                r.discipline === 'speed' ? (r.speedMode === 'timer' ? 'timer' : 'arrows') : '',
+                r.discipline === 'speed' ? r.arrowsCount ?? '' : ''
+            ]));
+            const blob = new Blob([[csvRow(headers), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -3452,6 +3887,7 @@
         }
 
         initApp();
+        clearManualSpeedRecords();
     </script>
 </body>
 </html>
