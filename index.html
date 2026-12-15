@@ -1414,8 +1414,7 @@
 
         function loadState() {
             try {
-                // Purge legacy key so old personal data never auto-loads
-                localStorage.removeItem('purple_hwasal_unified_v1');
+                // Read only the current format. Leave older data untouched.
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     return normalizeAndMigrateState(JSON.parse(raw));

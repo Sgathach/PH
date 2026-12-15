@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#402567">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <title>Clock</title>
+    <style>
+        * { box-sizing: border-box; }
+        :root { color-scheme: light; font-family: Inter, "Segoe UI", sans-serif; color: #2e2042; background: #f8f6fb; }
+        body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 20px; }
+        main { width: min(100%, 29rem); padding: clamp(20px,5vw,36px); border: 1px solid #e4dcef; border-radius: 24px; background: white; box-shadow: 0 12px 44px #39214d0d; }
+        h1 { font-size: 1.5rem; letter-spacing: -.045em; margin: 0 0 24px; }
+        button, input { font: inherit; }
+        button { min-height: 44px; cursor: pointer; border: 0; border-radius: 12px; font-weight: 650; }
+        button:focus-visible, input:focus-visible { outline: 3px solid #a585d0; outline-offset: 3px; }
+        button:disabled { opacity: .5; cursor: default; }
+        [hidden] { display: none !important; }
+        .modes, .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .modes { padding: 4px; background: #f4f0f8; border-radius: 15px; }
+        .modes button { background: transparent; color: #655673; }
+        .modes button[aria-pressed="true"] { background: white; box-shadow: 0 1px 5px #32224418; color: #482873; }
+        .readout { padding: 28px 0; text-align: center; }
+        output { display: block; color: #42276b; font-size: clamp(2.4rem,10.5vw,4rem); font-weight: 650; letter-spacing: -.06em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.15; }
+        #status { font-size: .9rem; color: #685b74; margin: 8px 0 0; }
+        #duration-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-top: 1px solid #eee8f3; padding: 15px 0; }
+        label { font-size: .9rem; font-weight: 600; }
+        input { min-height: 42px; width: min(8rem,40%); border: 1px solid #d6c9e6; border-radius: 10px; text-align: right; padding: 8px 12px; color: #302039; background: #faf8fc; }
+        .actions { gap: 10px; margin-top: 6px; }
+        #action { background: #523279; color: white; }
+        #reset { background: #f1ebf7; color: #4c3466; }
+    </style>
+</head>
+<body>
+    <main aria-labelledby="heading">
+        <h1 id="heading">Clock</h1>
+        <div class="modes" role="group" aria-label="Clock mode">
+            <button id="stopwatch" type="button" aria-pressed="true">Stopwatch</button>
+            <button id="countdown" type="button" aria-pressed="false">Countdown</button>
+        </div>
+        <div class="readout">
+            <output id="readout" aria-label="Time" aria-live="off">00:00.00</output>
+            <p id="status" role="status">Ready</p>
+        </div>
+        <div id="duration-row" hidden>
+            <label for="duration">Duration (seconds)</label>
+            <input id="duration" type="number" inputmode="decimal" min="0.01" step="0.01" value="60" required>
+        </div>
+        <div class="actions">
+            <button id="action" type="button">Start</button>
+            <button id="reset" type="button">Reset</button>
+        </div>
+    </main>
+    <script>
+    (() => {
+        const byId = id => document.getElementById(id);
+        const duration = byId('duration');
+        const action = byId('action');
+        const clocks = {
+            stopwatch: { phase: 'idle', value: 0, anchor: 0 },
+            countdown: { phase: 'idle', value: 60000, anchor: 0 }
+        };
+        let mode = 'stopwatch';
+        let frame = null;
+        let sound;
+
+        function durationMs() {
+            const ms = Math.round(duration.valueAsNumber * 1000);
+            return duration.validity.valid && Number.isSafeInteger(ms) && ms > 0 ? ms : null;
+        }
+
+        function format(ms) {
+            const ticks = Math.floor(ms / 10);
+            const pad = value => String(value).padStart(2, '0');
+            const seconds = Math.floor(ticks / 100);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            return (hours ? hours + ':' : '') + pad(minutes % 60) + ':' + pad(seconds % 60) + '.' + pad(ticks % 100);
+        }
+
+        function enableSound() {
+            try {
+                const Audio = window.AudioContext || window.webkitAudioContext;
+                if (!Audio) return;
+                sound ??= new Audio();
+                if (sound.state !== 'running') sound.resume().catch(() => {});
+            } catch { /* Visual completion stays available. */ }
+        }
+
+        function chime() {
+            if (sound?.state !== 'running') return;
+            const tone = sound.createOscillator();
+            const gain = sound.createGain();
+            const now = sound.currentTime;
+            tone.frequency.value = 660;
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.07, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+            tone.connect(gain).connect(sound.destination);
+            tone.onended = () => { tone.disconnect(); gain.disconnect(); };
+            tone.start(now);
+            tone.stop(now + 0.19);
+        }
+
+        function stopPainting() {
+            if (frame !== null) cancelAnimationFrame(frame);
+            frame = null;
+        }
+
+        function valueAt(now) {
+            const clock = clocks[mode];
+            if (clock.phase !== 'running') return clock.value;
+            return mode === 'countdown' ? Math.max(0, clock.anchor - now) : now - clock.anchor;
+        }
+
+        function controls() {
+            const phase = clocks[mode].phase;
+            const down = mode === 'countdown';
+            for (const key of Object.keys(clocks)) {
+                byId(key).setAttribute('aria-pressed', String(key === mode));
+                byId(key).disabled = phase === 'running' && key !== mode;
+            }
+            byId('duration-row').hidden = !down;
+            duration.disabled = down && (phase === 'running' || phase === 'paused');
+            action.disabled = down && !duration.disabled && durationMs() === null;
+            action.textContent = phase === 'running' ? (down ? 'Pause' : 'Stop') : phase === 'paused' ? 'Resume' : phase === 'done' ? 'Start again' : 'Start';
+            byId('status').textContent = phase === 'done' ? "Time’s up" : phase === 'running' ? 'Running' : phase === 'paused' ? 'Paused' : action.disabled ? 'Enter a positive duration' : 'Ready';
+        }
+
+        function paint() {
+            stopPainting();
+            const clock = clocks[mode];
+            const value = valueAt(performance.now());
+            byId('readout').textContent = mode === 'countdown' && clock.phase === 'idle' && durationMs() === null ? '—' : format(mode === 'countdown' ? Math.ceil(value / 10) * 10 : value);
+            if (clock.phase !== 'running') return;
+            if (mode === 'countdown' && value === 0) {
+                clock.value = 0;
+                clock.phase = 'done';
+                controls();
+                chime();
+            } else if (!document.hidden) {
+                frame = requestAnimationFrame(paint);
+            }
+        }
+
+        action.addEventListener('click', () => {
+            const clock = clocks[mode];
+            if (clock.phase === 'running') {
+                const value = valueAt(performance.now());
+                if (mode === 'countdown' && value === 0) { paint(); return; }
+                clock.value = value;
+                clock.phase = 'paused';
+            } else {
+                if (mode === 'countdown') {
+                    if (clock.phase !== 'paused') {
+                        const ms = durationMs();
+                        if (ms === null) { duration.reportValidity(); return; }
+                        clock.value = ms;
+                    }
+                    enableSound();
+                }
+                const now = performance.now();
+                clock.anchor = mode === 'countdown' ? now + clock.value : now - clock.value;
+                clock.phase = 'running';
+            }
+            controls();
+            paint();
+        });
+
+        function reset() {
+            const clock = clocks[mode];
+            clock.phase = 'idle';
+            clock.value = mode === 'countdown' ? durationMs() ?? 0 : 0;
+            controls();
+            paint();
+        }
+        byId('reset').addEventListener('click', reset);
+        duration.addEventListener('input', reset);
+        for (const key of Object.keys(clocks)) {
+            byId(key).addEventListener('click', () => {
+                if (clocks[mode].phase === 'running' || key === mode) return;
+                mode = key;
+                controls();
+                paint();
+            });
+        }
+        document.addEventListener('visibilitychange', paint);
+        window.addEventListener('pageshow', paint);
+        window.addEventListener('pagehide', stopPainting);
+        controls();
+    })();
+    </script>
+</body>
+</html>
