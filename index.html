@@ -7,7 +7,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Purple Hwasal">
-    <link rel="manifest" href='data:application/manifest+json,{"name":"Purple Hwasal","short_name":"Purple Hwasal","start_url":".","display":"standalone","background_color":"#482e7c","theme_color":"#482e7c"}'>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./icon.png">
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <title>Purple Hwasal — Mounted &amp; Traditional Archery Tracker</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -41,6 +42,143 @@
         input[type="number"]::-webkit-outer-spin-button {
             -webkit-appearance: none;
             margin: 0;
+        }
+        /* Compact Progress dashboard */
+        #tab-progress {
+            --ink:#262137; --muted:#686479; --accent:#7330ab; --rim:#e6deef; --pale:#f2eafa;
+            color:var(--ink); margin-top:0; padding:6px 0 10px; font-size:13px; line-height:1.4; overflow-wrap:anywhere;
+        }
+        #tab-progress [hidden] { display:none !important }
+        #tab-progress :is(button,select,summary,input):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+        #tab-progress h1 {font-size:33px;line-height:1.14;letter-spacing:-1.8px;font-weight:900}
+        #tab-progress h2 {font-size:19px;letter-spacing:-.9px;line-height:1.22;font-weight:850}
+        #tab-progress h3 {font-size:15px;font-weight:800;letter-spacing:-.4px}
+        #tab-progress small, #pg-period, .pg-sub {display:block;font-size:11px;color:var(--muted);font-weight:500}
+        #pg-period {font-size:12px;margin:6px 0 17px}
+        .pg-row {display:flex;align-items:center;justify-content:space-between;gap:8px}
+        .pg-row > *, .pg-primary > *, .pg-fields > *, .pg-title > * {min-width:0}
+        .pg-heading {margin:23px 0 11px}
+        .pg-box, .pg-empty {border:1px solid var(--rim);border-radius:20px;background:#fff;padding:15px}
+        .pg-empty {margin:10px 0;color:var(--muted);font-size:12px;line-height:1.55}
+        .pg-link {color:var(--accent);font-weight:750;font-size:12px;min-height:32px;flex-shrink:0}
+        .pg-link i {margin-left:5px;font-size:11px}
+        .pg-primary,.pg-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+        .pg-primary {grid-template-columns:1fr 1fr 44px;gap:6px}
+        .pg-primary label,.pg-fields label,.pg-pick,.pg-search {
+            display:block;position:relative;border:1px solid var(--rim);background:white;
+            font-size:10px;color:var(--muted);border-radius:12px;padding:7px 10px 6px;line-height:1.3;
+        }
+        #tab-progress :is(input,select) {
+            width:100%;min-width:0;display:block;color:var(--ink);font:inherit;font-weight:700;font-size:12px;
+            background:transparent;border:none;padding:0;line-height:1.45;text-overflow:ellipsis;
+        }
+        #tab-progress select {appearance:none;cursor:pointer;padding-right:13px}
+        #tab-progress label:has(select)::after {
+            position:absolute;right:12px;top:42%;content:"";width:6px;height:6px;
+            transform:rotate(45deg);border-bottom:1.6px solid var(--accent);border-right:1.6px solid var(--accent);pointer-events:none;
+        }
+        #pg-apply {grid-column:1/-1;justify-self:end}
+        #pg-apply:disabled {opacity:.5}
+        .pg-week button.pg-blank[disabled] {color:var(--ink)}
+        #prog-reset {border:1px solid var(--rim);border-radius:15px;padding:3px 10px;min-height:24px;font-size:10px;color:var(--muted)}
+        #prog-advanced,.pg-month-nav button {
+            position:relative;display:grid;place-items:center;background:var(--pale);color:var(--accent);
+            border:1px solid var(--rim);border-radius:12px;font-size:16px;
+        }
+        #prog-advanced[aria-expanded=true] {background:var(--accent);color:#fff}
+        #prog-filter-badge {position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#8336bb;border:2px solid white;overflow:hidden;font-size:0}
+        #prog-filter-body,#pg-dates {margin-top:9px}
+        #prog-filter-body {padding:10px 12px 13px}
+        #prog-filter-body .pg-fields {margin-top:7px}
+        #prog-kpi-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:22px 0 7px}
+        #prog-kpi-grid > div {background:white;border:1px solid var(--rim);border-radius:14px;min-height:77px;padding:12px 10px 10px}
+        #prog-kpi-grid > div:first-child {background:var(--pale);border-color:#e7d4f4}
+        #prog-kpi-grid b {font-weight:850;font-size:29px;letter-spacing:-1.3px;line-height:1.1;display:block}
+        #prog-kpi-grid span {display:block;color:var(--muted);margin-top:5px;font-size:clamp(10px,2.82vw,11px);font-weight:600;letter-spacing:-.25px}
+        #tab-progress .pg-horseback {--tone:#8036ad;--tint:#f1e8fc}
+        #tab-progress .pg-ground {--tone:#087f7a;--tint:#e2f6f3}
+        #tab-progress .pg-speed {--tone:#a4600a;--tint:#fff1dd}
+        .pg-symbol {color:var(--tone);display:inline-grid;place-items:center}
+        .pg-title {display:flex;align-items:center;gap:9px;flex:1}
+        .pg-title > .pg-symbol {width:33px;height:33px;flex:none;background:var(--tint);border-radius:10px;font-size:15px}
+        .pg-lead {padding:10px 12px;min-height:58px}
+        .pg-lead strong {font-size:14px;font-weight:750;display:block}
+        .pg-lead > span {color:var(--muted);font-size:11px;flex-shrink:0;font-weight:600}
+        .pg-volume {font-size:10px;color:var(--muted);min-height:38px;border-bottom:1px solid var(--rim);padding:7px 2px}
+        .pg-bars {width:29%;height:23px;display:flex;align-items:end;gap:clamp(1px,.6vw,3px);flex:none}
+        .pg-bars i {flex:1;background:#b487d1;border-radius:2px 2px 0 0}
+        .pg-bars i:last-child {background:#6d349f}
+        .pg-trend {padding-top:13px;min-height:49px}
+        .pg-trend strong {font-size:12px;display:block}
+        .pg-trend b {font-size:15px;color:#66358d;letter-spacing:-.35px;max-width:50%;text-align:right;flex-shrink:0}
+        .pg-trend svg {width:48px;flex-shrink:0;margin-left:auto}
+        .pg-month-nav {display:flex;gap:7px}
+        .pg-month-nav button {width:36px;height:36px;background:#fcfaff;font-size:12px;border-radius:10px}
+        #pg-calendar {padding:15px 14px 12px}
+        #pg-calendar h3 {font-size:17px}
+        .pg-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:14px}
+        .pg-week > span {text-align:center;font-size:10px;color:var(--muted);font-weight:700;padding:4px 0 8px}
+        .pg-week button {display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:12px;font-weight:650;height:35px;border-radius:8px}
+        .pg-light {background:#f4effa}
+        .pg-medium {background:#eee2f8}
+        .pg-deep {background:#e4d2f5}
+        .pg-legend span[class] {padding:2px 10px;border-radius:5px;color:#4e3a64}
+        .pg-week button[disabled] {color:#a49cad}
+        .pg-week button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--accent)}
+        .pg-icons {display:flex;align-items:center;justify-content:center;gap:2px;min-height:10px;font-size:9px}
+        .pg-legend {display:flex;justify-content:space-around;gap:4px;margin-top:13px;font-size:10px;color:var(--muted)}
+        .pg-legend i {margin-right:3px}
+        #tab-progress summary {cursor:pointer;list-style:none}
+        #tab-progress summary::-webkit-details-marker {display:none}
+        #tab-progress details[open] > summary .pg-caret {transform:rotate(180deg)}
+        .pg-caret {color:var(--accent);font-size:11px}
+        #pg-timeline details {scroll-margin-top:80px;margin-bottom:7px;padding:0}
+        #pg-timeline summary {min-height:56px;padding:10px 13px}
+        .pg-names {display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12px;font-weight:650;margin:6px 0}
+        .pg-names i,.pg-record strong i {margin-right:3px}
+        #pg-selection {margin-top:12px;padding:12px 10px 4px;border-radius:12px;background:#faf6ff}
+        #pg-selection .pg-link {margin-top:6px}
+        .pg-entry {font-size:11px;padding:8px 0;border-top:1px solid #eeeaf3}
+        .pg-entry b {text-align:right;flex-shrink:0;max-width:46%}
+        .pg-record {border-top:1px solid var(--rim);margin:0 13px;padding:10px 0}
+        .pg-record .pg-title {font-size:12px}
+        .pg-record .pg-row > b {font-size:12px;text-align:right;max-width:42%}
+        .pg-record p {font-size:11px;line-height:1.55;margin-top:5px;color:var(--muted)}
+        .pg-switch {background:#efe7f7;display:grid;grid-template-columns:1.25fr 1fr;border-radius:13px;padding:4px;gap:4px}
+        .pg-switch button {font-size:11px;font-weight:700;min-height:36px;color:#5d4373;border-radius:10px}
+        .pg-switch button[aria-pressed=true] {background:#7231a5;color:white}
+        .pg-chart,.pg-stat {margin-top:9px}
+        .pg-plot {position:relative;height:165px;margin-top:9px}
+        .pg-chart .pg-row > span {font-size:11px;text-align:right;color:var(--muted);flex-shrink:0}
+        .pg-chart .pg-sub {margin-top:8px}
+        .pg-chart .pg-row.pg-sub {display:flex}
+        .pg-chart .pg-link {display:flex;align-items:center}
+        .pg-chart,#pg-speed,#pg-selection,#pg-more,#pg-pinned {scroll-margin-top:80px;scroll-margin-bottom:78px}
+        .pg-chart [data-pin] {gap:5px;font-size:11px}
+        .pg-chart [data-pin] i {margin:0}
+        .pg-chart .pg-stat-grid {color:var(--tone);margin-top:8px}
+        #pg-mode {margin-top:10px}
+        #pg-speed .pg-switch {grid-template-columns:1fr 1fr}
+        #pg-speed button:disabled {opacity:.45}
+        .pg-stat > .pg-row {margin-top:14px}
+        .pg-stat > .pg-row > strong {color:#934f00;font-size:19px}
+        .pg-stat > small {margin:6px 0 12px}
+        #pg-analysis summary {font-size:15px;font-weight:800}
+        #pg-analysis h3 {margin:15px 0 10px}
+        #pg-analysis .pg-record {margin:0}
+        #pg-analysis .pg-title {margin-bottom:8px}
+        .pg-stat {padding:12px 14px}
+        .pg-stat-grid {margin-top:9px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+        .pg-stat-grid b {font-size:14px}
+        .pg-search {display:flex;align-items:center;gap:10px;font-size:14px;min-height:43px;margin-bottom:8px}
+        #tab-progress .pg-search input {font-size:14px;font-weight:500}
+        .pg-pick {font-size:11px}
+        #pg-more {padding-bottom:12px}
+        @media(max-width:389px){
+            #prog-kpi-grid > div {padding-left:8px;padding-right:6px}
+            .pg-primary label,.pg-fields label {padding-left:8px;padding-right:6px}
+            #tab-progress select {font-size:11.5px}
+            .pg-week {gap:2px}
         }
     </style>
 </head>
@@ -662,7 +800,7 @@
                                 </div>
                             </div>
                             <div class="pt-2.5 border-t border-purple-200/80 flex flex-wrap items-center justify-between gap-2">
-                                <label for="sd-entry-arrows-time" class="text-[11px] font-extrabold text-slate-700">Or enter total time (sec):</label>
+                                <label for="sd-entry-arrows-time" class="text-[11px] font-extrabold text-slate-700">Total time (sec)</label>
                                 <input id="sd-entry-arrows-time" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 4.65" required class="w-28 text-right bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
                                 <button type="button" id="sd-arrows-use" onclick="copySDTime()" hidden class="text-xs font-extrabold text-purple-700 underline">Use displayed time</button>
                             </div>
@@ -683,8 +821,21 @@
                         <i aria-hidden="true" class="fa-solid fa-chevron-down text-xs text-purple-500 group-open:rotate-180"></i>
                     </summary>
                     <form id="sd-entry-timer-form" onsubmit="event.preventDefault(); saveRun('speed', 'timer')" class="mx-4 pb-4 pt-3 border-t border-purple-100 space-y-3">
+                        <div class="bg-purple-100/65 border-[1.5px] border-purple-300/85 rounded-2xl p-3.5 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <output id="sd-timer-display" aria-label="Remaining time" class="block text-3xl font-black text-purple-950 tracking-tight tabular-nums">10.00s</output>
+                                    <p id="sd-timer-status" role="status" class="text-[11px] font-semibold text-purple-700">Start or enter a result below</p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" id="sd-timer-action" onclick="toggleSDClock('timer')" class="px-4 py-3 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"><span aria-hidden="true"><i class="fa-solid fa-play mr-1"></i></span><span>Start</span></button>
+                                    <button type="button" onclick="resetSDClock('timer')" aria-label="Reset countdown" class="w-10 h-11 rounded-2xl bg-white border border-purple-300 text-slate-600"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+                                </div>
+                            </div>
+
+                        </div>
                         <div>
-                            <label for="sd-entry-timer-time" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Set timer duration (sec)</label>
+                            <label for="sd-entry-timer-time" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Timer duration (sec)</label>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 5)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">5s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 10)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">10s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 15)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">15s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 20)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">20s</button>
                                 <div class="ml-auto flex items-center gap-1">
@@ -694,24 +845,10 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="bg-purple-100/65 border-[1.5px] border-purple-300/85 rounded-2xl p-3.5 space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="min-w-0">
-                                    <output id="sd-timer-display" aria-label="Remaining time" class="block text-3xl font-black text-purple-950 tracking-tight tabular-nums">10.00s</output>
-                                    <p id="sd-timer-status" role="status" class="text-[11px] font-semibold text-purple-700">Tap Start to begin countdown</p>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" id="sd-timer-action" onclick="toggleSDClock('timer')" class="px-4 py-3 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"><span aria-hidden="true"><i class="fa-solid fa-play mr-1"></i></span><span>Start</span></button>
-                                    <button type="button" onclick="resetSDClock('timer')" aria-label="Reset countdown" class="w-10 h-11 rounded-2xl bg-white border border-purple-300 text-slate-600"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
-                                </div>
-                            </div>
-
-                        </div>
                         <div class="bg-purple-50/50 border border-purple-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
                             <label for="sd-entry-timer-count" class="text-xs font-extrabold text-slate-700">Arrows Shot within Time:</label>
                             <input id="sd-entry-timer-count" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 6" required class="w-24 text-right bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
                         </div>
-                        <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-600"><input id="sd-timer-manual" type="checkbox" onchange="sdManualModeChanged()" class="accent-purple-600"> Log a previously completed session manually</label>
                         <div class="bg-purple-50/50 border border-purple-200 rounded-2xl p-3 space-y-2">
                             <div class="flex items-center justify-between gap-2"><label for="sd-entry-timer-target" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700"><i class="fa-solid fa-bullseye text-purple-600 mr-1"></i>Target</label><button type="button" onclick="addSDTarget('timer')" class="text-xs font-extrabold text-purple-700">+ Add</button></div>
                             <select id="sd-entry-timer-target" onchange="updateManualTarget('timer')" class="custom-select w-full bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400"><option value="">No Target (Speed Only)</option></select>
@@ -754,7 +891,7 @@
                             </div>
                         </div>
                         <div class="pt-2.5 border-t border-purple-200/80 flex items-center justify-between gap-2">
-                            <label for="sd-manual-time" class="text-[11px] font-extrabold text-slate-700">Or enter total time (sec):</label>
+                            <label for="sd-manual-time" class="text-[11px] font-extrabold text-slate-700">Total time (sec)</label>
                             <input type="number" step="0.01" id="sd-manual-time" placeholder="e.g. 4.65" oninput="handleManualSpeedTime()" class="w-28 bg-white border-[1.5px] border-purple-300 rounded-xl px-3 py-1.5 text-right text-xs font-extrabold text-slate-900">
                         </div>
                     </div>
@@ -801,104 +938,82 @@
         </section>
 
         <!-- ================================================= -->
-        <!-- TAB 3: PROGRESS (KPIs, Chart, Matrix & Benchmarks)-->
-        <!-- ================================================= -->
-        <section id="tab-progress" class="hidden space-y-3.5 step-anim">
-            <!-- Discipline Filter Tabs -->
-            <div class="grid grid-cols-4 gap-1 bg-purple-100/80 p-1 rounded-2xl border border-purple-200 text-[10px] font-bold">
-                <button type="button" onclick="setProgCat('ALL')" id="pcat-ALL" class="py-1.5 px-1 rounded-xl bg-purple-600 text-white font-extrabold leading-tight">All</button>
-                <button type="button" onclick="setProgCat('horseback')" id="pcat-horseback" class="py-1.5 px-1 rounded-xl text-slate-600 leading-tight">Horseback Archery</button>
-                <button type="button" onclick="setProgCat('ground')" id="pcat-ground" class="py-1.5 px-1 rounded-xl text-slate-600 leading-tight">Ground Archery</button>
-                <button type="button" onclick="setProgCat('speed')" id="pcat-speed" class="py-1.5 px-1 rounded-xl text-slate-600 leading-tight">Speed Draw</button>
+        <!-- TAB 3: PROGRESS · Compact dashboard -->
+        <section id="tab-progress" class="hidden step-anim" aria-labelledby="progress-title">
+            <div class="pg-row">
+                <h1 id="progress-title">Progress</h1>
+                <button id="prog-reset" class="pg-link" type="button" onclick="resetFilters('prog')" hidden>Reset all</button>
             </div>
-
-            <!-- Collapsible Multi-Criteria Filter Performance Drawer -->
-            <div class="bg-white rounded-3xl border border-purple-100 shadow-xs overflow-hidden">
-                <div class="px-4 py-3 flex items-center justify-between">
-                    <button type="button" onclick="toggleFilterDrawer('prog')" class="flex items-center gap-2 text-left">
-                        <i class="fa-solid fa-filter text-purple-600 text-xs"></i>
-                        <span class="text-xs font-extrabold text-purple-950">Filter</span>
-                        <span id="prog-filter-badge" class="hidden px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-extrabold">0 active</span>
-                        <i id="prog-filter-chevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform"></i>
-                    </button>
-                    <button type="button" onclick="resetFilters('prog')" class="text-[11px] font-extrabold text-purple-700 hover:underline">Reset All</button>
-                </div>
-                <div id="prog-filter-body" class="hidden px-4 pb-4 pt-2 border-t border-purple-50 grid grid-cols-2 gap-2">
-                    <select id="prog-f-archer" onchange="renderProgress()" class="custom-select w-full bg-purple-50/50 border border-purple-200 rounded-xl px-2.5 py-2 text-[11px] font-bold text-slate-800"></select>
-                    <select id="prog-f-venue" onchange="renderProgress()" class="custom-select w-full bg-purple-50/50 border border-purple-200 rounded-xl px-2.5 py-2 text-[11px] font-bold text-slate-800"></select>
-                    <select id="prog-f-event" onchange="renderProgress()" class="custom-select w-full bg-purple-50/50 border border-purple-200 rounded-xl px-2.5 py-2 text-[11px] font-bold text-slate-800"></select>
-                    <select id="prog-f-track" onchange="renderProgress()" class="custom-select w-full bg-purple-50/50 border border-purple-200 rounded-xl px-2.5 py-2 text-[11px] font-bold text-slate-800"></select>
-                    <select id="prog-f-horse" onchange="renderProgress()" class="custom-select w-full bg-purple-50/50 border border-purple-200 rounded-xl px-2.5 py-2 text-[11px] font-bold text-slate-800"></select>
-                    <select id="prog-f-target" onchange="renderProgress()" class="custom-select w-full bg-purple-50/50 border border-purple-200 rounded-xl px-2.5 py-2 text-[11px] font-bold text-slate-800"></select>
-                    <select id="prog-f-hand" onchange="renderProgress()" class="custom-select w-full bg-purple-50/50 border border-purple-200 rounded-xl px-2.5 py-2 text-[11px] font-bold text-slate-800"></select>
-                    <select id="prog-f-bow" onchange="renderProgress()" class="custom-select w-full bg-purple-50/50 border border-purple-200 rounded-xl px-2.5 py-2 text-[11px] font-bold text-slate-800"></select>
-                    <select id="prog-f-quiver" onchange="renderProgress()" class="custom-select w-full bg-purple-50/50 border border-purple-200 rounded-xl px-2.5 py-2 text-[11px] font-bold text-slate-800"></select>
-                    <select id="prog-f-arrows" onchange="renderProgress()" class="custom-select w-full bg-purple-50/50 border border-purple-200 rounded-xl px-2.5 py-2 text-[11px] font-bold text-slate-800"></select>
-                    <select id="prog-f-drawStyle" onchange="renderProgress()" class="custom-select w-full bg-purple-50/50 border border-purple-200 rounded-xl px-2.5 py-2 text-[11px] font-bold text-slate-800"></select>
-                </div>
+            <div id="pg-period"></div>
+            <div class="pg-primary">
+                <label>Discipline
+                    <select id="prog-discipline" onchange="setProgCat(this.value)">
+                        <option value="ALL">All disciplines</option><option value="horseback">Horseback</option>
+                        <option value="ground">Ground</option><option value="speed">Speed Draw</option>
+                    </select>
+                </label>
+                <label>Date range
+                    <select id="pg-range">
+                        <option value="all">All dates</option>
+                        <option value="month">This month</option><option value="7">Last 7 days</option>
+                        <option value="30">Last 30 days</option><option value="90">Last 90 days</option>
+                        <option value="custom">Custom dates</option><option value="range" hidden></option>
+                    </select>
+                </label>
+                <button type="button" id="prog-advanced" aria-label="Advanced filters" aria-controls="prog-filter-body" aria-expanded="false">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i><span id="prog-filter-badge" class="hidden"></span>
+                </button>
             </div>
-
-            <!-- Summary KPI Grid -->
-            <div id="prog-kpi-grid" class="grid grid-cols-3 gap-2"></div>
-
-            <!-- Interactive Progress Over Time Chart -->
-            <div class="bg-white p-4 rounded-3xl border border-purple-100 shadow-xs space-y-2">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-purple-950 block">Progress Over Time</span>
-                        <span class="text-[11px] font-medium text-slate-400">Score &amp; Run Time trend</span>
-                    </div>
-                </div>
-                <div class="relative h-48 w-full pt-1">
-                    <canvas id="progressChart"></canvas>
+            <div id="pg-dates" class="pg-fields" hidden>
+                <label>From<input type="date" id="pg-from"></label>
+                <label>To<input type="date" id="pg-to"></label>
+                <button type="button" class="pg-link" id="pg-apply">Apply dates</button>
+            </div>
+            <div id="prog-filter-body" class="pg-box" hidden>
+                <div class="pg-row"><strong>Advanced filters</strong><button type="button" class="pg-link" onclick="resetFilters('prog')">Reset all</button></div>
+                <div class="pg-fields">
+                    <label>Archer<select id="prog-f-archer"></select></label>
+                    <label>Venue<select id="prog-f-venue"></select></label>
+                    <label>Session<select id="prog-f-event"></select></label>
+                    <label>Track or distance<select id="prog-f-track"></select></label>
+                    <label>Horse<select id="prog-f-horse"></select></label>
+                    <label>Target<select id="prog-f-target"></select></label>
+                    <label>Hand<select id="prog-f-hand"></select></label>
+                    <label>Bow<select id="prog-f-bow"></select></label>
+                    <label>Quiver<select id="prog-f-quiver"></select></label>
+                    <label>Arrows<select id="prog-f-arrows"></select></label>
+                    <label>Draw style<select id="prog-f-drawStyle"></select></label>
                 </div>
             </div>
-
-            <!-- Speed Draw Dedicated Stats Card -->
-            <div class="bg-gradient-to-br from-indigo-600 via-purple-600 to-violet-700 text-white p-4 rounded-3xl shadow-sm space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
-                        <i class="fa-solid fa-bolt mr-1"></i> Speed Draw Pace
-                    </span>
-                    <span id="prog-sd-count" class="text-xs font-bold text-purple-100">0 Drills</span>
-                </div>
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="bg-white/15 rounded-2xl p-2">
-                        <span class="text-[10px] uppercase font-bold text-purple-100 block">Best Pace</span>
-                        <span id="prog-sd-best" class="text-sm font-black">—</span>
-                    </div>
-                    <div class="bg-white/15 rounded-2xl p-2">
-                        <span class="text-[10px] uppercase font-bold text-purple-100 block">Avg Pace</span>
-                        <span id="prog-sd-avg" class="text-sm font-black">—</span>
-                    </div>
-                    <div class="bg-white/15 rounded-2xl p-2">
-                        <span class="text-[10px] uppercase font-bold text-purple-100 block">Best Total</span>
-                        <span id="prog-sd-total" class="text-sm font-black">—</span>
-                    </div>
-                </div>
+            <div id="pg-feedback" class="pg-empty" role="status" hidden></div>
+            <div id="prog-kpi-grid" aria-live="polite"></div>
+            <div id="pg-overview"></div>
+            <div class="pg-row pg-heading">
+                <h2>Training calendar</h2>
+                <button type="button" class="pg-link" id="pg-view-month">View month <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
             </div>
-
-            <!-- Best Arrows by Track / Distance -->
-            <div class="bg-white p-4 rounded-3xl border border-purple-100 shadow-xs space-y-2.5">
-                <div>
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-purple-950 block">
-                        <i class="fa-solid fa-trophy text-purple-600 mr-1"></i> Best Arrows per Track / Distance
-                    </span>
-                    <span class="text-[11px] text-slate-400">Comparing arrow performance on each track or distance</span>
-                </div>
-                <div id="prog-arrow-matrix" class="space-y-2"></div>
+            <div id="pg-calendar" class="pg-box"></div>
+            <h2 class="pg-heading" id="pg-timeline-title">Training timeline</h2>
+            <div id="pg-timeline"></div>
+            <h2 class="pg-heading">Performance charts</h2>
+            <p class="pg-sub">Top three by training days, then total runs. Personal best uses individual results within your filters.</p>
+            <div class="pg-switch" id="pg-mode" role="group" aria-label="Chart view">
+                <button type="button" data-view="daily" aria-pressed="true">Training-day averages</button>
+                <button type="button" data-view="runs" aria-pressed="false">Individual runs</button>
             </div>
-
-            <!-- Performance by Horse / Distance -->
-            <div class="bg-white p-4 rounded-3xl border border-purple-100 shadow-xs space-y-2.5">
-                <div>
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-purple-950 block">
-                        <i class="fa-solid fa-horse-head text-purple-600 mr-1"></i> Performance by Horse / Distance
-                    </span>
-                    <span class="text-[11px] text-slate-400">Average score &amp; speed per mount or ground distance</span>
-                </div>
-                <div id="prog-horse-list" class="space-y-2"></div>
+            <div id="pg-charts"></div>
+            <div id="pg-pinned"></div>
+            <h2 class="pg-heading">Speed Draw statistics</h2>
+            <div id="pg-speed"></div>
+            <h2 class="pg-heading">Explore other events</h2>
+            <div id="pg-explore">
+                <label class="pg-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="pg-search" aria-label="Search events" placeholder="Search events">
+                </label>
+                <label class="pg-pick">Event<select id="pg-select" aria-label="Choose event"></select></label>
             </div>
+            <div id="pg-more"></div>
+            <details class="pg-box" id="pg-analysis"></details>
         </section>
 
         <!-- ================================================= -->
@@ -1289,7 +1404,6 @@
         let manageCat = 'gear';
         let manageOpenSections = {};
         let manageEditModes = {};
-        let progressChartInstance = null;
         let quickModalContext = null;
         let editingRunId = null;
 
@@ -1509,7 +1623,7 @@
             document.getElementById('sd-heading').textContent = speedEdit ? speedModeLabel(record) + ' · Edit Record' : 'Speed Draw Drill';
             document.getElementById('sd-record-fields').hidden = !speedEdit;
             document.getElementById('sd-stopwatch-controls').classList.toggle('hidden', speedEdit);
-            document.querySelector('label[for="sd-manual-time"]').textContent = speedEdit ? 'Recorded time (sec):' : 'Or enter total time (sec):';
+            document.querySelector('label[for="sd-manual-time"]').textContent = speedEdit ? 'Recorded time (sec):' : 'Total time (sec)';
             const isEdit = runId !== null;
             const hbBtn = document.getElementById('hb-save-btn');
             const grBtn = document.getElementById('gr-save-btn');
@@ -1554,6 +1668,7 @@
                 updateGroundSummary();
                 updateSpeedPace();
             }
+            if (tab !== 'progress') clearProgressCharts();
             if (tab === 'progress') {
                 populateFilterDropdowns('prog');
                 renderProgress();
@@ -1573,7 +1688,12 @@
             saveState();
             renderHeaderArcher();
             renderHome();
-            if (!document.getElementById('tab-progress').classList.contains('hidden')) renderProgress();
+            const progressArcher = document.getElementById('prog-f-archer');
+            if (progressArcher.options.length) progressArcher.value = state.activeArcher;
+            if (!document.getElementById('tab-progress').classList.contains('hidden')) {
+                populateFilterDropdowns('prog');
+                renderProgress();
+            }
             if (!document.getElementById('tab-history').classList.contains('hidden')) renderHistory();
             showToast(`Switched to ${name}`);
         };
@@ -2435,7 +2555,6 @@
         const sdLocked = mode => ['running', 'paused'].includes(sdClocks[mode].phase);
         const sdAnyRunning = () => Object.values(sdClocks).some(c => c.phase === 'running');
         const sdOther = mode => mode === 'arrows' ? 'timer' : 'arrows';
-        const sdManual = () => document.getElementById('sd-timer-manual').checked;
         function sdValidGoal(mode) {
             const field = sdGoal(mode), n = field.valueAsNumber;
             return field.validity.valid && Number.isFinite(n) && n > 0 && (mode === 'arrows' ? Number.isSafeInteger(n) : Number.isSafeInteger(Math.round(n * 1000)) && n === Number(n.toFixed(2)));
@@ -2469,23 +2588,21 @@
         function sdRender(mode) {
             const c = sdClocks[mode], running = c.phase === 'running', paused = c.phase === 'paused', done = c.phase === 'done';
             const valid = sdValidGoal(mode);
-            const manual = mode === 'timer' && sdManual();
             const value = mode === 'timer' ? Math.ceil(Math.max(0, c.value) / 10) / 100 : Math.round(c.value / 10) / 100;
             sdEl(mode, 'display').textContent = mode === 'timer' && c.phase === 'idle' && !valid ? '—' : value.toFixed(2) + 's';
-            const status = done ? "Time’s up" : running ? 'Running' : paused ? (mode === 'arrows' ? 'Stopped — use or enter time' : 'Paused') : manual ? 'Enter a completed session' : mode === 'arrows' ? 'Tap Start when ready' : 'Tap Start to begin countdown';
+            const status = done ? "Time’s up" : running ? 'Running' : paused ? (mode === 'arrows' ? 'Stopped — use or enter time' : 'Paused') : mode === 'arrows' ? 'Tap Start when ready' : 'Start or enter a result below';
             if (sdEl(mode, 'status').textContent !== status) sdEl(mode, 'status').textContent = status;
             const action = sdEl(mode, 'action');
             action.firstElementChild.hidden = running || paused;
             action.lastElementChild.textContent = running ? (mode === 'arrows' ? 'Stop' : 'Pause') : paused ? 'Resume' : done ? 'Start again' : 'Start';
-            action.disabled = manual || sdClocks[sdOther(mode)].phase === 'running' || (!running && !paused && !valid);
+            action.disabled = sdClocks[sdOther(mode)].phase === 'running' || (!running && !paused && !valid);
             document.querySelectorAll('[data-sd-setting="' + mode + '"]').forEach(el => el.disabled = running || paused || (mode === 'timer' && done));
-            sdEl(mode, 'save').disabled = running || (mode === 'timer' && !manual && !done);
+            sdEl(mode, 'save').disabled = running || (mode === 'timer' && paused);
             if (mode === 'arrows') {
                 sdEl(mode, 'use').hidden = !paused || value <= 0;
                 manualField(mode, 'time').disabled = running;
             } else {
-                manualField(mode, 'count').disabled = !manual && !done;
-                document.getElementById('sd-timer-manual').disabled = running || paused;
+                manualField(mode, 'count').disabled = running || paused;
             }
         }
         function sdTick(mode) {
@@ -2501,10 +2618,13 @@
         }
         window.toggleSDClock = function(mode) {
             const c = sdClocks[mode];
-            if (mode === 'timer' && sdManual()) return;
             if (c.phase === 'running') {
                 sdTick(mode);
-                if (c.phase === 'running') { c.phase = 'paused'; sdStopJob(mode); }
+                if (c.phase === 'running') {
+                    c.phase = 'paused';
+                    sdStopJob(mode);
+                    if (mode === 'arrows') copySDTime();
+                }
             } else {
                 if (sdClocks[sdOther(mode)].phase === 'running' || swRunning) { showToast('Stop or reset the other clock first'); return; }
                 if (c.phase !== 'paused' && !sdValidGoal(mode)) { sdGoal(mode).reportValidity(); return; }
@@ -2552,7 +2672,6 @@
             if (c.phase !== 'paused' || c.value <= 0) return;
             manualField('arrows', 'time').value = (Math.round(c.value / 10) / 100).toFixed(2);
         };
-        window.sdManualModeChanged = function() { resetSDClock('timer'); };
         document.addEventListener('visibilitychange', () => { for (const mode of ['arrows','timer']) sdTick(mode); });
         window.addEventListener('pagehide', () => { for (const mode of ['arrows','timer']) { sdStopJob(mode); sdClocks[mode].phase = 'idle'; } });
         window.addEventListener('pageshow', () => { for (const mode of ['arrows','timer']) if (sdClocks[mode].phase === 'idle') resetSDClock(mode, false); });
@@ -2784,7 +2903,7 @@
             } else if (discipline === 'speed') {
                 if (manualMode && (editingRunId !== null || !['arrows', 'timer'].includes(manualMode))) return;
                 if (manualMode && (sdAnyRunning() || swRunning)) { showToast('Stop or pause the active clock first'); return; }
-                if (manualMode === 'timer' && !sdManual() && sdClocks.timer.phase !== 'done') { showToast('Finish the countdown or select manual record'); return; }
+                if (manualMode === 'timer' && sdLocked('timer')) { showToast('Finish or reset the countdown first'); return; }
                 const countInput = manualMode ? manualField(manualMode, 'count') : document.getElementById('sd-arrow-count');
                 const arrowsCount = countInput.valueAsNumber;
                 if (!Number.isSafeInteger(arrowsCount) || arrowsCount <= 0) {
@@ -3000,11 +3119,13 @@
                 speed:     ['archer', 'venue', 'event', 'hand', 'bow', 'quiver', 'arrows', 'drawStyle']
             };
             const allowed = visibleByCat[cat] || visibleByCat.ALL;
+            if (prefix === 'prog' && cat === 'speed') allowed.push('target');
             ['archer', 'venue', 'event', 'track', 'horse', 'target', 'hand', 'bow', 'quiver', 'arrows', 'drawStyle'].forEach(k => {
                 const el = document.getElementById(`${prefix}-f-${k}`);
                 if (!el) return;
                 const show = allowed.includes(k);
                 el.classList.toggle('hidden', !show);
+                if (prefix === 'prog') el.closest('label').hidden = !show;
                 if (!show) el.value = 'ALL';
             });
         }
@@ -3014,7 +3135,7 @@
                 const el = document.getElementById(`${prefix}-f-${f}`);
                 if (el) el.value = f === 'archer' ? state.activeArcher : 'ALL';
             });
-            if (prefix === 'prog') renderProgress();
+            if (prefix === 'prog') resetProgress();
             else renderHistory();
         };
 
@@ -3026,6 +3147,7 @@
                 speed:     ['archer', 'venue', 'event', 'hand', 'bow', 'quiver', 'arrows', 'drawStyle']
             };
             const allowed = visibleByCat[cat] || visibleByCat.ALL;
+            if (prefix === 'prog' && cat === 'speed') allowed.push('target');
             const keys = ['archer', 'venue', 'event', 'track', 'horse', 'target', 'hand', 'bow', 'quiver', 'arrows', 'drawStyle'];
             let activeCount = 0;
             const criteria = {};
@@ -3033,7 +3155,7 @@
                 const isAllowed = allowed.includes(k);
                 const val = isAllowed ? (document.getElementById(`${prefix}-f-${k}`)?.value || 'ALL') : 'ALL';
                 criteria[k] = val;
-                if (isAllowed && val !== 'ALL' && !(k === 'archer' && val === state.activeArcher)) activeCount++;
+                if (isAllowed && (k === 'archer' && prefix === 'prog' ? val !== state.activeArcher : val !== 'ALL' && !(k === 'archer' && val === state.activeArcher))) activeCount++;
             });
 
             const badge = document.getElementById(`${prefix}-filter-badge`);
@@ -3044,7 +3166,7 @@
 
             return state.runs.filter(r => {
                 if (cat !== 'ALL' && r.discipline !== cat) return false;
-                if (criteria.archer !== 'ALL' && (r.archer || state.activeArcher) !== criteria.archer) return false;
+                if (criteria.archer !== 'ALL' && (r.archer || (prefix === 'hist' || state.archers.length<=1 ? state.activeArcher : '')) !== criteria.archer) return false;
                 if (criteria.venue !== 'ALL' && r.venue !== criteria.venue) return false;
                 if (criteria.event !== 'ALL' && r.event !== criteria.event) return false;
                 if (criteria.track !== 'ALL' && (r.track || r.distance) !== criteria.track) return false;
@@ -3060,194 +3182,625 @@
         }
 
         // =====================================================
-        // PROGRESS & ANALYTICS TAB
-        // =====================================================
-        window.setProgCat = function(cat) {
-            progCat = cat;
-            ['ALL', 'horseback', 'ground', 'speed'].forEach(c => {
-                const btn = document.getElementById(`pcat-${c}`);
-                btn.className = c === cat
-                    ? 'py-1.5 px-1 rounded-xl bg-purple-600 text-white font-extrabold leading-tight'
-                    : 'py-1.5 px-1 rounded-xl text-slate-600 leading-tight';
-            });
-            populateFilterDropdowns('prog');
-            renderProgress();
-        };
-
-        window.renderProgress = function() {
-            const runs = getFilteredRuns('prog', progCat);
-
-            // KPIs
-            const scoredRuns = runs.filter(r => r.discipline !== 'speed' && r.validRun !== false);
-            const avgScore = scoredRuns.length > 0
-                ? (scoredRuns.reduce((s, r) => s + (r.totalScore || 0), 0) / scoredRuns.length).toFixed(1)
-                : '—';
-            const timedRuns = runs.filter(r => typeof r.time === 'number' && r.time > 0);
-            const avgTime = timedRuns.length > 0
-                ? `${(timedRuns.reduce((s, r) => s + r.time, 0) / timedRuns.length).toFixed(1)}s`
-                : '—';
-
-            document.getElementById('prog-kpi-grid').innerHTML = `
-                <div class="bg-white p-3 rounded-2xl border border-purple-100 text-center shadow-2xs">
-                    <span class="text-[10px] font-extrabold uppercase text-slate-400 block">Runs</span>
-                    <span class="text-lg font-black text-slate-900">${runs.length}</span>
-                </div>
-                <div class="bg-white p-3 rounded-2xl border border-purple-100 text-center shadow-2xs">
-                    <span class="text-[10px] font-extrabold uppercase text-slate-400 block">Avg Score</span>
-                    <span class="text-lg font-black text-purple-700">${avgScore}</span>
-                </div>
-                <div class="bg-white p-3 rounded-2xl border border-purple-100 text-center shadow-2xs">
-                    <span class="text-[10px] font-extrabold uppercase text-slate-400 block">Avg Time</span>
-                    <span class="text-lg font-black text-sky-600">${avgTime}</span>
-                </div>
-            `;
-
-            // Speed Draw Pace Card
-            const sdRuns = runs.filter(r => r.discipline === 'speed');
-            document.getElementById('prog-sd-count').textContent = `${sdRuns.length} Drill${sdRuns.length === 1 ? '' : 's'}`;
-            if (sdRuns.length === 0) {
-                document.getElementById('prog-sd-best').textContent = '—';
-                document.getElementById('prog-sd-avg').textContent = '—';
-                document.getElementById('prog-sd-total').textContent = '—';
-            } else {
-                const paces = sdRuns.map(r => r.secPerArrow).filter(n => n > 0);
-                const totals = sdRuns.map(r => r.time).filter(n => n > 0);
-                document.getElementById('prog-sd-best').textContent = paces.length ? `${Math.min(...paces).toFixed(2)}s/arr` : '—';
-                document.getElementById('prog-sd-avg').textContent = paces.length ? `${(paces.reduce((a, b) => a + b, 0) / paces.length).toFixed(2)}s/arr` : '—';
-                document.getElementById('prog-sd-total').textContent = totals.length ? `${Math.min(...totals).toFixed(2)}s` : '—';
+        // PROGRESS · Read-only projections. Never rewrite saved records to build a chart.
+        const progress = (() => {
+            const el = id => document.getElementById(id);
+            const esc = escapeHtml;
+            const tags = {
+                horseback: ['Horseback', 'horse-head'],
+                ground: ['Ground', 'bullseye'],
+                speed: ['Speed Draw', 'stopwatch']
+            };
+            const formats = {
+                month: { month:'long', year:'numeric' },
+                short: { month:'short', day:'numeric' },
+                full: { day:'numeric', month:'short', year:'numeric' }
+            };
+            const calendars = Object.fromEntries(Object.entries(formats).map(([k,v]) =>
+                [k, new Intl.DateTimeFormat('en-US', {...v, timeZone:'UTC'})]));
+            const dayMs = 86400000;
+            const stamp = ms => new Date(ms).toISOString().slice(0,10);
+            const moment = key => Date.parse(key + 'T00:00:00Z');
+            const dateText = (key, style='short') => calendars[style].format(moment(key));
+            function dateKey(value) {
+                // The record form saves YY/MM/DD. Also accept full-year backups without shifting time zones.
+                const parts = /^(\d{2}|\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(String(value ?? '').trim());
+                if (!parts) return null;
+                const key = [parts[1].length === 2 ? '20' + parts[1] : parts[1], ...parts.slice(2).map(x=>x.padStart(2,'0'))].join('-');
+                const ms = moment(key);
+                return Number.isFinite(ms) && stamp(ms) === key ? key : null;
             }
-
-            // Chart
-            renderProgressChart(runs);
-
-            // Best Arrows per Track / Distance
-            const trackGroups = {};
-            scoredRuns.forEach(r => {
-                const key = r.discipline === 'ground' ? `Ground ${r.distance || '15m'}` : (r.track || 'Track');
-                if (!trackGroups[key]) trackGroups[key] = {};
-                const arr = r.arrows || 'Standard';
-                if (!trackGroups[key][arr]) trackGroups[key][arr] = { sum: 0, count: 0 };
-                trackGroups[key][arr].sum += (r.totalScore || 0);
-                trackGroups[key][arr].count += 1;
-            });
-
-            const matrixEl = document.getElementById('prog-arrow-matrix');
-            const trackKeys = Object.keys(trackGroups);
-            if (trackKeys.length === 0) {
-                matrixEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Log runs to compare arrow performance across tracks.</p>';
-            } else {
-                matrixEl.innerHTML = trackKeys.map(k => {
-                    const stats = Object.entries(trackGroups[k]).map(([arrow, d]) => ({
-                        arrow,
-                        avg: d.sum / d.count,
-                        count: d.count
-                    })).sort((a, b) => b.avg - a.avg);
-                    const best = stats[0];
-                    return `
-                        <div class="bg-purple-50/40 border border-purple-100 rounded-2xl p-3 space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-extrabold text-slate-900">${escapeHtml(k)}</span>
-                                <span class="text-[10px] font-extrabold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">Best: ${escapeHtml(best.arrow)}</span>
-                            </div>
-                            ${stats.map(s => `
-                                <div class="flex items-center justify-between text-xs">
-                                    <span class="text-slate-600 font-semibold">${escapeHtml(s.arrow)} <span class="text-[10px] text-slate-400">(${s.count})</span></span>
-                                    <span class="font-extrabold text-slate-900">${s.avg.toFixed(1)} avg</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                    `;
-                }).join('');
+            function today() {
+                const now = new Date();
+                return stamp(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
             }
-
-            // Performance by Horse / Distance
-            const mountMap = {};
-            scoredRuns.forEach(r => {
-                const label = r.discipline === 'ground'
-                    ? `Ground (${r.distance || '15m'})`
-                    : (r.horse || 'Horse 1');
-                if (!mountMap[label]) mountMap[label] = { sum: 0, count: 0, timeSum: 0, timeCount: 0 };
-                mountMap[label].sum += (r.totalScore || 0);
-                mountMap[label].count += 1;
-                if (r.time) {
-                    mountMap[label].timeSum += r.time;
-                    mountMap[label].timeCount += 1;
+            const firstOf = key => key.slice(0,7) + '-01';
+            const shiftMonth = (key,offset) => stamp(Date.UTC(+key.slice(0,4),+key.slice(5,7)-1+offset,1));
+            function bounds() {
+                const key = today();
+                const period = el('pg-range').value;
+                if (period === 'all') return ['', ''];
+                if (period === 'custom' || period === 'range') return [el('pg-from').value, el('pg-to').value];
+                if (period === 'month') return [firstOf(key),stamp(moment(shiftMonth(key,1))-dayMs)];
+                return [stamp(moment(key)-(+period-1)*dayMs),key];
+            }
+            function numeric(x) {
+                if (typeof x !== 'number' && (typeof x !== 'string' || !x.trim())) return null;
+                return Number.isFinite(+x) ? +x : null;
+            }
+            const positive = x => numeric(x)>0 ? +x : null;
+            const count = x => Number.isSafeInteger(positive(x)) ? +x : null;
+            const fmt = n => n == null ? '—' : Number(n.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2});
+            const avg = values => values.length ? values.reduce((a,b)=>a+b,0)/values.length : null;
+            const plural = (n,word) => `${n} ${word}${n===1 ? '' : 's'}`;
+            const label = (value,unit) => value == null ? '—' : unit==='%' ? Number(value.toFixed(1))+'%' : fmt(value)+' '+unit;
+            function group(rows, key) {
+                const map = new Map();
+                for (const row of rows) {
+                    const id = key(row);
+                    if (!map.has(id)) map.set(id,[]);
+                    map.get(id).push(row);
                 }
-            });
+                return map;
+            }
 
-            const horseEl = document.getElementById('prog-horse-list');
-            const mountEntries = Object.entries(mountMap);
-            if (mountEntries.length === 0) {
-                horseEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">No horse or ground distance data for current filters.</p>';
-            } else {
-                horseEl.innerHTML = mountEntries.map(([label, d]) => `
-                    <div class="bg-purple-50/40 border border-purple-100 rounded-2xl p-3 flex items-center justify-between">
-                        <div>
-                            <span class="text-xs font-extrabold text-slate-900 block">${escapeHtml(label)}</span>
-                            <span class="text-[10px] font-semibold text-slate-400">${d.count} logged run${d.count === 1 ? '' : 's'}</span>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-xs font-black text-purple-700 block">Avg: ${(d.sum / d.count).toFixed(1)}</span>
-                            <span class="text-[10px] font-bold text-sky-600">Speed: ${d.timeCount > 0 ? (d.timeSum / d.timeCount).toFixed(1) + 's' : 'N/A'}</span>
+            // A session type (e.g. Competition) is a filter, not a scoring rule.
+            // Compare only like-for-like events, using stored scores rather than re-scoring.
+            function describe(r) {
+                const kind = r.discipline;
+                const target = r.targetType || '';
+                const arrows = count(r.arrowsCount);
+                const seconds = positive(r.time);
+                let name, condition, unit, value, identity, hitsMade=null, attempts=null;
+                if (kind === 'speed') {
+                    const timer = r.speedMode === 'timer';
+                    const fixed = timer ? seconds : r.speedMode==='arrows' ? arrows : null;
+                    name = timer ? 'Set Timer' : r.speedMode==='arrows' ? 'Set Arrows' : 'Legacy · Unknown mode';
+                    const goal = fixed == null ? 'Unknown setting' : (timer ? fmt(fixed)+' s' : plural(fixed,'arrow'));
+                    condition = goal+' · '+(target || 'No target');
+                    unit = timer ? 'arrows' : 's';
+                    value = fixed == null ? null : (timer ? arrows : seconds);
+                    identity = [kind,name,fixed,target];
+                } else {
+                    const mounted = kind === 'horseback';
+                    const hits = mounted ? r.targetMode === 'other' : r.scoreMode === 'hits';
+                    const official = mounted && !hits && r.ihaaEnabled === true;
+                    name = mounted ? (r.track || 'Unspecified track') : 'Ground · '+(r.distance || 'Unknown distance');
+                    const rule = hits ? 'Hit rate' : official ? 'IHAA points' : 'Points';
+                    const face = target || (hits ? 'Unspecified target' : '5pt Target');
+                    condition = face+' · '+rule;
+                    unit = hits ? '%' : 'pts';
+                    const raw = numeric(mounted ? r.rawPts : r.scoreVal);
+                    const total = numeric(r.totalScore);
+                    if (hits) {
+                        if (arrows && Number.isInteger(raw) && raw>=0 && raw<=arrows) {
+                            hitsMade=raw;
+                            attempts=arrows;
+                            value=100*raw/arrows;
+                        } else {
+                            value=raw==null && total!=null && total>=0 && total<=100 ? total : null;
+                            if (value!=null) condition+=' · Stored % only';
+                        }
+                    } else {
+                        value = total ?? (official ? null : raw);
+                    }
+                    identity = [kind, name, condition];
+                }
+                const key=JSON.stringify(identity);
+                return {kind,name,condition,unit,key,eventKey:kind==='speed' ? 'speed' : key,value,hitsMade,attempts};
+            }
+            function aggregate(rows) {
+                let hits=0, attempts=0;
+                const values=[];
+                for (const row of rows) {
+                    if (row.value==null) continue;
+                    values.push(row.value);
+                    if (row.attempts) { hits+=row.hitsMade; attempts+=row.attempts; }
+                }
+                // A legacy percentage without its denominator cannot be pooled with another percentage.
+                const unweighted=rows[0]?.unit==='%' && !attempts && values.length>1;
+                return {value:attempts ? 100*hits/attempts : unweighted ? null : avg(values),hits,attempts,count:values.length};
+            }
+            function summarise(rows) {
+                const {kind,name,condition,unit,key} = rows[0];
+                const byDay = group(rows,row=>row.day);
+                const daily = Array.from(byDay, ([day,items])=>({
+                    day, ...aggregate(items)
+                }));
+                return {kind,name,condition,unit,key,rows,daily};
+            }
+            function project(runs, from, to) {
+                const rows = [];
+                let undated=0;
+                runs.forEach((r,index)=>{
+                    const day = dateKey(r.date);
+                    if (!day) { undated++; return; }
+                    if ((from && day<from) || (to && day>to) || r.validRun===false || !Object.hasOwn(tags,r.discipline)) return;
+                    rows.push({run:r,day,index,...describe(r)});
+                });
+                // Storage is newest first. Use the stored order for ties on the same date.
+                rows.sort((a,b)=>a.day.localeCompare(b.day) || b.index-a.index);
+                const days = group(rows,row=>row.day);
+                // Rank Speed Draw once. Only a known mode and fixed condition form a measurable series.
+                const speed=rows.filter(row=>row.kind==='speed');
+                const series=speed.filter(row=>row.run.speedMode==='timer' ? positive(row.run.time) :
+                    row.run.speedMode==='arrows' && count(row.run.arrowsCount));
+                const speedGroups=Array.from(group(series,row=>row.key).values(),summarise);
+                const events = Array.from(group(rows,row=>row.eventKey).values(),items=>
+                    items[0].kind==='speed' ? {kind:'speed',name:'Speed Draw',condition:'',key:'speed',rows:items,
+                        daily:Array.from(group(items,r=>r.day).keys(),day=>({day}))} : summarise(items))
+                    .sort((a,b)=>b.daily.length-a.daily.length || b.rows.length-a.rows.length ||
+                        a.name.localeCompare(b.name,'en',{numeric:true}) || a.key.localeCompare(b.key));
+                return {rows,days,events,from,to,undated,speedGroups,unclassified:speed.length-series.length};
+            }
+            const icon = kind => `<i aria-hidden="true" class="pg-symbol pg-${kind} fa-solid fa-${tags[kind][1]}"></i>`;
+            const title = (kind,name,sub) => `<div class="pg-title">${icon(kind)}<div><strong>${esc(name)}</strong><small>${esc(sub)}</small></div></div>`;
+            const empty = text => `<p class="pg-empty">${esc(text)}</p>`;
+            const tally = event => plural(event.daily.length,'day')+' · '+plural(event.rows.length,'run');
+            let model, month, selectedDay, exploredKey, speedKey;
+            let pinnedKey=null; // A view preference for this session only. Never write to the archer's backup.
+            const speedSeries=()=>model.speedGroups.find(e=>e.key===speedKey) || model.speedGroups[0];
+            let view = 'daily';
+            const charts = new Map();
+            function spark(points,kind) {
+                const numbers=points.map(p=>p.value);
+                const lo=numbers.reduce((a,b)=>Math.min(a,b)), hi=numbers.reduce((a,b)=>Math.max(a,b));
+                const coords=numbers.map((n,i)=>[2+44*i/(points.length-1),hi===lo ? 11 : 20-18*(n-lo)/(hi-lo)]);
+                return `<svg class="pg-${kind}" style="color:var(--tone)" viewBox="0 0 48 22" aria-hidden="true">
+                    <polyline points="${coords.map(c=>c.join(',')).join(' ')}" stroke="currentColor" stroke-width="1.3" fill="none"/>
+                    ${coords.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="currentColor"/>`).join('')}</svg>`;
+            }
+            function overview() {
+                const {rows,days,events}=model;
+                el('prog-kpi-grid').innerHTML=[[days.size,'Training days'],[rows.length,'Total runs'],[events.length,'Events practised']]
+                    .map(([n,text])=>`<div><b>${fmt(n)}</b><span>${text}</span></div>`).join('');
+                const first=events[0];
+                if (!first) { el('pg-overview').replaceChildren(); return; }
+                const start = model.from || rows[0].day, end = model.to || rows.at(-1).day;
+                const since = Math.max(moment(start),moment(end)-13*dayMs);
+                const bars=[];
+                for (let ms=since;ms<=moment(end);ms+=dayMs) bars.push(days.get(stamp(ms))?.length ?? 0);
+                const max=Math.max(1,...bars);
+                const result=first.kind==='speed' ? speedSeries() : first;
+                const points=result?.daily.filter(p=>p.value!=null) || [];
+                const low=points[0], high=points.at(-1);
+                const series=points.length>1;
+                const change=series ? fmt(low.value)+' → '+label(high.value,result.unit) : label(low?.value,result?.unit);
+                const showRule=first.kind==='speed' || events.some(e=>e!==first && e.name===first.name);
+                el('pg-overview').innerHTML=`
+                    <div class="pg-box pg-row pg-lead">
+                        <div class="pg-title">${icon(first.kind)}<div><small>Most practised event</small><strong>${esc(first.name)}</strong></div></div>
+                        <span>${tally(first)}</span>
+                    </div>
+                    <div class="pg-row pg-volume">
+                        <span>Daily run volume · ${dateText(stamp(since))} – ${dateText(end)}</span>
+                        <div class="pg-bars" aria-hidden="true">${bars.map(n=>`<i style="height:${n ? Math.max(3,n/max*23) : 1}px"></i>`).join('')}</div>
+                    </div>
+                    <div class="pg-row pg-trend">
+                        <div><strong>${esc(result?.name || first.name)} daily average</strong>${showRule && result ? '<small>'+esc(result.condition)+'</small>' : ''}<small>${series ? dateText(low.day)+' to '+dateText(high.day) : points.length ? 'One day with a result' : 'No comparable results'}</small></div>
+                        ${series ? spark(points,first.kind) : ''}<b>${change}</b>
+                    </div>`;
+            }
+            function calendar() {
+                const first = moment(month);
+                const next = moment(shiftMonth(month,1));
+                const offset = (new Date(first).getUTCDay()+6)%7;
+                let active=0;
+                const frequency={horseback:0,ground:0,speed:0};
+                let cells=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<span aria-label="${w}">${w[0]}</span>`).join('');
+                for (let ms=first;ms<next;ms+=dayMs) {
+                    const key=stamp(ms);
+                    const runs=model.days.get(key) || [];
+                    const disciplines=Object.keys(tags).filter(k=>runs.some(row=>row.kind===k));
+                    const n=runs.length;
+                    if (n) active++;
+                    disciplines.forEach(k=>frequency[k]++);
+                    const shade=n>=5 ? 'deep' : n>=3 ? 'medium' : 'light';
+                    const caption=[dateText(key,'full'),plural(n,'run'),...disciplines.map(k=>tags[k][0])].join(', ');
+                    const out=(model.from && key<model.from) || (model.to && key>model.to);
+                    cells+=`<button type="button" data-day="${key}" aria-label="${caption}" ${ms===first ? 'style="grid-column-start:'+(offset+1)+'"' : ''}
+                        ${n ? 'class="pg-'+shade+'" aria-pressed="'+(key===selectedDay)+'"' : 'disabled'+(out ? '' : ' class="pg-blank"')}>
+                        ${Number(key.slice(8))}<span class="pg-icons">${disciplines.map(icon).join('')}</span></button>`;
+                }
+                el('pg-calendar').innerHTML=`
+                    <div class="pg-row">
+                        <div aria-live="polite"><h3>${dateText(month,'month')}</h3><small>${plural(active,'training day')}</small></div>
+                        <div class="pg-month-nav">
+                            <button type="button" data-shift="-1" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+                            <button type="button" data-shift="1" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
                         </div>
                     </div>
-                `).join('');
+                    <div class="pg-week">${cells}</div>
+                    <div class="pg-legend" aria-label="Training days by discipline">${Object.keys(tags).map(k=>`<span>${icon(k)}${tags[k][0]} · ${frequency[k]}</span>`).join('')}</div>
+                    <div class="pg-legend"><span>Runs per day</span><span class="pg-light">1–2</span><span class="pg-medium">3–4</span><span class="pg-deep">5+</span></div>
+                    ${selectedDay && firstOf(selectedDay)===month ? selectedSummary(selectedDay) : ''}`;
             }
-        };
-
-        function renderProgressChart(runs) {
-            const canvas = document.getElementById('progressChart');
-            if (!canvas || typeof Chart === 'undefined') return;
-            const ctx = canvas.getContext('2d');
-            if (progressChartInstance) progressChartInstance.destroy();
-
-            const sorted = [...runs].reverse();
-            const labels = sorted.map(r => r.date);
-            const scoreData = sorted.map(r => r.discipline === 'speed' ? r.secPerArrow : (r.totalScore || 0));
-            const timeData = sorted.map(r => r.time || null);
-
-            progressChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels,
-                    datasets: [
-                        {
-                            label: progCat === 'speed' ? 'Sec / Arrow' : 'Score / Accuracy',
-                            data: scoreData,
-                            borderColor: '#7e22ce',
-                            backgroundColor: 'rgba(126, 34, 206, 0.12)',
-                            borderWidth: 2.5,
-                            tension: 0.3,
-                            fill: true,
-                            yAxisID: 'y'
-                        },
-                        {
-                            label: 'Time (s)',
-                            data: timeData,
-                            borderColor: '#0284c7',
-                            backgroundColor: 'transparent',
-                            borderWidth: 2,
-                            borderDash: [4, 4],
-                            tension: 0.3,
-                            yAxisID: 'y1'
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        legend: { labels: { boxWidth: 10, font: { size: 10, family: 'Inter' } } }
-                    },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { font: { size: 9 } } },
-                        y: { type: 'linear', position: 'left', beginAtZero: true, ticks: { font: { size: 9 } } },
-                        y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, ticks: { font: { size: 9 } } }
-                    }
+            function gearSummary(rows) {
+                const gear=[];
+                for (const [k,name] of [['horse','Horse'],['bow','Bow'],['quiver','Quiver'],['arrows','Arrows']]) {
+                    const values=new Set(rows.map(({run})=>run[k]).filter(Boolean));
+                    if (values.size) gear.push(name+' · '+[...values].join(', '));
+                }
+                return gear.length ? `<small>${esc(gear.join(' / '))}</small>` : '';
+            }
+            function dayHeading(day,rows) {
+                const groups=group(rows,r=>r.eventKey);
+                const names=Array.from(groups.values(),items=>{
+                    const e=items[0];
+                    return `<span>${icon(e.kind)} ${esc(e.kind==='speed' ? 'Speed Draw' : e.name)} × ${items.length}</span>`;
+                });
+                return `<div class="pg-row"><strong>${dateText(day,'full')}</strong><small>${plural(rows.length,'run')} · ${plural(groups.size,'event')}</small></div>
+                    <div class="pg-names">${names.join('')}</div>${gearSummary(rows)}`;
+            }
+            function selectedSummary(day) {
+                const rows=model.days.get(day);
+                const modes=group(rows.filter(r=>r.kind==='speed'),r=>r.name);
+                return `<div id="pg-selection" aria-live="polite">${dayHeading(day,rows)}
+                    <small>${Array.from(modes,([name,items])=>items.length+' '+name).join(' · ')}</small>
+                    <button class="pg-link" type="button" id="pg-open-day">View this day in the timeline <i class="fa-solid fa-arrow-right"></i></button></div>`;
+            }
+            function detail(row,index) {
+                const r=row.run;
+                const unidentified=row.kind==='speed' && !model.speedGroups.some(e=>e.key===row.key);
+                const recorded=[positive(r.time) && fmt(+r.time)+' s',count(r.arrowsCount) && plural(+r.arrowsCount,'arrow')].filter(Boolean);
+                const result=unidentified ? recorded.join(' · ') || 'No result' : row.value==null ? 'No result' : label(row.value,row.unit);
+                const meta=[r.archer,r.venue,r.event].filter(Boolean).join(' · ');
+                const time=row.kind!=='speed' && positive(r.time) ? ' · '+fmt(+r.time)+' s' : '';
+                const type=row.kind==='speed' ? row.name+' · '+row.condition : row.condition;
+                return `<div class="pg-entry">
+                    <div class="pg-row"><span>${row.kind==='speed' ? 'Drill' : 'Run'} ${index+1} · ${esc(type)}</span><b>${result}${time}</b></div>
+                    ${meta ? '<small>'+esc(meta)+'</small>' : ''}${r.notes ? '<p>'+esc(r.notes)+'</p>' : ''}
+                </div>`;
+            }
+            function timeline() {
+                el('pg-timeline').innerHTML=Array.from(model.days).reverse().map(([day,rows])=>`
+                    <details class="pg-box" id="pg-day-${day}" data-detail="${day}">
+                        <summary class="pg-row">
+                            <div style="flex:1">${dayHeading(day,rows)}</div>
+                            <i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i>
+                        </summary>
+                        <div class="pg-records"></div>
+                    </details>`).join('') || empty('No training days to display.');
+            }
+            function populateDay(card) {
+                const list=card.querySelector('.pg-records');
+                if (list.childElementCount) return;
+                const groups=group(model.days.get(card.dataset.detail),r=>r.eventKey);
+                list.innerHTML=Array.from(groups,([key,items])=>{
+                    const i=model.events.findIndex(e=>e.key===key);
+                    const e=model.events[i];
+                    return `<div class="pg-record">
+                        <div class="pg-row"><strong>${icon(e.kind)} ${esc(e.name)}</strong>
+                        <button type="button" class="pg-link" data-stats="${i}">View stats <i class="fa-solid fa-chevron-right"></i></button></div>
+                        ${items.map(detail).join('')}</div>`;
+                }).join('');
+            }
+            el('pg-timeline').addEventListener('toggle',event=>{
+                const card=event.target;
+                if (card.open && card.dataset.detail && card.isConnected) populateDay(card);
+            },true);
+            el('pg-timeline').addEventListener('click',event=>{
+                const button=event.target.closest('[data-stats]');
+                if (!button) return;
+                const index=Number(button.dataset.stats);
+                const item=model.events[index];
+                let area=el('pg-charts').children[index];
+                if (item.kind==='speed') area=el('pg-speed');
+                else if (index>=3 && item.key===pinnedKey) area=el('pg-pinned');
+                else if (index>=3) {
+                    el('pg-search').value='';
+                    exploredKey=item.key;
+                    explore();
+                    area=el('pg-more');
+                }
+                area.scrollIntoView({block:'start'});
+            });
+            el('pg-calendar').addEventListener('click',event=>{
+                const button=event.target.closest('button');
+                if (!button) return;
+                if (button.dataset.shift) {
+                    month=shiftMonth(month,Number(button.dataset.shift));
+                    calendar();
+                    el('pg-calendar').querySelector(`[data-shift="${button.dataset.shift}"]`).focus({preventScroll:true});
+                } else if (button.id==='pg-open-day') {
+                    const card=el('pg-day-'+selectedDay);
+                    populateDay(card);
+                    card.open=true;
+                    card.querySelector('summary').focus({preventScroll:true});
+                    card.scrollIntoView({block:'start'});
+                } else if (model.days.has(button.dataset.day)) {
+                    selectedDay=button.dataset.day;
+                    calendar();
+                    el('pg-open-day').focus({preventScroll:true});
+                    el('pg-selection').scrollIntoView({block:'nearest'});
                 }
             });
-        }
+            el('pg-view-month').addEventListener('click',()=>{
+                el('pg-range').value='custom';
+                el('pg-from').value=month;
+                el('pg-to').value=stamp(moment(shiftMonth(month,1))-dayMs);
+                applyDates();
+            });
+            function destroyCharts() {
+                charts.forEach(chart=>chart.destroy());
+                charts.clear();
+            }
+            function personalBest(e) {
+                const values=e.rows.map(r=>r.value).filter(v=>v!=null);
+                const better=e.unit==='s' ? Math.min : Math.max;
+                return values.length ? values.reduce((a,b)=>better(a,b)) : null;
+            }
+            function chartMetrics(event,valid) {
+                const days=event.daily.filter(d=>d.value!=null);
+                const delta=days.length>1 ? days.at(-1).value-days[0].value : null;
+                const diff=delta==null ? '—' : (delta>0 ? '+' : '')+label(delta,event.unit==='%' ? 'pp' : event.unit);
+                const overall=aggregate(event.rows);
+                const mean=event.unit==='%' ? overall.value : avg(valid.map(d=>d.value));
+                const accuracy=overall.attempts ? `<small>${overall.hits} hits / ${plural(overall.attempts,'arrow')}</small>` : '';
+                return `<div class="pg-stat-grid">
+                    <div><small>Personal best</small><b>${label(personalBest(event),event.unit)}</b></div>
+                    <div><small>${overall.attempts ? 'Overall accuracy' : 'Average result'}</small><b>${label(mean,event.unit)}</b>${accuracy}</div>
+                    <div><small>First to last day</small><b>${diff}</b></div></div>`;
+            }
+            function plot(item, container, id) {
+                const speed=item.kind==='speed';
+                const event=speed ? speedSeries() : item;
+                if (!event) {
+                    container.insertAdjacentHTML('beforeend',empty('Speed Draw · No comparable results with a known mode and condition.'));
+                    return;
+                }
+                const daily = view==='daily';
+                const data = daily ? event.daily : event.rows;
+                const valid = data.filter(d=>d.value!=null);
+                const last = valid.at(-1);
+                const box=document.createElement('article');
+                box.className='pg-box pg-chart pg-'+event.kind;
+                const summary = last ? dateText(last.day,'full')+' · '+(daily ? plural(last.count,'run') : 'R'+(data.indexOf(last)+1))+' · '+label(last.value,event.unit) : 'No results recorded.';
+                const singleDay=event.daily.filter(d=>d.value!=null).length<2;
+                const note=event.unit==='%' && !aggregate(event.rows).attempts ?
+                    'Arrow totals unavailable. See individual runs for recorded percentages.' :
+                    last && singleDay ? 'Record results on another day to see a trend.' : '';
+                const name=speed ? 'Speed Draw · '+event.name : event.name;
+                const description = name+' · '+event.condition+' · '+(daily ? 'Training-day averages' : 'Individual runs');
+                const direction=event.unit==='s' ? 'Lower is better' : 'Higher is better';
+                box.innerHTML=`<div class="pg-row">${title(event.kind,name,event.condition)}<span>${tally(event)}</span></div>
+                    <div class="pg-row pg-sub"><span>${direction}</span>${speed ? '<button type="button" class="pg-link" data-condition>Change condition</button>' : ''}
+                        <button type="button" class="pg-link" data-pin aria-pressed="${item.key===pinnedKey}" title="Pin one event during this visit"><i class="fa-solid fa-thumbtack"></i> ${item.key===pinnedKey ? 'Unpin' : 'Pin'}</button>
+                    </div>
+                    ${last ? chartMetrics(event,valid)+`<div class="pg-plot"><canvas role="img" aria-label="${esc(description+' · '+summary)}"></canvas></div>` : ''}
+                    <div class="pg-sub">${summary} ${note}</div>`;
+                if (speed) box.querySelector('[data-condition]').addEventListener('click',()=>el('pg-speed').scrollIntoView({block:'start'}));
+                box.querySelector('[data-pin]').addEventListener('click',()=>{
+                    const pin=item.key!==pinnedKey;
+                    pinnedKey=pin ? item.key : null;
+                    if (id==='pinned') exploredKey=item.key;
+                    draw();
+                    if (id==='other' || id==='pinned') el(pin ? 'pg-pinned' : 'pg-more').scrollIntoView({block:'start'});
+                });
+                container.append(box);
+                if (!last) return;
+                if (!daily) {
+                    const list=document.createElement('details');
+                    list.innerHTML='<summary class="pg-link">Run results</summary>';
+                    list.addEventListener('toggle',()=>{
+                        if (!list.open || list.childElementCount>1) return;
+                        list.insertAdjacentHTML('beforeend',data.map((d,i)=>`<div class="pg-row pg-entry"><span>R${i+1} · ${dateText(d.day,'full')}</span><b>${label(d.value,event.unit)}</b></div>`).join(''));
+                    });
+                    box.append(list);
+                }
+                if (typeof Chart==='undefined') {
+                    box.querySelector('.pg-plot').outerHTML=empty('Charts are unavailable. Reconnect and reload this page.');
+                    return;
+                }
+                const colors={horseback:'#8036ad',ground:'#087f7a',speed:'#a4600a'};
+                const paint=colors[event.kind];
+                const unit=event.unit;
+                const years=new Set(data.map(d=>d.day.slice(0,4)));
+                const labels=data.map((d,i)=>daily ? dateText(d.day,years.size>1 ? 'full' : 'short') : 'R'+(i+1));
+                const chart=new Chart(box.querySelector('canvas'),{
+                    type:'line',
+                    data:{ labels, datasets:[{
+                        label:event.name+' ('+unit+')', data:data.map(d=>d.value),
+                        borderColor:paint, backgroundColor:paint, pointRadius:data.length>50 ? 1.5 : 3,
+                        pointHitRadius:9, borderWidth:2, tension:0, spanGaps:false, showLine:!singleDay
+                    }]},
+                    options:{
+                        responsive:true,maintainAspectRatio:false,animation:false,
+                        interaction:{intersect:false,mode:'index'},
+                        plugins:{legend:{display:false},tooltip:{callbacks:{
+                            title:items=>{
+                                const i=items[0].dataIndex;
+                                return dateText(data[i].day,'full')+(daily ? ' · '+plural(data[i].count,'run') : ' · R'+(i+1));
+                            },
+                            label:ctx=>label(ctx.parsed.y,unit)
+                        }}},
+                        scales:{
+                            x:{title:{display:true,text:daily ? 'Training date' : 'Run in chronological order',font:{size:10}},
+                                grid:{display:false},ticks:{maxTicksLimit:5,maxRotation:0,font:{size:10}}},
+                            y:{title:{display:true,text:unit,font:{size:11}},grid:{color:'#efeaf5'},
+                                ticks:{maxTicksLimit:5,font:{size:10},precision:daily || unit!=='arrows' ? 2 : 0}}
+                        }
+                    }
+                });
+                charts.set(id,chart);
+            }
+            function speedStats() {
+                const area=el('pg-speed');
+                const e=speedSeries();
+                const notice=model.unclassified ? empty(plural(model.unclassified,'drill')+' with an unknown mode or setting. Shown in the timeline and excluded from comparisons.') : '';
+                if (!e) {
+                    area.innerHTML=notice || empty('No Speed Draw records for this selection.');
+                    return;
+                }
+                speedKey=e.key;
+                const mode=e.rows[0].run.speedMode;
+                const timer=mode==='timer';
+                const options=model.speedGroups.filter(g=>g.rows[0].run.speedMode===mode);
+                const values=e.rows.filter(r=>r.value!=null);
+                const paces=values.map(({run:r})=>r.time/r.arrowsCount);
+                const switches=['arrows','timer'].map(m=>{
+                    const exists=model.speedGroups.some(g=>g.rows[0].run.speedMode===m);
+                    return `<button type="button" data-drill="${m}" aria-pressed="${m===mode}" ${exists ? '' : 'disabled'}>${m==='timer' ? 'Set Timer' : 'Set Arrows'}</button>`;
+                });
+                area.innerHTML=`<div class="pg-switch" role="group" aria-label="Speed Draw mode">${switches.join('')}</div>
+                    <article class="pg-box pg-stat">
+                        <label class="pg-pick">${timer ? 'Fixed timer' : 'Fixed arrow count'}<select id="pg-condition"></select></label>
+                        <div class="pg-row">${title(e.kind,timer ? 'Most arrows' : 'Fastest time',tally(e))}<strong>${label(personalBest(e),e.unit)}</strong></div>
+                        ${values.length ? `<div class="pg-stat-grid">
+                            <div><small>${timer ? 'Average count' : 'Average time'}</small><b>${label(avg(values.map(v=>v.value)),e.unit)}</b></div>
+                            <div><small>Average pace</small><b>${fmt(avg(paces))}</b></div>
+                    <div><small>Best pace</small><b>${fmt(paces.reduce((a,b)=>Math.min(a,b)))}</b></div>
+                        </div><small>${timer ? 'Higher count' : 'Lower time'} is better · A lower pace means fewer seconds per arrow.</small>` : empty('Not enough data for a result.')}
+                        <div id="pg-drills"></div>
+                    </article>${notice}`;
+                const select=el('pg-condition');
+                select.replaceChildren(...options.map(g=>new Option(g.condition,g.key)));
+                select.value=e.key;
+                el('pg-drills').innerHTML=[...e.rows].reverse().map(row=>`<div class="pg-entry pg-row">
+                    <div>${dateText(row.day,'full')}<small>${esc(row.name+' · '+row.condition)}</small></div><b>${label(row.value,row.unit)}</b></div>`).join('');
+            }
+            function chooseSpeed(key) {
+                speedKey=key;
+                overview(); speedStats(); draw();
+            }
+            el('pg-speed').addEventListener('change',event=>{if (event.target.id==='pg-condition') chooseSpeed(event.target.value);});
+            el('pg-speed').addEventListener('click',event=>{
+                const mode=event.target.closest('button')?.dataset.drill;
+                if (mode && mode!==speedSeries()?.rows[0].run.speedMode) chooseSpeed(model.speedGroups.find(e=>e.rows[0].run.speedMode===mode).key);
+            });
+            // Retain both existing comparisons, within each event's scoring rules.
+            function breakdown(event,byArrow) {
+                const key=byArrow ? 'arrows' : event.kind==='ground' ? 'distance' : 'horse';
+                const sets=group(event.rows.filter(row=>row.value!=null),row=>row.run[key] || 'Unspecified');
+                if (!sets.size) return '';
+                const stats=Array.from(sets,([name,rows])=>({
+                    name,n:rows.length,mean:aggregate(rows).value,time:avg(rows.map(r=>positive(r.run.time)).filter(t=>t!=null))
+                })).sort((a,b)=>b.mean-a.mean);
+                return `<div class="pg-record">${title(event.kind,event.name,event.condition)}
+                    ${stats.map(s=>`<div class="pg-row pg-entry"><span>${esc(s.name)} · ${plural(s.n,'run')}</span>
+                        <b>${label(s.mean,event.unit)} avg${!byArrow && s.time ? ' · '+label(s.time,'s') : ''}</b></div>`).join('')}</div>`;
+            }
+            function moreAnalysis() {
+                const area=el('pg-analysis');
+                const events=model.events.filter(e=>e.kind!=='speed');
+                area.innerHTML=`<summary class="pg-row">More analysis <i class="fa-solid fa-chevron-down pg-caret"></i></summary>
+                    <button class="pg-link" type="button">Speed Draw pace <i class="fa-solid fa-arrow-up"></i></button>
+                    <h3>Arrow comparison</h3>${events.map(e=>breakdown(e,true)).join('') || empty('No comparable results.')}
+                    <h3>Performance by horse / distance</h3>${events.map(e=>breakdown(e,false)).join('') || empty('No comparable results.')}`;
+                area.querySelector('button').addEventListener('click',()=>el('pg-speed').scrollIntoView({block:'start'}));
+            }
+            function explore() {
+                const box=el('pg-more');
+                charts.get('other')?.destroy(); charts.delete('other');
+                box.replaceChildren();
+                const rest=model.events.slice(3);
+                const normalise=text=>text.toLowerCase().replace(/\s+/g,'');
+                const query=normalise(el('pg-search').value);
+                const select=el('pg-select');
+                const matches=rest.filter(e=>normalise(e.name+' '+e.condition+' '+tags[e.kind][0]).includes(query));
+                el('pg-explore').hidden=!rest.length;
+                select.replaceChildren(...matches.map(e=>new Option(e.condition ? e.name+' · '+e.condition : e.name,e.key)));
+                select.disabled=!matches.length;
+                const event=matches.find(e=>e.key===exploredKey) || matches.find(e=>e.key!==pinnedKey) || matches[0];
+                if (!event) {
+                    box.innerHTML=empty(rest.length ? 'No events match your search.' : 'All available events are shown above.');
+                    return;
+                }
+                select.value=event.key;
+                if (event.key===pinnedKey) {
+                    box.innerHTML='<button type="button" class="pg-link">View pinned chart ↑</button>';
+                    box.firstChild.addEventListener('click',()=>el('pg-pinned').scrollIntoView({block:'start'}));
+                    return;
+                }
+                plot(event,box,'other');
+            }
+            function draw() {
+                destroyCharts();
+                el('pg-mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+                const area=el('pg-charts');
+                area.replaceChildren();
+                if (!model.events.length) area.innerHTML=empty('No events to chart.');
+                model.events.slice(0,3).forEach((e,i)=>plot(e,area,i));
+                const pinned=model.events.slice(3).find(e=>e.key===pinnedKey);
+                const extra=el('pg-pinned');
+                extra.replaceChildren();
+                if (pinned) {
+                    extra.innerHTML='<h3 class="pg-heading">Pinned event</h3><small>Visible during this visit while it matches your filters.</small>';
+                    plot(pinned,extra,'pinned');
+                }
+                explore();
+            }
+            function render() {
+                const [from,to]=bounds();
+                const invalid=from && to && to<from;
+                const runs=getFilteredRuns('prog',progCat);
+                model=project(invalid ? [] : runs,from,to);
+                selectedDay=null;
+                const custom=el('pg-range').value==='custom';
+                el('pg-dates').hidden=!custom;
+                const latest=model.rows.at(-1)?.day;
+                month=firstOf(latest || to || from || today());
+                el('pg-period').textContent=dateText(month,'month');
+                el('pg-apply').disabled=invalid || !from || !to;
+                const start=from || model.rows[0]?.day, end=to || latest;
+                if (start && end && !invalid && start.slice(0,7)!==end.slice(0,7)) {
+                    el('pg-period').textContent=dateText(start,'full')+' – '+dateText(end,'full');
+                }
+                el('prog-reset').hidden=progCat==='ALL' && el('pg-range').value==='all' && el('prog-filter-badge').classList.contains('hidden');
+                const feedback=invalid ? 'Choose an end date on or after the start date.' :
+                    !state.runs.length ? 'No training records yet. Save a run to see your progress.' :
+                    !model.rows.length && !model.undated ? 'No runs match these filters. Try a different date range or reset all.' :
+                    model.undated ? plural(model.undated,'run')+' without a valid date excluded from this view.' : '';
+                el('pg-feedback').hidden=!feedback;
+                el('pg-feedback').textContent=feedback;
+                el('pg-search').value='';
+                exploredKey=null;
+                overview(); calendar(); timeline(); speedStats(); draw(); moreAnalysis();
+            }
+            function applyDates() {
+                const [from,to]=bounds();
+                if (!from || !to || from>to) return;
+                const option=el('pg-range').querySelector('[value="range"]');
+                option.textContent=from===to ? dateText(from) : dateText(from)+'–'+(from.slice(0,7)===to.slice(0,7) ? Number(to.slice(8)) : dateText(to));
+                el('pg-range').value='range';
+                render();
+            }
+            el('pg-apply').addEventListener('click',applyDates);
+            function category(cat) {
+                progCat=cat;
+                el('prog-discipline').value=cat;
+                populateFilterDropdowns('prog');
+                render();
+            }
+            function reset() {
+                el('pg-from').value=el('pg-to').value='';
+                el('pg-range').value='all';
+                view='daily';
+                speedKey=null;
+                category('ALL');
+            }
+            el('prog-advanced').addEventListener('click',()=>{
+                const area=el('prog-filter-body');
+                area.hidden=!area.hidden;
+                el('prog-advanced').setAttribute('aria-expanded',String(!area.hidden));
+            });
+            for (const id of ['prog-filter-body','pg-dates','pg-range']) el(id).addEventListener('change',render);
+            el('pg-mode').addEventListener('click',e=>{
+                const choice=e.target.closest('button')?.dataset.view;
+                if (choice && choice!==view) { view=choice; draw(); }
+            });
+            el('pg-search').addEventListener('input',explore);
+            el('pg-select').addEventListener('change',event=>{exploredKey=event.target.value; explore();});
+            function leave() {
+                destroyCharts();
+                view='daily';
+            }
+            return {render,category,reset,leave};
+        })();
+        window.renderProgress=progress.render;
+        window.setProgCat=progress.category;
+        const resetProgress=progress.reset;
+        const clearProgressCharts=progress.leave;
 
         // =====================================================
         // HISTORY TAB (SEARCH, FILTER, EDIT, DELETE & CSV)
@@ -3887,6 +4440,14 @@
 
         initApp();
         clearManualSpeedRecords();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator && window.isSecureContext) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'})
+                    .catch(error => console.warn('Service worker registration failed', error));
+            }, {once: true});
+        }
     </script>
 </body>
 </html>

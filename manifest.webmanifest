@@ -1,19 +1,19 @@
 {
-"name": "Purple Hwasal — Mounted Archery Tracker",
-"short_name": "Purple Hwasal",
-"description": "Mounted archery run tracker with IHAA official scoring.",
-"start_url": "./index.html",
-"scope": "./",
-"display": "standalone",
-"orientation": "portrait",
-"background_color": "#faf8ff",
-"theme_color": "#9333ea",
-"icons": [
-{
-"src": "./icon.png",
-"sizes": "400x400",
-"type": "image/png",
-"purpose": "any"
-}
-]
+  "name": "Purple Hwasal",
+  "short_name": "Purple Hwasal",
+  "description": "Mounted archery run tracker with IHAA official scoring.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#482e7c",
+  "theme_color": "#482e7c",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "400x400",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "./"
 }
