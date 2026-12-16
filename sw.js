@@ -1,5 +1,5 @@
 // Update this revision when the static files change.
-const REVISION = 'a1ea6369a36b31d4';
+const REVISION = 'c7d696da00c8864d';
 const PREFIX = 'ph-beta-shell:' + self.registration.scope + ':';
 const CACHE = PREFIX + REVISION;
 const files = ['index.html', 'clock.html', 'favicon.ico', 'icon.png', 'manifest.webmanifest'];

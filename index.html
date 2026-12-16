@@ -832,15 +832,17 @@
                                     <button type="button" onclick="resetSDClock('timer')" aria-label="Reset countdown" class="w-10 h-11 rounded-2xl bg-white border border-purple-300 text-slate-600"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
                                 </div>
                             </div>
-
+                            <div class="pt-2.5 border-t border-purple-200/80 flex flex-wrap items-center justify-between gap-2">
+                                <label for="sd-entry-timer-time" class="text-[11px] font-extrabold text-slate-700">Total time (sec)</label>
+                                <input id="sd-entry-timer-time" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 4.65" value="10" required oninput="resetSDClock('timer', false)" class="w-28 text-right bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                            </div>
                         </div>
-                        <div>
-                            <label for="sd-entry-timer-time" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Timer duration (sec)</label>
+                        <div role="group" aria-labelledby="sd-timer-duration-label">
+                            <div id="sd-timer-duration-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Timer duration (sec)</div>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 5)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">5s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 10)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">10s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 15)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">15s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 20)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">20s</button>
                                 <div class="ml-auto flex items-center gap-1">
                                     <button type="button" data-sd-setting="timer" onclick="stepSDGoal('timer', -1)" aria-label="Decrease set timer duration (sec)" class="w-9 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-900 font-black text-base disabled:opacity-50">&minus;</button>
-                                    <input id="sd-entry-timer-time" data-sd-setting="timer" type="number" min="0.01" step="0.01" inputmode="decimal" value="10" required oninput="sdGoalChanged('timer')" class="w-16 max-[419px]:w-14 min-w-0 text-center bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
                                     <button type="button" data-sd-setting="timer" onclick="stepSDGoal('timer', 1)" aria-label="Increase set timer duration (sec)" class="w-9 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-900 font-black text-base disabled:opacity-50 bg-purple-600 text-white">+</button>
                                 </div>
                             </div>
@@ -2602,6 +2604,7 @@
                 sdEl(mode, 'use').hidden = !paused || value <= 0;
                 manualField(mode, 'time').disabled = running;
             } else {
+                manualField(mode, 'time').disabled = running || paused;
                 manualField(mode, 'count').disabled = running || paused;
             }
         }
