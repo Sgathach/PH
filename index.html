@@ -180,6 +180,53 @@
             #tab-progress select {font-size:11.5px}
             .pg-week {gap:2px}
         }
+/* Progress detail views */
+        #progress-title,.pg-back,#pg-month-heading {scroll-margin-top:78px}
+        #tab-progress .pg-back {display:block;margin:24px 0 4px;font-size:13px}
+        #tab-progress .pg-back + .pg-heading {margin:0 0 10px}
+        #tab-progress > h2.pg-heading,#pg-filter-title {font-size:26px;letter-spacing:-1.3px}
+        #tab-progress .pg-scope {margin:0 0 12px;font-size:12px}
+        #tab-progress #pg-filter-title {margin-bottom:12px;font-size:25px}
+        #tab-progress .pg-heading h2 {font-size:20px}
+        #tab-progress .pg-chart .pg-stat-grid b {font-size:23px}
+        #tab-progress .pg-chart .pg-title strong {font-size:22px}
+        #tab-progress #pg-speed .pg-stat>.pg-row>strong {font-size:28px}
+        #tab-progress .pg-legend {font-size:11px}
+        #tab-progress .pg-switch button[aria-pressed=true] {background:white;color:var(--accent);box-shadow:0 1px 4px #30183519}
+        #pg-explain {margin:7px 0}
+        #pg-selection {padding:12px 0 0;background:white;border-top:1px solid var(--rim);border-radius:0}
+        #pg-selection .pg-row {margin-bottom:10px}
+        #pg-open-day,.pg-note {background:var(--pale);border-radius:11px;width:100%;padding:10px;font-size:12px}
+        .pg-date {display:flex;align-items:center;gap:11px;font-size:15px}
+        .pg-date b {background:var(--pale);padding:5px;border-radius:9px;color:#513465;font-size:9px;text-align:center;text-transform:uppercase;min-width:40px}
+        .pg-date b span {display:block;font-size:19px;line-height:1.1}
+        #pg-timeline summary {padding:13px}
+        .pg-names {margin:10px 0}
+        #pg-timeline details[open] {border-color:#cfb5e4}
+        #tab-progress .pg-chart {position:relative;padding:17px;margin-top:13px}
+        .pg-chart .pg-title strong {font-size:21px;letter-spacing:-.6px}
+        .pg-rank {color:var(--tone);font-weight:800;letter-spacing:.7px;text-transform:uppercase;font-size:10px;margin:4px 0 11px;padding-right:46%}
+        #tab-progress .pg-delta {position:absolute;top:14px;right:12px;padding:5px;background:var(--pale);border-radius:8px;font-size:10px;max-width:45%}
+        #tab-progress .pg-gain {background:#eaf5ef;color:#256949}
+        .pg-chart .pg-stat-grid {grid-template-columns:1fr 1fr;border-top:1px solid var(--rim);padding-top:12px;color:var(--ink)}
+        .pg-chart .pg-stat-grid b {font-size:21px}
+        .pg-chart .pg-note {margin:8px 0 0}
+        #pg-options {padding:0 12px;margin-top:9px;max-height:290px;overflow:auto}
+        #pg-options button {width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--rim)}
+        #pg-options button[aria-pressed=true] {color:var(--accent)}
+        #pg-options button:last-child {border:0}
+        #pg-speed h3,#prog-filter-body h3,#pg-explore h3 {margin:16px 0 9px}
+        #pg-speed .pg-stat-grid {grid-template-columns:1fr 1fr}
+        #pg-speed .pg-stat-grid > div:last-child {grid-column:1/-1;display:flex;gap:5px;align-items:center}
+        #pg-speed .pg-stat-grid > div:last-child b {font-size:11px}
+        #pg-speed .pg-stat>.pg-row>strong {color:var(--ink);font-size:24px}
+        #pg-speed .pg-pick {margin-bottom:15px}
+        #pg-matches {margin:12px 0}
+        .pg-actions {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+        .pg-actions button {background:var(--pale);color:var(--accent);border-radius:12px;padding:12px;font-weight:700}
+        .pg-actions button:last-child {background:var(--accent);color:white}
+        .pg-actions button:disabled {opacity:.5}
+
     </style>
 </head>
 <body class="pb-24 max-w-md mx-auto min-h-screen flex flex-col">
@@ -947,6 +994,7 @@
                 <button id="prog-reset" class="pg-link" type="button" onclick="resetFilters('prog')" hidden>Reset all</button>
             </div>
             <div id="pg-period"></div>
+            <h2 id="pg-filter-title" hidden>Advanced filters</h2>
             <div class="pg-primary">
                 <label>Discipline
                     <select id="prog-discipline" onchange="setProgCat(this.value)">
@@ -972,12 +1020,15 @@
                 <button type="button" class="pg-link" id="pg-apply">Apply dates</button>
             </div>
             <div id="prog-filter-body" class="pg-box" hidden>
-                <div class="pg-row"><strong>Advanced filters</strong><button type="button" class="pg-link" onclick="resetFilters('prog')">Reset all</button></div>
+                <h3>Training scope</h3>
                 <div class="pg-fields">
                     <label>Archer<select id="prog-f-archer"></select></label>
                     <label>Venue<select id="prog-f-venue"></select></label>
                     <label>Session<select id="prog-f-event"></select></label>
                     <label>Track or distance<select id="prog-f-track"></select></label>
+                    </div>
+                <h3>Equipment &amp; technique</h3>
+                <div class="pg-fields">
                     <label>Horse<select id="prog-f-horse"></select></label>
                     <label>Target<select id="prog-f-target"></select></label>
                     <label>Hand<select id="prog-f-hand"></select></label>
@@ -986,33 +1037,49 @@
                     <label>Arrows<select id="prog-f-arrows"></select></label>
                     <label>Draw style<select id="prog-f-drawStyle"></select></label>
                 </div>
+                <p class="pg-note" role="status" id="pg-matches"></p>
+                <div class="pg-actions">
+                    <button type="button" onclick="resetFilters('prog')">Reset Filters</button>
+                    <button type="button" id="pg-confirm">Apply Filters</button>
+                </div>
             </div>
             <div id="pg-feedback" class="pg-empty" role="status" hidden></div>
             <div id="prog-kpi-grid" aria-live="polite"></div>
             <div id="pg-overview"></div>
-            <div class="pg-row pg-heading">
+            <div class="pg-row pg-heading" id="pg-month-heading">
                 <h2>Training calendar</h2>
                 <button type="button" class="pg-link" id="pg-view-month">View month <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
             </div>
             <div id="pg-calendar" class="pg-box"></div>
+            <div class="pg-row">
+                <button type="button" class="pg-link" id="pg-month-only">Filter to this month</button>
+                <button type="button" class="pg-link" onclick="document.getElementById('progress-title').scrollIntoView()">↑ Progress</button>
+            </div>
             <h2 class="pg-heading" id="pg-timeline-title">Training timeline</h2>
+            <p id="pg-day-count" class="pg-sub"></p>
             <div id="pg-timeline"></div>
-            <h2 class="pg-heading">Performance charts</h2>
-            <p class="pg-sub">Top three by training days, then total runs. Personal best uses individual results within your filters.</p>
+            <h2 class="pg-heading">Performance trends</h2>
+            <p class="pg-sub pg-scope"></p>
             <div class="pg-switch" id="pg-mode" role="group" aria-label="Chart view">
                 <button type="button" data-view="daily" aria-pressed="true">Training-day averages</button>
                 <button type="button" data-view="runs" aria-pressed="false">Individual runs</button>
             </div>
+            <p class="pg-sub" id="pg-explain"></p>
+            <h3 class="pg-heading">Most practised events</h3>
+            <p class="pg-sub">Ranked by training days, then by total runs.</p>
             <div id="pg-charts"></div>
             <div id="pg-pinned"></div>
-            <h2 class="pg-heading">Speed Draw statistics</h2>
+            <h2 class="pg-heading">Speed Draw</h2>
+            <p class="pg-sub pg-scope"></p>
             <div id="pg-speed"></div>
             <h2 class="pg-heading">Explore other events</h2>
+            <p class="pg-sub pg-scope"></p>
             <div id="pg-explore">
                 <label class="pg-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                     <input type="search" id="pg-search" aria-label="Search events" placeholder="Search events">
                 </label>
-                <label class="pg-pick">Event<select id="pg-select" aria-label="Choose event"></select></label>
+                <h3>Event selection</h3>
+                <div id="pg-options" class="pg-box"></div>
             </div>
             <div id="pg-more"></div>
             <details class="pg-box" id="pg-analysis"></details>
@@ -3196,6 +3263,7 @@
             };
             const formats = {
                 month: { month:'long', year:'numeric' },
+                weekday: { weekday:'short', month:'long', day:'numeric' },
                 short: { month:'short', day:'numeric' },
                 full: { day:'numeric', month:'short', year:'numeric' }
             };
@@ -3432,22 +3500,32 @@
                     const e=items[0];
                     return `<span>${icon(e.kind)} ${esc(e.kind==='speed' ? 'Speed Draw' : e.name)} × ${items.length}</span>`;
                 });
-                return `<div class="pg-row"><strong>${dateText(day,'full')}</strong><small>${plural(rows.length,'run')} · ${plural(groups.size,'event')}</small></div>
+                const [mon,num]=dateText(day).split(' ');
+                return `<div class="pg-date"><b>${mon}<span>${num}</span></b>
+                    <div><strong>${dateText(day,'weekday')}</strong><small>${plural(rows.length,'run')} · ${plural(groups.size,'event')}</small></div></div>
                     <div class="pg-names">${names.join('')}</div>${gearSummary(rows)}`;
             }
             function selectedSummary(day) {
                 const rows=model.days.get(day);
                 const modes=group(rows.filter(r=>r.kind==='speed'),r=>r.name);
-                return `<div id="pg-selection" aria-live="polite">${dayHeading(day,rows)}
-                    <small>${Array.from(modes,([name,items])=>items.length+' '+name).join(' · ')}</small>
+                const groups=group(rows,r=>r.eventKey);
+                const activities=Array.from(groups.values(),items=>{
+                    const r=items[0],speed=r.kind==='speed';
+                    const sub=speed ? Array.from(modes,([name,list])=>list.length+' '+name).join(' · ') : r.condition;
+                    return `<div class="pg-row">${title(r.kind,speed?'Speed Draw':r.name,sub)}<b>× ${items.length}</b></div>`;
+                });
+                return `<div id="pg-selection" aria-live="polite">
+                    <div class="pg-row"><strong>${dateText(day,'weekday')}</strong><small>${plural(rows.length,'run')} · ${plural(groups.size,'event')}</small></div>
+                    ${activities.join('')}${gearSummary(rows)}
                     <button class="pg-link" type="button" id="pg-open-day">View this day in the timeline <i class="fa-solid fa-arrow-right"></i></button></div>`;
             }
-            function detail(row,index) {
+            function detail(row,index,items) {
                 const r=row.run;
                 const unidentified=row.kind==='speed' && !model.speedGroups.some(e=>e.key===row.key);
                 const recorded=[positive(r.time) && fmt(+r.time)+' s',count(r.arrowsCount) && plural(+r.arrowsCount,'arrow')].filter(Boolean);
                 const result=unidentified ? recorded.join(' · ') || 'No result' : row.value==null ? 'No result' : label(row.value,row.unit);
-                const meta=[r.archer,r.venue,r.event].filter(Boolean).join(' · ');
+                const previous=items[index-1]?.run;
+                const meta=['archer','venue','event'].filter(k=>r[k] && previous?.[k]!==r[k]).map(k=>r[k]).join(' · ');
                 const time=row.kind!=='speed' && positive(r.time) ? ' · '+fmt(+r.time)+' s' : '';
                 const type=row.kind==='speed' ? row.name+' · '+row.condition : row.condition;
                 return `<div class="pg-entry">
@@ -3456,7 +3534,12 @@
                 </div>`;
             }
             function timeline() {
-                el('pg-timeline').innerHTML=Array.from(model.days).reverse().map(([day,rows])=>`
+                const scope=el('prog-discipline').selectedOptions[0].textContent+' · '+el('pg-range').selectedOptions[0].textContent;
+                el('pg-day-count').textContent=plural(model.days.size,'training day')+' · '+plural(model.rows.length,'run')+' · '+el('pg-range').selectedOptions[0].textContent;
+                el('tab-progress').querySelectorAll('.pg-scope').forEach(line=>line.textContent=scope);
+                const dates=Array.from(model.days).reverse();
+                el('pg-timeline').innerHTML=dates.map(([day,rows],i)=>`
+                    ${!i || firstOf(day)!==firstOf(dates[i-1][0]) ? `<div class="pg-row pg-heading"><h3>${dateText(day,'month')}</h3><small>Most recent first</small></div>` : ''}
                     <details class="pg-box" id="pg-day-${day}" data-detail="${day}">
                         <summary class="pg-row">
                             <div style="flex:1">${dayHeading(day,rows)}</div>
@@ -3518,7 +3601,11 @@
                     el('pg-selection').scrollIntoView({block:'nearest'});
                 }
             });
+            // Keep the same reporting period when opening the calendar.
             el('pg-view-month').addEventListener('click',()=>{
+                el('pg-month-heading').scrollIntoView();
+            });
+            el('pg-month-only').addEventListener('click',()=>{
                 el('pg-range').value='custom';
                 el('pg-from').value=month;
                 el('pg-to').value=stamp(moment(shiftMonth(month,1))-dayMs);
@@ -3543,7 +3630,7 @@
                 return `<div class="pg-stat-grid">
                     <div><small>Personal best</small><b>${label(personalBest(event),event.unit)}</b></div>
                     <div><small>${overall.attempts ? 'Overall accuracy' : 'Average result'}</small><b>${label(mean,event.unit)}</b>${accuracy}</div>
-                    <div><small>First to last day</small><b>${diff}</b></div></div>`;
+                    ${delta==null ? '' : `<small class="pg-delta ${(event.unit==='s' ? -delta : delta)>0 ? 'pg-gain' : ''}">${diff} · first to last</small>`}</div>`;
             }
             function plot(item, container, id) {
                 const speed=item.kind==='speed';
@@ -3566,12 +3653,14 @@
                 const name=speed ? 'Speed Draw · '+event.name : event.name;
                 const description = name+' · '+event.condition+' · '+(daily ? 'Training-day averages' : 'Individual runs');
                 const direction=event.unit==='s' ? 'Lower is better' : 'Higher is better';
-                box.innerHTML=`<div class="pg-row">${title(event.kind,name,event.condition)}<span>${tally(event)}</span></div>
-                    <div class="pg-row pg-sub"><span>${direction}</span>${speed ? '<button type="button" class="pg-link" data-condition>Change condition</button>' : ''}
+                const rank=typeof id==='number' ? 'Rank '+(id+1)+' · ' : '';
+                box.innerHTML=`<div class="pg-rank">${rank}${tags[event.kind][0]}</div>
+                    <div class="pg-title"><div><strong>${esc(name)}</strong><small>${esc(event.condition)} · ${direction}</small></div></div>
+                    <div class="pg-row pg-sub"><span>${tally(event)}</span>${speed ? '<button type="button" class="pg-link" data-condition>Change condition</button>' : ''}
                         <button type="button" class="pg-link" data-pin aria-pressed="${item.key===pinnedKey}" title="Pin one event during this visit"><i class="fa-solid fa-thumbtack"></i> ${item.key===pinnedKey ? 'Unpin' : 'Pin'}</button>
                     </div>
                     ${last ? chartMetrics(event,valid)+`<div class="pg-plot"><canvas role="img" aria-label="${esc(description+' · '+summary)}"></canvas></div>` : ''}
-                    <div class="pg-sub">${summary} ${note}</div>`;
+                    <div class="pg-note">${summary} ${note}</div>`;
                 if (speed) box.querySelector('[data-condition]').addEventListener('click',()=>el('pg-speed').scrollIntoView({block:'start'}));
                 box.querySelector('[data-pin]').addEventListener('click',()=>{
                     const pin=item.key!==pinnedKey;
@@ -3595,6 +3684,9 @@
                     box.querySelector('.pg-plot').outerHTML=empty('Charts are unavailable. Reconnect and reload this page.');
                     return;
                 }
+                graph(event,data,daily,box,id);
+            }
+            function graph(event,data,daily,box,id) {
                 const colors={horseback:'#8036ad',ground:'#087f7a',speed:'#a4600a'};
                 const paint=colors[event.kind];
                 const unit=event.unit;
@@ -3602,10 +3694,27 @@
                 const labels=data.map((d,i)=>daily ? dateText(d.day,years.size>1 ? 'full' : 'short') : 'R'+(i+1));
                 const chart=new Chart(box.querySelector('canvas'),{
                     type:'line',
+                    plugins:[{
+                        id:'progressStems',
+                        beforeDatasetsDraw(chart) {
+                            const {ctx,chartArea}=chart;
+                            ctx.save();
+                            ctx.strokeStyle=paint+'50';
+                            ctx.lineWidth=Math.min(5,chartArea.width/data.length*.45);
+                            chart.getDatasetMeta(0).data.forEach(point=>{
+                                if (point.skip) return;
+                                ctx.beginPath();
+                                ctx.moveTo(point.x,chartArea.bottom);
+                                ctx.lineTo(point.x,point.y);
+                                ctx.stroke();
+                            });
+                            ctx.restore();
+                        }
+                    }],
                     data:{ labels, datasets:[{
                         label:event.name+' ('+unit+')', data:data.map(d=>d.value),
                         borderColor:paint, backgroundColor:paint, pointRadius:data.length>50 ? 1.5 : 3,
-                        pointHitRadius:9, borderWidth:2, tension:0, spanGaps:false, showLine:!singleDay
+                        pointHitRadius:9, borderWidth:2, tension:0, spanGaps:false, showLine:false
                     }]},
                     options:{
                         responsive:true,maintainAspectRatio:false,animation:false,
@@ -3618,9 +3727,9 @@
                             label:ctx=>label(ctx.parsed.y,unit)
                         }}},
                         scales:{
-                            x:{title:{display:true,text:daily ? 'Training date' : 'Run in chronological order',font:{size:10}},
-                                grid:{display:false},ticks:{maxTicksLimit:5,maxRotation:0,font:{size:10}}},
-                            y:{title:{display:true,text:unit,font:{size:11}},grid:{color:'#efeaf5'},
+                            x:{offset:true,title:{display:true,text:daily ? 'Training date' : 'Run in chronological order',font:{size:10}},
+                                grid:{display:false},ticks:{maxTicksLimit:daily ? 6 : 10,maxRotation:0,font:{size:10}}},
+                            y:{grace:'10%',title:{display:true,text:unit,font:{size:11}},grid:{color:'#efeaf5'},
                                 ticks:{maxTicksLimit:5,font:{size:10},precision:daily || unit!=='arrows' ? 2 : 0}}
                         }
                     }
@@ -3651,10 +3760,13 @@
                         <div class="pg-row">${title(e.kind,timer ? 'Most arrows' : 'Fastest time',tally(e))}<strong>${label(personalBest(e),e.unit)}</strong></div>
                         ${values.length ? `<div class="pg-stat-grid">
                             <div><small>${timer ? 'Average count' : 'Average time'}</small><b>${label(avg(values.map(v=>v.value)),e.unit)}</b></div>
-                            <div><small>Average pace</small><b>${fmt(avg(paces))}</b></div>
-                    <div><small>Best pace</small><b>${fmt(paces.reduce((a,b)=>Math.min(a,b)))}</b></div>
+                            <div><small>Average pace</small><b>${fmt(avg(paces))} s/arrow</b></div>
+                    <div><small>Best pace</small><b>${fmt(paces.reduce((a,b)=>Math.min(a,b)))} s/arrow</b></div>
                         </div><small>${timer ? 'Higher count' : 'Lower time'} is better · A lower pace means fewer seconds per arrow.</small>` : empty('Not enough data for a result.')}
-                        <div id="pg-drills"></div>
+                        ${values.length ? `<h3>Daily results</h3><div class="pg-row"><b>${timer ? 'Arrows per drill' : 'Elapsed time'}</b><small>${timer ? 'Higher' : 'Lower'} is better</small></div>
+                            <div class="pg-plot"><canvas role="img" aria-label="Daily results in ${e.unit}"></canvas></div>
+                            <small>${e.daily.filter(d=>d.value!=null).length<2 ? 'Record another training day to see a trend.' : 'One average per training date.'}</small>` : ''}
+                        <h3>Individual drills</h3><div id="pg-drills"></div>
                     </article>${notice}`;
                 const select=el('pg-condition');
                 select.replaceChildren(...options.map(g=>new Option(g.condition,g.key)));
@@ -3699,17 +3811,25 @@
                 const rest=model.events.slice(3);
                 const normalise=text=>text.toLowerCase().replace(/\s+/g,'');
                 const query=normalise(el('pg-search').value);
-                const select=el('pg-select');
+                const select=el('pg-options');
                 const matches=rest.filter(e=>normalise(e.name+' '+e.condition+' '+tags[e.kind][0]).includes(query));
                 el('pg-explore').hidden=!rest.length;
-                select.replaceChildren(...matches.map(e=>new Option(e.condition ? e.name+' · '+e.condition : e.name,e.key)));
-                select.disabled=!matches.length;
                 const event=matches.find(e=>e.key===exploredKey) || matches.find(e=>e.key!==pinnedKey) || matches[0];
+                select.hidden=!matches.length;
+                select.innerHTML=matches.map(e=>`<button type="button" class="pg-row" aria-pressed="${event===e}">
+                    ${title(e.kind,e.name,tally(e)+(e.condition ? ' · '+e.condition : ''))}
+                    <i class="fa-solid fa-${event===e ? 'check' : 'chevron-right'}"></i></button>`).join('');
+                Array.from(select.children).forEach((button,i)=>button.onclick=()=>{
+                    exploredKey=matches[i].key;
+                    explore();
+                    select.children[i].focus({preventScroll:true});
+                    if (el('pg-more').getBoundingClientRect().top>innerHeight-120) el('pg-more').scrollIntoView({block:'start'});
+                });
                 if (!event) {
                     box.innerHTML=empty(rest.length ? 'No events match your search.' : 'All available events are shown above.');
                     return;
                 }
-                select.value=event.key;
+                box.innerHTML='<h3 class="pg-heading">Selected event</h3>';
                 if (event.key===pinnedKey) {
                     box.innerHTML='<button type="button" class="pg-link">View pinned chart ↑</button>';
                     box.firstChild.addEventListener('click',()=>el('pg-pinned').scrollIntoView({block:'start'}));
@@ -3720,6 +3840,7 @@
             function draw() {
                 destroyCharts();
                 el('pg-mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+                el('pg-explain').textContent=view==='daily' ? 'Each training date contributes one average per event.' : 'Each point is one run, in the order it was recorded.';
                 const area=el('pg-charts');
                 area.replaceChildren();
                 if (!model.events.length) area.innerHTML=empty('No events to chart.');
@@ -3730,6 +3851,11 @@
                 if (pinned) {
                     extra.innerHTML='<h3 class="pg-heading">Pinned event</h3><small>Visible during this visit while it matches your filters.</small>';
                     plot(pinned,extra,'pinned');
+                }
+                const drill=speedSeries(), panel=el('pg-speed');
+                if (panel.querySelector('canvas')) {
+                    if (typeof Chart==='undefined') panel.querySelector('.pg-plot').textContent='Reconnect to load charts.';
+                    else graph(drill,drill.daily,true,panel,'drill');
                 }
                 explore();
             }
@@ -3758,6 +3884,8 @@
                 el('pg-feedback').textContent=feedback;
                 el('pg-search').value='';
                 exploredKey=null;
+                el('pg-matches').textContent=plural(model.days.size,'training day')+' and '+plural(model.rows.length,'run')+' match these filters.';
+                el('pg-confirm').disabled=custom && el('pg-apply').disabled;
                 overview(); calendar(); timeline(); speedStats(); draw(); moreAnalysis();
             }
             function applyDates() {
@@ -3767,6 +3895,20 @@
                 option.textContent=from===to ? dateText(from) : dateText(from)+'–'+(from.slice(0,7)===to.slice(0,7) ? Number(to.slice(8)) : dateText(to));
                 el('pg-range').value='range';
                 render();
+            }
+            el('pg-confirm').addEventListener('click',()=>{
+                if (el('pg-range').value==='custom') applyDates();
+                el('prog-advanced').click();
+                el('progress-title').scrollIntoView();
+            });
+            for (const heading of el('tab-progress').querySelectorAll(':scope > .pg-heading:not(h3)')) {
+                if (heading.id==='pg-month-heading') continue;
+                const back=document.createElement('button');
+                back.className='pg-link pg-back';
+                back.type='button';
+                back.textContent='‹ Progress';
+                back.onclick=()=>el('progress-title').scrollIntoView();
+                heading.before(back);
             }
             el('pg-apply').addEventListener('click',applyDates);
             function category(cat) {
@@ -3785,6 +3927,7 @@
             el('prog-advanced').addEventListener('click',()=>{
                 const area=el('prog-filter-body');
                 area.hidden=!area.hidden;
+                el('pg-filter-title').hidden=area.hidden;
                 el('prog-advanced').setAttribute('aria-expanded',String(!area.hidden));
             });
             for (const id of ['prog-filter-body','pg-dates','pg-range']) el(id).addEventListener('change',render);
@@ -3793,7 +3936,7 @@
                 if (choice && choice!==view) { view=choice; draw(); }
             });
             el('pg-search').addEventListener('input',explore);
-            el('pg-select').addEventListener('change',event=>{exploredKey=event.target.value; explore();});
+
             function leave() {
                 destroyCharts();
                 view='daily';
