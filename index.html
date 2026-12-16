@@ -63,6 +63,23 @@
         .pg-link {color:var(--accent);font-weight:750;font-size:12px;min-height:32px;flex-shrink:0}
         .pg-link i {margin-left:5px;font-size:11px}
         .pg-primary,.pg-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+        .pg-discipline-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0 9px;padding:4px;background:#efe7f7;border:1px solid var(--rim);border-radius:15px}
+        .pg-discipline-tabs button {min-width:0;min-height:40px;border-radius:11px;color:#604878;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 3px}
+        .pg-discipline-tabs button[aria-pressed=true] {background:#7130a5;color:#fff;box-shadow:0 1px 3px #4b23652b}
+        .pg-discipline-tabs button i {font-size:13px;flex:none}
+        .pg-section {margin:13px 0;border:1px solid var(--rim);border-radius:17px;background:#fff;overflow:hidden}
+        .pg-section > summary {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;font-size:14px;font-weight:850;color:var(--ink);min-height:48px}
+        .pg-section > summary .pg-section-sub {display:block;font-size:10px;font-weight:500;color:var(--muted);margin-top:2px}
+        .pg-section > .pg-section-content {padding:0 12px 13px}
+        .pg-section[open] > summary {border-bottom:1px solid #f0ebf5}
+        #prog-kpi-grid {grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 7px}
+        #prog-kpi-grid > div {min-height:69px;padding:10px 7px 8px}
+        #prog-kpi-grid b {font-size:25px}
+        .pg-discipline-breakdown {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:11px}
+        .pg-discipline-breakdown > div {border-radius:11px;padding:8px 7px;background:#faf8fc;font-size:10px;color:var(--muted)}
+        .pg-discipline-breakdown b {display:block;font-size:17px;color:var(--ink)}
+        .pg-discipline-breakdown i {margin-right:4px}
+        @media(max-width:389px){.pg-discipline-tabs button{font-size:9px;gap:3px}.pg-discipline-tabs button i{font-size:12px}#prog-kpi-grid b{font-size:22px}#prog-kpi-grid span{font-size:9px}}
         .pg-primary {grid-template-columns:1fr 1fr 44px;gap:6px}
         .pg-primary label,.pg-fields label,.pg-pick,.pg-search {
             display:block;position:relative;border:1px solid var(--rim);background:white;
@@ -995,13 +1012,17 @@
             </div>
             <div id="pg-period"></div>
             <h2 id="pg-filter-title" hidden>Advanced filters</h2>
+            <div class="pg-discipline-tabs" role="group" aria-label="Progress discipline">
+                <button type="button" data-progress-cat="ALL" aria-pressed="true"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Overview</button>
+                <button type="button" data-progress-cat="horseback" aria-pressed="false"><i class="fa-solid fa-horse-head" aria-hidden="true"></i>Horseback</button>
+                <button type="button" data-progress-cat="ground" aria-pressed="false"><i class="fa-solid fa-bullseye" aria-hidden="true"></i>Ground</button>
+                <button type="button" data-progress-cat="speed" aria-pressed="false"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i>Speed</button>
+            </div>
+            <select id="prog-discipline" class="sr-only" tabindex="-1" aria-hidden="true" onchange="setProgCat(this.value)">
+                <option value="ALL">All disciplines</option><option value="horseback">Horseback</option>
+                <option value="ground">Ground</option><option value="speed">Speed Draw</option>
+            </select>
             <div class="pg-primary">
-                <label>Discipline
-                    <select id="prog-discipline" onchange="setProgCat(this.value)">
-                        <option value="ALL">All disciplines</option><option value="horseback">Horseback</option>
-                        <option value="ground">Ground</option><option value="speed">Speed Draw</option>
-                    </select>
-                </label>
                 <label>Date range
                     <select id="pg-range">
                         <option value="all">All dates</option>
@@ -1044,44 +1065,68 @@
                 </div>
             </div>
             <div id="pg-feedback" class="pg-empty" role="status" hidden></div>
-            <div id="prog-kpi-grid" aria-live="polite"></div>
-            <div id="pg-overview"></div>
-            <div class="pg-row pg-heading" id="pg-month-heading">
-                <h2>Training calendar</h2>
-                <button type="button" class="pg-link" id="pg-view-month">View month <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-            </div>
-            <div id="pg-calendar" class="pg-box"></div>
-            <div class="pg-row">
-                <button type="button" class="pg-link" id="pg-month-only">Filter to this month</button>
-                <button type="button" class="pg-link" onclick="document.getElementById('progress-title').scrollIntoView()">↑ Progress</button>
-            </div>
-            <h2 class="pg-heading" id="pg-timeline-title">Training timeline</h2>
-            <p id="pg-day-count" class="pg-sub"></p>
-            <div id="pg-timeline"></div>
-            <h2 class="pg-heading">Performance trends</h2>
-            <p class="pg-sub pg-scope"></p>
-            <div class="pg-switch" id="pg-mode" role="group" aria-label="Chart view">
-                <button type="button" data-view="daily" aria-pressed="true">Training-day averages</button>
-                <button type="button" data-view="runs" aria-pressed="false">Individual runs</button>
-            </div>
-            <p class="pg-sub" id="pg-explain"></p>
-            <h3 class="pg-heading">Most practised events</h3>
-            <p class="pg-sub">Ranked by training days, then by total runs.</p>
-            <div id="pg-charts"></div>
-            <div id="pg-pinned"></div>
-            <h2 class="pg-heading">Speed Draw</h2>
-            <p class="pg-sub pg-scope"></p>
-            <div id="pg-speed"></div>
-            <h2 class="pg-heading">Explore other events</h2>
-            <p class="pg-sub pg-scope"></p>
-            <div id="pg-explore">
-                <label class="pg-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <input type="search" id="pg-search" aria-label="Search events" placeholder="Search events">
-                </label>
-                <h3>Event selection</h3>
-                <div id="pg-options" class="pg-box"></div>
-            </div>
-            <div id="pg-more"></div>
+            <details class="pg-section" id="pg-overall-section" open>
+                <summary><span>Training overview<span class="pg-section-sub">Your activity across all selected disciplines</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
+                <div class="pg-section-content">
+                    <div id="prog-kpi-grid" aria-live="polite"></div>
+                    <div id="pg-overview"></div>
+                </div>
+            </details>
+            <details class="pg-section" id="pg-calendar-section">
+                <summary><span>Training calendar<span class="pg-section-sub">See when and what you practised</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
+                <div class="pg-section-content">
+                    <div class="pg-row pg-heading" id="pg-month-heading">
+                        <h2>Training calendar</h2>
+                        <button type="button" class="pg-link" id="pg-view-month">View month <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                    <div id="pg-calendar" class="pg-box"></div>
+                    <div class="pg-row">
+                        <button type="button" class="pg-link" id="pg-month-only">Filter to this month</button>
+                        <button type="button" class="pg-link" onclick="document.getElementById('progress-title').scrollIntoView()">↑ Progress</button>
+                    </div>
+                </div>
+            </details>
+            <details class="pg-section" id="pg-timeline-section">
+                <summary><span>Training timeline<span class="pg-section-sub">Browse individual training days and entries</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
+                <div class="pg-section-content">
+                    <h2 class="pg-heading" id="pg-timeline-title">Training timeline</h2>
+                    <p id="pg-day-count" class="pg-sub"></p>
+                    <div id="pg-timeline"></div>
+                </div>
+            </details>
+            <details class="pg-section" id="pg-trends-section" open>
+                <summary><span>Performance trends<span class="pg-section-sub">Track improvement within comparable events</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
+                <div class="pg-section-content">
+                    <p class="pg-sub pg-scope"></p>
+                    <div class="pg-switch" id="pg-mode" role="group" aria-label="Chart view">
+                        <button type="button" data-view="daily" aria-pressed="true">Training-day averages</button>
+                        <button type="button" data-view="runs" aria-pressed="false">Individual runs</button>
+                    </div>
+                    <p class="pg-sub" id="pg-explain"></p>
+                    <h3 class="pg-heading">Most practised events</h3>
+                    <p class="pg-sub">Ranked by training days, then by total runs.</p>
+                    <div id="pg-charts"></div>
+                    <div id="pg-pinned"></div>
+                </div>
+            </details>
+            <details class="pg-section" id="pg-speed-section">
+                <summary><span>Speed Draw analysis<span class="pg-section-sub">Timing, pace and drill results</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
+                <div class="pg-section-content"><p class="pg-sub pg-scope"></p><div id="pg-speed"></div></div>
+            </details>
+            <details class="pg-section" id="pg-events-section">
+                <summary><span>Explore other events<span class="pg-section-sub">Search and inspect additional event results</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
+                <div class="pg-section-content">
+                    <p class="pg-sub pg-scope"></p>
+                    <div id="pg-explore">
+                        <label class="pg-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="pg-search" aria-label="Search events" placeholder="Search events">
+                        </label>
+                        <h3>Event selection</h3>
+                        <div id="pg-options" class="pg-box"></div>
+                    </div>
+                    <div id="pg-more"></div>
+                </div>
+            </details>
             <details class="pg-box" id="pg-analysis"></details>
         </section>
 
@@ -3423,7 +3468,8 @@
             }
             function overview() {
                 const {rows,days,events}=model;
-                el('prog-kpi-grid').innerHTML=[[days.size,'Training days'],[rows.length,'Total runs'],[events.length,'Events practised']]
+                const disciplineDays=new Set(rows.map(r=>r.day+'|'+r.kind)).size;
+                el('prog-kpi-grid').innerHTML=[[days.size,'Training days'],[disciplineDays,'Discipline days'],[rows.length,'Total runs'],[events.length,'Events practised']]
                     .map(([n,text])=>`<div><b>${fmt(n)}</b><span>${text}</span></div>`).join('');
                 const first=events[0];
                 if (!first) { el('pg-overview').replaceChildren(); return; }
@@ -3447,6 +3493,11 @@
                         <span>Daily run volume · ${dateText(stamp(since))} – ${dateText(end)}</span>
                         <div class="pg-bars" aria-hidden="true">${bars.map(n=>`<i style="height:${n ? Math.max(3,n/max*23) : 1}px"></i>`).join('')}</div>
                     </div>
+                    <div class="pg-discipline-breakdown">${Object.keys(tags).map(k=>{
+                        const count=new Set(rows.filter(r=>r.kind===k).map(r=>r.day)).size;
+                        return `<div>${esc(tags[k][0])}<b>${fmt(count)}</b><small>${plural(count,'discipline day')}</small></div>`;
+                    }).join('')}</div>
+                    <small style="margin-top:7px">A day with two disciplines counts once as a training day and once for each discipline.</small>
                     <div class="pg-row pg-trend">
                         <div><strong>${esc(result?.name || first.name)} daily average</strong>${showRule && result ? '<small>'+esc(result.condition)+'</small>' : ''}<small>${series ? dateText(low.day)+' to '+dateText(high.day) : points.length ? 'One day with a result' : 'No comparable results'}</small></div>
                         ${series ? spark(points,first.kind) : ''}<b>${change}</b>
@@ -3914,9 +3965,11 @@
             function category(cat) {
                 progCat=cat;
                 el('prog-discipline').value=cat;
+                el('tab-progress').querySelectorAll('[data-progress-cat]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.progressCat===cat)));
                 populateFilterDropdowns('prog');
                 render();
             }
+            el('tab-progress').querySelectorAll('[data-progress-cat]').forEach(button=>button.addEventListener('click',()=>category(button.dataset.progressCat)));
             function reset() {
                 el('pg-from').value=el('pg-to').value='';
                 el('pg-range').value='all';
