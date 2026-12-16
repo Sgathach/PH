@@ -67,6 +67,7 @@
         .pg-discipline-tabs button {min-width:0;min-height:40px;border-radius:11px;color:#604878;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 3px}
         .pg-discipline-tabs button[aria-pressed=true] {background:#7130a5;color:#fff;box-shadow:0 1px 3px #4b23652b}
         .pg-discipline-tabs button i {font-size:13px;flex:none}
+        .pg-discipline-tabs button span {min-width:0;text-align:center;line-height:1.1;overflow-wrap:anywhere}
         .pg-section {margin:13px 0;border:1px solid var(--rim);border-radius:17px;background:#fff;overflow:hidden}
         .pg-section > summary {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;font-size:14px;font-weight:850;color:var(--ink);min-height:48px}
         .pg-section > summary .pg-section-sub {display:block;font-size:10px;font-weight:500;color:var(--muted);margin-top:2px}
@@ -1014,9 +1015,9 @@
             <h2 id="pg-filter-title" hidden>Advanced filters</h2>
             <div class="pg-discipline-tabs" role="group" aria-label="Progress discipline">
                 <button type="button" data-progress-cat="ALL" aria-pressed="true"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Overview</button>
-                <button type="button" data-progress-cat="horseback" aria-pressed="false"><i class="fa-solid fa-horse-head" aria-hidden="true"></i>Horseback</button>
-                <button type="button" data-progress-cat="ground" aria-pressed="false"><i class="fa-solid fa-bullseye" aria-hidden="true"></i>Ground</button>
-                <button type="button" data-progress-cat="speed" aria-pressed="false"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i>Speed</button>
+                <button type="button" data-progress-cat="horseback" aria-pressed="false"><i class="fa-solid fa-horse-head" aria-hidden="true"></i><span>Horseback Archery</span></button>
+                <button type="button" data-progress-cat="ground" aria-pressed="false"><i class="fa-solid fa-bullseye" aria-hidden="true"></i><span>Ground Archery</span></button>
+                <button type="button" data-progress-cat="speed" aria-pressed="false"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i><span>Speed Draw</span></button>
             </div>
             <select id="prog-discipline" class="sr-only" tabindex="-1" aria-hidden="true" onchange="setProgCat(this.value)">
                 <option value="ALL">All disciplines</option><option value="horseback">Horseback</option>
@@ -1072,28 +1073,6 @@
                     <div id="pg-overview"></div>
                 </div>
             </details>
-            <details class="pg-section" id="pg-calendar-section">
-                <summary><span>Training calendar<span class="pg-section-sub">See when and what you practised</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
-                <div class="pg-section-content">
-                    <div class="pg-row pg-heading" id="pg-month-heading">
-                        <h2>Training calendar</h2>
-                        <button type="button" class="pg-link" id="pg-view-month">View month <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-                    </div>
-                    <div id="pg-calendar" class="pg-box"></div>
-                    <div class="pg-row">
-                        <button type="button" class="pg-link" id="pg-month-only">Filter to this month</button>
-                        <button type="button" class="pg-link" onclick="document.getElementById('progress-title').scrollIntoView()">↑ Progress</button>
-                    </div>
-                </div>
-            </details>
-            <details class="pg-section" id="pg-timeline-section">
-                <summary><span>Training timeline<span class="pg-section-sub">Browse individual training days and entries</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
-                <div class="pg-section-content">
-                    <h2 class="pg-heading" id="pg-timeline-title">Training timeline</h2>
-                    <p id="pg-day-count" class="pg-sub"></p>
-                    <div id="pg-timeline"></div>
-                </div>
-            </details>
             <details class="pg-section" id="pg-trends-section" open>
                 <summary><span>Performance trends<span class="pg-section-sub">Track improvement within comparable events</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
                 <div class="pg-section-content">
@@ -1112,6 +1091,28 @@
             <details class="pg-section" id="pg-speed-section">
                 <summary><span>Speed Draw analysis<span class="pg-section-sub">Timing, pace and drill results</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
                 <div class="pg-section-content"><p class="pg-sub pg-scope"></p><div id="pg-speed"></div></div>
+            </details>
+            <details class="pg-section" id="pg-calendar-section">
+                <summary><span>Training calendar<span class="pg-section-sub">See when and what you practised</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
+                <div class="pg-section-content">
+                    <div class="pg-row pg-heading" id="pg-month-heading">
+                        <h2>Training calendar</h2>
+                        <button type="button" class="pg-link" id="pg-view-month">View month <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                    <div id="pg-calendar" class="pg-box"></div>
+                    <div class="pg-row">
+                        <button type="button" class="pg-link" id="pg-month-only">Filter to this month</button>
+                        <button type="button" class="pg-link" onclick="document.getElementById('progress-title').scrollIntoView()">↑ Progress</button>
+                    </div>
+                </div>
+            </details>
+            <details class="pg-section" id="pg-timeline-section" hidden>
+                <summary><span>Training timeline<span class="pg-section-sub">Browse individual training days and entries</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
+                <div class="pg-section-content">
+                    <h2 class="pg-heading" id="pg-timeline-title">Training timeline</h2>
+                    <p id="pg-day-count" class="pg-sub"></p>
+                    <div id="pg-timeline"></div>
+                </div>
             </details>
             <details class="pg-section" id="pg-events-section">
                 <summary><span>Explore other events<span class="pg-section-sub">Search and inspect additional event results</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
@@ -3568,7 +3569,7 @@
                 return `<div id="pg-selection" aria-live="polite">
                     <div class="pg-row"><strong>${dateText(day,'weekday')}</strong><small>${plural(rows.length,'run')} · ${plural(groups.size,'event')}</small></div>
                     ${activities.join('')}${gearSummary(rows)}
-                    <button class="pg-link" type="button" id="pg-open-day">View this day in the timeline <i class="fa-solid fa-arrow-right"></i></button></div>`;
+                </div>`;
             }
             function detail(row,index,items) {
                 const r=row.run;
@@ -3765,7 +3766,7 @@
                     data:{ labels, datasets:[{
                         label:event.name+' ('+unit+')', data:data.map(d=>d.value),
                         borderColor:paint, backgroundColor:paint, pointRadius:data.length>50 ? 1.5 : 3,
-                        pointHitRadius:9, borderWidth:2, tension:0, spanGaps:false, showLine:false
+                        pointHitRadius:9, borderWidth:2, tension:0.15, spanGaps:false, showLine:true
                     }]},
                     options:{
                         responsive:true,maintainAspectRatio:false,animation:false,
