@@ -1,0 +1,2057 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#6826a7">
+<title>Purple Hwasal · Progress demo</title>
+<style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block;background:#faf8ff}body{box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}</style>
+</head><body>
+<!-- Deliberately omit allow-same-origin so the preview cannot access app storage. -->
+<iframe title="Purple Hwasal Progress demo" sandbox="allow-scripts" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot;&gt;
+    &lt;meta name=&quot;theme-color&quot; content=&quot;#482e7c&quot;&gt;
+    &lt;link rel=&quot;icon&quot; href=&quot;favicon.ico&quot; type=&quot;image/x-icon&quot;&gt;
+    &lt;title&gt;Purple Hwasal — Mounted &amp;amp; Traditional Archery Tracker&lt;/title&gt;
+    &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+    &lt;script src=&quot;https://cdn.jsdelivr.net/npm/chart.js&quot;&gt;&lt;/script&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css&quot;&gt;
+    &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+    &lt;style&gt;
+        body {
+            font-family: &#x27;Inter&#x27;, sans-serif;
+            background-color: #faf8ff;
+            -webkit-tap-highlight-color: transparent;
+            color: #1e293b;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .step-anim {
+            animation: fadeSlide 0.18s ease-out forwards;
+        }
+        select.custom-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; fill=&#x27;none&#x27; viewBox=&#x27;0 0 24 24&#x27; stroke=&#x27;%237e22ce&#x27; stroke-width=&#x27;2.4&#x27;%3E%3Cpath stroke-linecap=&#x27;round&#x27; stroke-linejoin=&#x27;round&#x27; d=&#x27;M19 9l-7 7-7-7&#x27;/%3E%3C/svg%3E&quot;);
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 0.85rem;
+            padding-right: 2rem;
+        }
+        input[type=&quot;number&quot;]::-webkit-inner-spin-button,
+        input[type=&quot;number&quot;]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        /* Compact Progress dashboard */
+        #tab-progress {
+            --ink:#262137; --muted:#686479; --accent:#7330ab; --rim:#e6deef; --pale:#f2eafa;
+            color:var(--ink); margin-top:0; padding:6px 0 10px; font-size:13px; line-height:1.4; overflow-wrap:anywhere;
+        }
+        #tab-progress [hidden] { display:none !important }
+        #tab-progress :is(button,select,summary,input):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+        #tab-progress h1 {font-size:33px;line-height:1.14;letter-spacing:-1.8px;font-weight:900}
+        #tab-progress h2 {font-size:19px;letter-spacing:-.9px;line-height:1.22;font-weight:850}
+        #tab-progress h3 {font-size:15px;font-weight:800;letter-spacing:-.4px}
+        #tab-progress small, #pg-period, .pg-sub {display:block;font-size:11px;color:var(--muted);font-weight:500}
+        #pg-period {font-size:12px;margin:6px 0 17px}
+        .pg-row {display:flex;align-items:center;justify-content:space-between;gap:8px}
+        .pg-row &gt; *, .pg-primary &gt; *, .pg-fields &gt; *, .pg-title &gt; * {min-width:0}
+        .pg-heading {margin:23px 0 11px}
+        .pg-box, .pg-empty {border:1px solid var(--rim);border-radius:20px;background:#fff;padding:15px}
+        .pg-empty {margin:10px 0;color:var(--muted);font-size:12px;line-height:1.55}
+        .pg-link {color:var(--accent);font-weight:750;font-size:12px;min-height:32px;flex-shrink:0}
+        .pg-link i {margin-left:5px;font-size:11px}
+        .pg-primary,.pg-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+        .pg-primary {grid-template-columns:1fr 1fr 44px;gap:6px}
+        .pg-primary label,.pg-fields label,.pg-pick,.pg-search {
+            display:block;position:relative;border:1px solid var(--rim);background:white;
+            font-size:10px;color:var(--muted);border-radius:12px;padding:7px 10px 6px;line-height:1.3;
+        }
+        #tab-progress :is(input,select) {
+            width:100%;min-width:0;display:block;color:var(--ink);font:inherit;font-weight:700;font-size:12px;
+            background:transparent;border:none;padding:0;line-height:1.45;text-overflow:ellipsis;
+        }
+        #tab-progress select {appearance:none;cursor:pointer;padding-right:13px}
+        #tab-progress label:has(select)::after {
+            position:absolute;right:12px;top:42%;content:&quot;&quot;;width:6px;height:6px;
+            transform:rotate(45deg);border-bottom:1.6px solid var(--accent);border-right:1.6px solid var(--accent);pointer-events:none;
+        }
+        #pg-apply {grid-column:1/-1;justify-self:end}
+        #pg-apply:disabled {opacity:.5}
+        .pg-week button.pg-blank[disabled] {color:var(--ink)}
+        #prog-reset {border:1px solid var(--rim);border-radius:15px;padding:3px 10px;min-height:24px;font-size:10px;color:var(--muted)}
+        #prog-advanced,.pg-month-nav button {
+            position:relative;display:grid;place-items:center;background:var(--pale);color:var(--accent);
+            border:1px solid var(--rim);border-radius:12px;font-size:16px;
+        }
+        #prog-advanced[aria-expanded=true] {background:var(--accent);color:#fff}
+        #prog-filter-badge {position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#8336bb;border:2px solid white;overflow:hidden;font-size:0}
+        #prog-filter-body,#pg-dates {margin-top:9px}
+        #prog-filter-body {padding:10px 12px 13px}
+        #prog-filter-body .pg-fields {margin-top:7px}
+        #prog-kpi-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:22px 0 7px}
+        #prog-kpi-grid &gt; div {background:white;border:1px solid var(--rim);border-radius:14px;min-height:77px;padding:12px 10px 10px}
+        #prog-kpi-grid &gt; div:first-child {background:var(--pale);border-color:#e7d4f4}
+        #prog-kpi-grid b {font-weight:850;font-size:29px;letter-spacing:-1.3px;line-height:1.1;display:block}
+        #prog-kpi-grid span {display:block;color:var(--muted);margin-top:5px;font-size:clamp(10px,2.82vw,11px);font-weight:600;letter-spacing:-.25px}
+        #tab-progress .pg-horseback {--tone:#8036ad;--tint:#f1e8fc}
+        #tab-progress .pg-ground {--tone:#087f7a;--tint:#e2f6f3}
+        #tab-progress .pg-speed {--tone:#a4600a;--tint:#fff1dd}
+        .pg-symbol {color:var(--tone);display:inline-grid;place-items:center}
+        .pg-title {display:flex;align-items:center;gap:9px;flex:1}
+        .pg-title &gt; .pg-symbol {width:33px;height:33px;flex:none;background:var(--tint);border-radius:10px;font-size:15px}
+        .pg-lead {padding:10px 12px;min-height:58px}
+        .pg-lead strong {font-size:14px;font-weight:750;display:block}
+        .pg-lead &gt; span {color:var(--muted);font-size:11px;flex-shrink:0;font-weight:600}
+        .pg-volume {font-size:10px;color:var(--muted);min-height:38px;border-bottom:1px solid var(--rim);padding:7px 2px}
+        .pg-bars {width:29%;height:23px;display:flex;align-items:end;gap:clamp(1px,.6vw,3px);flex:none}
+        .pg-bars i {flex:1;background:#b487d1;border-radius:2px 2px 0 0}
+        .pg-bars i:last-child {background:#6d349f}
+        .pg-trend {padding-top:13px;min-height:49px}
+        .pg-trend strong {font-size:12px;display:block}
+        .pg-trend b {font-size:15px;color:#66358d;letter-spacing:-.35px;max-width:50%;text-align:right;flex-shrink:0}
+        .pg-trend svg {width:48px;flex-shrink:0;margin-left:auto}
+        .pg-month-nav {display:flex;gap:7px}
+        .pg-month-nav button {width:36px;height:36px;background:#fcfaff;font-size:12px;border-radius:10px}
+        #pg-calendar {padding:15px 14px 12px}
+        #pg-calendar h3 {font-size:17px}
+        .pg-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:14px}
+        .pg-week &gt; span {text-align:center;font-size:10px;color:var(--muted);font-weight:700;padding:4px 0 8px}
+        .pg-week button {display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:12px;font-weight:650;height:35px;border-radius:8px}
+        .pg-light {background:#f4effa}
+        .pg-medium {background:#eee2f8}
+        .pg-deep {background:#e4d2f5}
+        .pg-legend span[class] {padding:2px 10px;border-radius:5px;color:#4e3a64}
+        .pg-week button[disabled] {color:#a49cad}
+        .pg-week button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--accent)}
+        .pg-icons {display:flex;align-items:center;justify-content:center;gap:2px;min-height:10px;font-size:9px}
+        .pg-legend {display:flex;justify-content:space-around;gap:4px;margin-top:13px;font-size:10px;color:var(--muted)}
+        .pg-legend i {margin-right:3px}
+        #tab-progress summary {cursor:pointer;list-style:none}
+        #tab-progress summary::-webkit-details-marker {display:none}
+        #tab-progress details[open] &gt; summary .pg-caret {transform:rotate(180deg)}
+        .pg-caret {color:var(--accent);font-size:11px}
+        #pg-timeline details {scroll-margin-top:80px;margin-bottom:7px;padding:0}
+        #pg-timeline summary {min-height:56px;padding:10px 13px}
+        .pg-names {display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12px;font-weight:650;margin:6px 0}
+        .pg-names i,.pg-record strong i {margin-right:3px}
+        #pg-selection {margin-top:12px;padding:12px 10px 4px;border-radius:12px;background:#faf6ff}
+        #pg-selection .pg-link {margin-top:6px}
+        .pg-entry {font-size:11px;padding:8px 0;border-top:1px solid #eeeaf3}
+        .pg-entry b {text-align:right;flex-shrink:0;max-width:46%}
+        .pg-record {border-top:1px solid var(--rim);margin:0 13px;padding:10px 0}
+        .pg-record .pg-title {font-size:12px}
+        .pg-record .pg-row &gt; b {font-size:12px;text-align:right;max-width:42%}
+        .pg-record p {font-size:11px;line-height:1.55;margin-top:5px;color:var(--muted)}
+        .pg-switch {background:#efe7f7;display:grid;grid-template-columns:1.25fr 1fr;border-radius:13px;padding:4px;gap:4px}
+        .pg-switch button {font-size:11px;font-weight:700;min-height:36px;color:#5d4373;border-radius:10px}
+        .pg-switch button[aria-pressed=true] {background:#7231a5;color:white}
+        .pg-chart,.pg-stat {margin-top:9px}
+        .pg-plot {position:relative;height:165px;margin-top:9px}
+        .pg-chart .pg-row &gt; span {font-size:11px;text-align:right;color:var(--muted);flex-shrink:0}
+        .pg-chart .pg-sub {margin-top:8px}
+        .pg-chart .pg-row.pg-sub {display:flex}
+        .pg-chart .pg-link {display:flex;align-items:center}
+        .pg-chart,#pg-speed,#pg-selection,#pg-more,#pg-pinned {scroll-margin-top:80px;scroll-margin-bottom:78px}
+        .pg-chart [data-pin] {gap:5px;font-size:11px}
+        .pg-chart [data-pin] i {margin:0}
+        .pg-chart .pg-stat-grid {color:var(--tone);margin-top:8px}
+        #pg-mode {margin-top:10px}
+        #pg-speed .pg-switch {grid-template-columns:1fr 1fr}
+        #pg-speed button:disabled {opacity:.45}
+        .pg-stat &gt; .pg-row {margin-top:14px}
+        .pg-stat &gt; .pg-row &gt; strong {color:#934f00;font-size:19px}
+        .pg-stat &gt; small {margin:6px 0 12px}
+        #pg-analysis summary {font-size:15px;font-weight:800}
+        #pg-analysis h3 {margin:15px 0 10px}
+        #pg-analysis .pg-record {margin:0}
+        #pg-analysis .pg-title {margin-bottom:8px}
+        .pg-stat {padding:12px 14px}
+        .pg-stat-grid {margin-top:9px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+        .pg-stat-grid b {font-size:14px}
+        .pg-search {display:flex;align-items:center;gap:10px;font-size:14px;min-height:43px;margin-bottom:8px}
+        #tab-progress .pg-search input {font-size:14px;font-weight:500}
+        .pg-pick {font-size:11px}
+        #pg-more {padding-bottom:12px}
+        @media(max-width:389px){
+            #prog-kpi-grid &gt; div {padding-left:8px;padding-right:6px}
+            .pg-primary label,.pg-fields label {padding-left:8px;padding-right:6px}
+            #tab-progress select {font-size:11.5px}
+            .pg-week {gap:2px}
+        }
+/* Progress detail views */
+        #progress-title,.pg-back,#pg-month-heading {scroll-margin-top:78px}
+        #tab-progress .pg-back {display:block;margin:24px 0 4px;font-size:13px}
+        #tab-progress .pg-back + .pg-heading {margin:0 0 10px}
+        #tab-progress &gt; h2.pg-heading,#pg-filter-title {font-size:26px;letter-spacing:-1.3px}
+        #tab-progress .pg-scope {margin:0 0 12px;font-size:12px}
+        #tab-progress #pg-filter-title {margin-bottom:12px;font-size:25px}
+        #tab-progress .pg-heading h2 {font-size:20px}
+        #tab-progress .pg-chart .pg-stat-grid b {font-size:23px}
+        #tab-progress .pg-chart .pg-title strong {font-size:22px}
+        #tab-progress #pg-speed .pg-stat&gt;.pg-row&gt;strong {font-size:28px}
+        #tab-progress .pg-legend {font-size:11px}
+        #tab-progress .pg-switch button[aria-pressed=true] {background:white;color:var(--accent);box-shadow:0 1px 4px #30183519}
+        #pg-explain {margin:7px 0}
+        #pg-selection {padding:12px 0 0;background:white;border-top:1px solid var(--rim);border-radius:0}
+        #pg-selection .pg-row {margin-bottom:10px}
+        #pg-open-day,.pg-note {background:var(--pale);border-radius:11px;width:100%;padding:10px;font-size:12px}
+        .pg-date {display:flex;align-items:center;gap:11px;font-size:15px}
+        .pg-date b {background:var(--pale);padding:5px;border-radius:9px;color:#513465;font-size:9px;text-align:center;text-transform:uppercase;min-width:40px}
+        .pg-date b span {display:block;font-size:19px;line-height:1.1}
+        #pg-timeline summary {padding:13px}
+        .pg-names {margin:10px 0}
+        #pg-timeline details[open] {border-color:#cfb5e4}
+        #tab-progress .pg-chart {position:relative;padding:17px;margin-top:13px}
+        .pg-chart .pg-title strong {font-size:21px;letter-spacing:-.6px}
+        .pg-rank {color:var(--tone);font-weight:800;letter-spacing:.7px;text-transform:uppercase;font-size:10px;margin:4px 0 11px;padding-right:46%}
+        #tab-progress .pg-delta {position:absolute;top:14px;right:12px;padding:5px;background:var(--pale);border-radius:8px;font-size:10px;max-width:45%}
+        #tab-progress .pg-gain {background:#eaf5ef;color:#256949}
+        .pg-chart .pg-stat-grid {grid-template-columns:1fr 1fr;border-top:1px solid var(--rim);padding-top:12px;color:var(--ink)}
+        .pg-chart .pg-stat-grid b {font-size:21px}
+        .pg-chart .pg-note {margin:8px 0 0}
+        #pg-options {padding:0 12px;margin-top:9px;max-height:290px;overflow:auto}
+        #pg-options button {width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--rim)}
+        #pg-options button[aria-pressed=true] {color:var(--accent)}
+        #pg-options button:last-child {border:0}
+        #pg-speed h3,#prog-filter-body h3,#pg-explore h3 {margin:16px 0 9px}
+        #pg-speed .pg-stat-grid {grid-template-columns:1fr 1fr}
+        #pg-speed .pg-stat-grid &gt; div:last-child {grid-column:1/-1;display:flex;gap:5px;align-items:center}
+        #pg-speed .pg-stat-grid &gt; div:last-child b {font-size:11px}
+        #pg-speed .pg-stat&gt;.pg-row&gt;strong {color:var(--ink);font-size:24px}
+        #pg-speed .pg-pick {margin-bottom:15px}
+        #pg-matches {margin:12px 0}
+        .pg-actions {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+        .pg-actions button {background:var(--pale);color:var(--accent);border-radius:12px;padding:12px;font-weight:700}
+        .pg-actions button:last-child {background:var(--accent);color:white}
+        .pg-actions button:disabled {opacity:.5}
+
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body class=&quot;pb-24 max-w-md mx-auto min-h-screen flex flex-col&quot;&gt;
+
+    &lt;!-- ===================================================== --&gt;
+    &lt;!-- TOP HEADER BAR (Custom Bow Logo + Active Archer)      --&gt;
+    &lt;!-- ===================================================== --&gt;
+    &lt;header class=&quot;bg-gradient-to-r from-purple-700 via-violet-700 to-purple-800 text-white px-4 py-3 flex items-center justify-between shadow-sm sticky top-0 z-30&quot;&gt;
+        &lt;div class=&quot;flex items-center gap-2.5&quot;&gt;
+            &lt;div class=&quot;w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-b from-purple-500 via-violet-800 to-purple-950 flex items-center justify-center shadow-md ring-1 ring-purple-300/60 overflow-hidden p-1&quot;&gt;
+                &lt;!-- Sculpted Asiatic Recurve Bow &amp; Arrow Emblem --&gt;
+                &lt;svg class=&quot;w-8 h-8&quot; viewBox=&quot;0 0 100 100&quot; fill=&quot;none&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
+                    &lt;defs&gt;
+                        &lt;linearGradient id=&quot;bowOuterGrad&quot; x1=&quot;42&quot; y1=&quot;12&quot; x2=&quot;72&quot; y2=&quot;88&quot; gradientUnits=&quot;userSpaceOnUse&quot;&gt;
+                            &lt;stop offset=&quot;0%&quot; stop-color=&quot;#FFFFFF&quot; /&gt;
+                            &lt;stop offset=&quot;50%&quot; stop-color=&quot;#E9D5FF&quot; /&gt;
+                            &lt;stop offset=&quot;100%&quot; stop-color=&quot;#C084FC&quot; /&gt;
+                        &lt;/linearGradient&gt;
+                        &lt;linearGradient id=&quot;bowInnerGrad&quot; x1=&quot;45&quot; y1=&quot;18&quot; x2=&quot;68&quot; y2=&quot;82&quot; gradientUnits=&quot;userSpaceOnUse&quot;&gt;
+                            &lt;stop offset=&quot;0%&quot; stop-color=&quot;#A855F7&quot; /&gt;
+                            &lt;stop offset=&quot;100%&quot; stop-color=&quot;#581C87&quot; /&gt;
+                        &lt;/linearGradient&gt;
+                        &lt;linearGradient id=&quot;arrowGrad&quot; x1=&quot;12&quot; y1=&quot;50&quot; x2=&quot;90&quot; y2=&quot;50&quot; gradientUnits=&quot;userSpaceOnUse&quot;&gt;
+                            &lt;stop offset=&quot;0%&quot; stop-color=&quot;#E9D5FF&quot; /&gt;
+                            &lt;stop offset=&quot;40%&quot; stop-color=&quot;#FFFFFF&quot; /&gt;
+                            &lt;stop offset=&quot;100%&quot; stop-color=&quot;#FFFFFF&quot; /&gt;
+                        &lt;/linearGradient&gt;
+                    &lt;/defs&gt;
+                    &lt;g&gt;
+                        &lt;polyline points=&quot;48 16 20 50 48 84&quot; stroke=&quot;#E9D5FF&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; opacity=&quot;0.92&quot; /&gt;
+                        &lt;path d=&quot;M47 13 C 51 15, 53 19, 56 23 C 63 31, 68 40, 68 50 C 68 60, 63 69, 56 77 C 53 81, 51 85, 47 87 C 46 84, 48 80, 51 76 C 57 68, 61 59, 61 50 C 61 41, 57 32, 51 24 C 48 20, 46 16, 47 13 Z&quot; fill=&quot;url(#bowOuterGrad)&quot; /&gt;
+                        &lt;path d=&quot;M51 24 C 57 32, 61 41, 61 50 C 61 59, 57 68, 51 76 C 55 68, 58 59, 58 50 C 58 41, 55 32, 51 24 Z&quot; fill=&quot;url(#bowInnerGrad)&quot; /&gt;
+                        &lt;rect x=&quot;60.5&quot; y=&quot;44&quot; width=&quot;7.5&quot; height=&quot;12&quot; rx=&quot;3&quot; fill=&quot;#6B21A8&quot; /&gt;
+                        &lt;line x1=&quot;16&quot; y1=&quot;50&quot; x2=&quot;83&quot; y2=&quot;50&quot; stroke=&quot;url(#arrowGrad)&quot; stroke-width=&quot;3.2&quot; stroke-linecap=&quot;round&quot; /&gt;
+                        &lt;path d=&quot;M17 50 L 12 44.5 L 22 44.5 L 25.5 50 Z&quot; fill=&quot;#D8B4FE&quot; /&gt;
+                        &lt;path d=&quot;M17 50 L 12 55.5 L 22 55.5 L 25.5 50 Z&quot; fill=&quot;#C084FC&quot; /&gt;
+                        &lt;polygon points=&quot;79,43.5 92,50 79,56.5 82,50&quot; fill=&quot;#FFFFFF&quot; /&gt;
+                    &lt;/g&gt;
+                &lt;/svg&gt;
+            &lt;/div&gt;
+            &lt;div&gt;
+                &lt;h1 class=&quot;text-sm font-extrabold tracking-tight leading-none&quot;&gt;Purple Hwasal&lt;/h1&gt;
+                &lt;p class=&quot;text-[10px] text-purple-100 font-medium mt-0.5&quot;&gt;Aim Higher. Track Further.&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;span class=&quot;rounded-full border border-white/40 bg-white/15 px-3 py-1 text-xs font-bold&quot;&gt;Sample data&lt;/span&gt;
+    &lt;/header&gt;
+    &lt;main class=&quot;p-4&quot;&gt;
+        &lt;!-- TAB 3: PROGRESS · Compact dashboard --&gt;
+        &lt;section id=&quot;tab-progress&quot; class=&quot;step-anim&quot; aria-labelledby=&quot;progress-title&quot;&gt;
+            &lt;div class=&quot;pg-row&quot;&gt;
+                &lt;h1 id=&quot;progress-title&quot;&gt;Progress&lt;/h1&gt;
+                &lt;button id=&quot;prog-reset&quot; class=&quot;pg-link&quot; type=&quot;button&quot; onclick=&quot;resetFilters(&#x27;prog&#x27;)&quot; hidden&gt;Reset all&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;pg-period&quot;&gt;&lt;/div&gt;&lt;p class=&quot;pg-sub&quot; style=&quot;margin:-8px 0 12px&quot;&gt;Demo archer · Fictional records only&lt;/p&gt;
+            &lt;h2 id=&quot;pg-filter-title&quot; hidden&gt;Advanced filters&lt;/h2&gt;
+            &lt;div class=&quot;pg-primary&quot;&gt;
+                &lt;label&gt;Discipline
+                    &lt;select id=&quot;prog-discipline&quot; onchange=&quot;setProgCat(this.value)&quot;&gt;
+                        &lt;option value=&quot;ALL&quot;&gt;All disciplines&lt;/option&gt;&lt;option value=&quot;horseback&quot;&gt;Horseback&lt;/option&gt;
+                        &lt;option value=&quot;ground&quot;&gt;Ground&lt;/option&gt;&lt;option value=&quot;speed&quot;&gt;Speed Draw&lt;/option&gt;
+                    &lt;/select&gt;
+                &lt;/label&gt;
+                &lt;label&gt;Date range
+                    &lt;select id=&quot;pg-range&quot;&gt;
+                        &lt;option value=&quot;all&quot;&gt;All dates&lt;/option&gt;
+                        &lt;option value=&quot;month&quot;&gt;This month&lt;/option&gt;&lt;option value=&quot;7&quot;&gt;Last 7 days&lt;/option&gt;
+                        &lt;option value=&quot;30&quot;&gt;Last 30 days&lt;/option&gt;&lt;option value=&quot;90&quot;&gt;Last 90 days&lt;/option&gt;
+                        &lt;option value=&quot;custom&quot;&gt;Custom dates&lt;/option&gt;&lt;option value=&quot;range&quot; hidden&gt;&lt;/option&gt;
+                    &lt;/select&gt;
+                &lt;/label&gt;
+                &lt;button type=&quot;button&quot; id=&quot;prog-advanced&quot; aria-label=&quot;Advanced filters&quot; aria-controls=&quot;prog-filter-body&quot; aria-expanded=&quot;false&quot;&gt;
+                    &lt;i class=&quot;fa-solid fa-sliders&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;span id=&quot;prog-filter-badge&quot; class=&quot;hidden&quot;&gt;&lt;/span&gt;
+                &lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;pg-dates&quot; class=&quot;pg-fields&quot; hidden&gt;
+                &lt;label&gt;From&lt;input type=&quot;date&quot; id=&quot;pg-from&quot;&gt;&lt;/label&gt;
+                &lt;label&gt;To&lt;input type=&quot;date&quot; id=&quot;pg-to&quot;&gt;&lt;/label&gt;
+                &lt;button type=&quot;button&quot; class=&quot;pg-link&quot; id=&quot;pg-apply&quot;&gt;Apply dates&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;prog-filter-body&quot; class=&quot;pg-box&quot; hidden&gt;
+                &lt;h3&gt;Training scope&lt;/h3&gt;
+                &lt;div class=&quot;pg-fields&quot;&gt;
+                    &lt;label&gt;Archer&lt;select id=&quot;prog-f-archer&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+                    &lt;label&gt;Venue&lt;select id=&quot;prog-f-venue&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+                    &lt;label&gt;Session&lt;select id=&quot;prog-f-event&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+                    &lt;label&gt;Track or distance&lt;select id=&quot;prog-f-track&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+                    &lt;/div&gt;
+                &lt;h3&gt;Equipment &amp;amp; technique&lt;/h3&gt;
+                &lt;div class=&quot;pg-fields&quot;&gt;
+                    &lt;label&gt;Horse&lt;select id=&quot;prog-f-horse&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+                    &lt;label&gt;Target&lt;select id=&quot;prog-f-target&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+                    &lt;label&gt;Hand&lt;select id=&quot;prog-f-hand&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+                    &lt;label&gt;Bow&lt;select id=&quot;prog-f-bow&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+                    &lt;label&gt;Quiver&lt;select id=&quot;prog-f-quiver&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+                    &lt;label&gt;Arrows&lt;select id=&quot;prog-f-arrows&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+                    &lt;label&gt;Draw style&lt;select id=&quot;prog-f-drawStyle&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+                &lt;/div&gt;
+                &lt;p class=&quot;pg-note&quot; role=&quot;status&quot; id=&quot;pg-matches&quot;&gt;&lt;/p&gt;
+                &lt;div class=&quot;pg-actions&quot;&gt;
+                    &lt;button type=&quot;button&quot; onclick=&quot;resetFilters(&#x27;prog&#x27;)&quot;&gt;Reset Filters&lt;/button&gt;
+                    &lt;button type=&quot;button&quot; id=&quot;pg-confirm&quot;&gt;Apply Filters&lt;/button&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;pg-feedback&quot; class=&quot;pg-empty&quot; role=&quot;status&quot; hidden&gt;&lt;/div&gt;
+            &lt;div id=&quot;prog-kpi-grid&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+            &lt;div id=&quot;pg-overview&quot;&gt;&lt;/div&gt;
+            &lt;div class=&quot;pg-row pg-heading&quot; id=&quot;pg-month-heading&quot;&gt;
+                &lt;h2&gt;Training calendar&lt;/h2&gt;
+                &lt;button type=&quot;button&quot; class=&quot;pg-link&quot; id=&quot;pg-view-month&quot;&gt;View month &lt;i class=&quot;fa-solid fa-chevron-right&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;pg-calendar&quot; class=&quot;pg-box&quot;&gt;&lt;/div&gt;
+            &lt;div class=&quot;pg-row&quot;&gt;
+                &lt;button type=&quot;button&quot; class=&quot;pg-link&quot; id=&quot;pg-month-only&quot;&gt;Filter to this month&lt;/button&gt;
+                &lt;button type=&quot;button&quot; class=&quot;pg-link&quot; onclick=&quot;document.getElementById(&#x27;progress-title&#x27;).scrollIntoView()&quot;&gt;↑ Progress&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;h2 class=&quot;pg-heading&quot; id=&quot;pg-timeline-title&quot;&gt;Training timeline&lt;/h2&gt;
+            &lt;p id=&quot;pg-day-count&quot; class=&quot;pg-sub&quot;&gt;&lt;/p&gt;
+            &lt;div id=&quot;pg-timeline&quot;&gt;&lt;/div&gt;
+            &lt;h2 class=&quot;pg-heading&quot;&gt;Performance trends&lt;/h2&gt;
+            &lt;p class=&quot;pg-sub pg-scope&quot;&gt;&lt;/p&gt;
+            &lt;div class=&quot;pg-switch&quot; id=&quot;pg-mode&quot; role=&quot;group&quot; aria-label=&quot;Chart view&quot;&gt;
+                &lt;button type=&quot;button&quot; data-view=&quot;daily&quot; aria-pressed=&quot;true&quot;&gt;Training-day averages&lt;/button&gt;
+                &lt;button type=&quot;button&quot; data-view=&quot;runs&quot; aria-pressed=&quot;false&quot;&gt;Individual runs&lt;/button&gt;
+            &lt;/div&gt;
+            &lt;p class=&quot;pg-sub&quot; id=&quot;pg-explain&quot;&gt;&lt;/p&gt;
+            &lt;h3 class=&quot;pg-heading&quot;&gt;Most practised events&lt;/h3&gt;
+            &lt;p class=&quot;pg-sub&quot;&gt;Ranked by training days, then by total runs.&lt;/p&gt;
+            &lt;div id=&quot;pg-charts&quot;&gt;&lt;/div&gt;
+            &lt;div id=&quot;pg-pinned&quot;&gt;&lt;/div&gt;
+            &lt;h2 class=&quot;pg-heading&quot;&gt;Speed Draw&lt;/h2&gt;
+            &lt;p class=&quot;pg-sub pg-scope&quot;&gt;&lt;/p&gt;
+            &lt;div id=&quot;pg-speed&quot;&gt;&lt;/div&gt;
+            &lt;h2 class=&quot;pg-heading&quot;&gt;Explore other events&lt;/h2&gt;
+            &lt;p class=&quot;pg-sub pg-scope&quot;&gt;&lt;/p&gt;
+            &lt;div id=&quot;pg-explore&quot;&gt;
+                &lt;label class=&quot;pg-search&quot;&gt;&lt;i class=&quot;fa-solid fa-magnifying-glass&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                    &lt;input type=&quot;search&quot; id=&quot;pg-search&quot; aria-label=&quot;Search events&quot; placeholder=&quot;Search events&quot;&gt;
+                &lt;/label&gt;
+                &lt;h3&gt;Event selection&lt;/h3&gt;
+                &lt;div id=&quot;pg-options&quot; class=&quot;pg-box&quot;&gt;&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;pg-more&quot;&gt;&lt;/div&gt;
+            &lt;details class=&quot;pg-box&quot; id=&quot;pg-analysis&quot;&gt;&lt;/details&gt;
+        &lt;/section&gt;
+
+        &lt;!-- ================================================= --&gt;
+    &lt;/main&gt;
+    &lt;script&gt;
+        // Standalone read-only review of PH 3a40ed1. All entries are fictional.
+        let progCat=&#x27;ALL&#x27;;
+        const state = {
+  &quot;activeArcher&quot;: &quot;Demo archer&quot;,
+  &quot;archers&quot;: [
+    &quot;Demo archer&quot;
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;id&quot;: 137,
+      &quot;date&quot;: &quot;26/12/14&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;speed&quot;,
+      &quot;speedMode&quot;: &quot;timer&quot;,
+      &quot;arrowsCount&quot;: 9,
+      &quot;time&quot;: 30,
+      &quot;secPerArrow&quot;: 3.33,
+      &quot;targetType&quot;: &quot;&quot;
+    },
+    {
+      &quot;id&quot;: 136,
+      &quot;date&quot;: &quot;26/12/14&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;speed&quot;,
+      &quot;speedMode&quot;: &quot;timer&quot;,
+      &quot;arrowsCount&quot;: 8,
+      &quot;time&quot;: 30,
+      &quot;secPerArrow&quot;: 3.75,
+      &quot;targetType&quot;: &quot;&quot;
+    },
+    {
+      &quot;id&quot;: 135,
+      &quot;date&quot;: &quot;26/12/14&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;speed&quot;,
+      &quot;speedMode&quot;: &quot;arrows&quot;,
+      &quot;arrowsCount&quot;: 5,
+      &quot;time&quot;: 17.2,
+      &quot;secPerArrow&quot;: 3.44,
+      &quot;targetType&quot;: &quot;&quot;
+    },
+    {
+      &quot;id&quot;: 134,
+      &quot;date&quot;: &quot;26/12/14&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;speed&quot;,
+      &quot;speedMode&quot;: &quot;arrows&quot;,
+      &quot;arrowsCount&quot;: 5,
+      &quot;time&quot;: 17.8,
+      &quot;secPerArrow&quot;: 3.56,
+      &quot;targetType&quot;: &quot;&quot;
+    },
+    {
+      &quot;id&quot;: 133,
+      &quot;date&quot;: &quot;26/12/14&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;speed&quot;,
+      &quot;speedMode&quot;: &quot;arrows&quot;,
+      &quot;arrowsCount&quot;: 5,
+      &quot;time&quot;: 18.6,
+      &quot;secPerArrow&quot;: 3.72,
+      &quot;targetType&quot;: &quot;&quot;
+    },
+    {
+      &quot;id&quot;: 132,
+      &quot;date&quot;: &quot;26/12/14&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;Circle Track&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: false,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 21,
+      &quot;rawPts&quot;: 21,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 131,
+      &quot;date&quot;: &quot;26/12/14&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;Circle Track&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: false,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 19,
+      &quot;rawPts&quot;: 19,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 130,
+      &quot;date&quot;: &quot;26/12/12&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;ground&quot;,
+      &quot;targetType&quot;: &quot;Standard&quot;,
+      &quot;distance&quot;: &quot;30m&quot;,
+      &quot;scoreMode&quot;: &quot;hits&quot;,
+      &quot;scoreVal&quot;: 4,
+      &quot;totalScore&quot;: 67,
+      &quot;arrowsCount&quot;: 6
+    },
+    {
+      &quot;id&quot;: 129,
+      &quot;date&quot;: &quot;26/12/12&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;IHAA Tower 90&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: true,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 20,
+      &quot;rawPts&quot;: 20,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 128,
+      &quot;date&quot;: &quot;26/12/12&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;IHAA Tower 90&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: true,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 18,
+      &quot;rawPts&quot;: 18,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 127,
+      &quot;date&quot;: &quot;26/12/12&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;Circle Track&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: false,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 20,
+      &quot;rawPts&quot;: 20,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 126,
+      &quot;date&quot;: &quot;26/12/12&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;Circle Track&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: false,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 18,
+      &quot;rawPts&quot;: 18,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 125,
+      &quot;date&quot;: &quot;26/12/11&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;speed&quot;,
+      &quot;speedMode&quot;: &quot;timer&quot;,
+      &quot;arrowsCount&quot;: 8,
+      &quot;time&quot;: 30,
+      &quot;secPerArrow&quot;: 3.75,
+      &quot;targetType&quot;: &quot;&quot;
+    },
+    {
+      &quot;id&quot;: 124,
+      &quot;date&quot;: &quot;26/12/11&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;speed&quot;,
+      &quot;speedMode&quot;: &quot;timer&quot;,
+      &quot;arrowsCount&quot;: 7,
+      &quot;time&quot;: 30,
+      &quot;secPerArrow&quot;: 4.29,
+      &quot;targetType&quot;: &quot;&quot;
+    },
+    {
+      &quot;id&quot;: 123,
+      &quot;date&quot;: &quot;26/12/11&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;IHAA Raid 233&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: true,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 13,
+      &quot;rawPts&quot;: 13,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 122,
+      &quot;date&quot;: &quot;26/12/09&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;ground&quot;,
+      &quot;targetType&quot;: &quot;Standard&quot;,
+      &quot;distance&quot;: &quot;18m&quot;,
+      &quot;scoreMode&quot;: &quot;hits&quot;,
+      &quot;scoreVal&quot;: 5,
+      &quot;totalScore&quot;: 83,
+      &quot;arrowsCount&quot;: 6
+    },
+    {
+      &quot;id&quot;: 121,
+      &quot;date&quot;: &quot;26/12/09&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;ground&quot;,
+      &quot;targetType&quot;: &quot;Standard&quot;,
+      &quot;distance&quot;: &quot;18m&quot;,
+      &quot;scoreMode&quot;: &quot;hits&quot;,
+      &quot;scoreVal&quot;: 4,
+      &quot;totalScore&quot;: 67,
+      &quot;arrowsCount&quot;: 6
+    },
+    {
+      &quot;id&quot;: 120,
+      &quot;date&quot;: &quot;26/12/09&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;IHAA Tower 90&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: true,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 19,
+      &quot;rawPts&quot;: 19,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 119,
+      &quot;date&quot;: &quot;26/12/09&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;Circle Track&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: false,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 17,
+      &quot;rawPts&quot;: 17,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 118,
+      &quot;date&quot;: &quot;26/12/09&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;Circle Track&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: false,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 15,
+      &quot;rawPts&quot;: 15,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 117,
+      &quot;date&quot;: &quot;26/12/07&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;IHAA Raid 233&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: true,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 10,
+      &quot;rawPts&quot;: 10,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 116,
+      &quot;date&quot;: &quot;26/12/07&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;Circle Track&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: false,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 16,
+      &quot;rawPts&quot;: 16,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 115,
+      &quot;date&quot;: &quot;26/12/05&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;IHAA Raid 233&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: true,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 12,
+      &quot;rawPts&quot;: 12,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 114,
+      &quot;date&quot;: &quot;26/12/05&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;IHAA Raid 233&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: true,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 11,
+      &quot;rawPts&quot;: 11,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 113,
+      &quot;date&quot;: &quot;26/12/05&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;IHAA Tower 90&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: true,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 18,
+      &quot;rawPts&quot;: 18,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 112,
+      &quot;date&quot;: &quot;26/12/05&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;IHAA Tower 90&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: true,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 16,
+      &quot;rawPts&quot;: 16,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 111,
+      &quot;date&quot;: &quot;26/12/04&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;speed&quot;,
+      &quot;speedMode&quot;: &quot;arrows&quot;,
+      &quot;arrowsCount&quot;: 5,
+      &quot;time&quot;: 18.9,
+      &quot;secPerArrow&quot;: 3.78,
+      &quot;targetType&quot;: &quot;&quot;
+    },
+    {
+      &quot;id&quot;: 110,
+      &quot;date&quot;: &quot;26/12/04&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;speed&quot;,
+      &quot;speedMode&quot;: &quot;arrows&quot;,
+      &quot;arrowsCount&quot;: 5,
+      &quot;time&quot;: 19.8,
+      &quot;secPerArrow&quot;: 3.96,
+      &quot;targetType&quot;: &quot;&quot;
+    },
+    {
+      &quot;id&quot;: 109,
+      &quot;date&quot;: &quot;26/12/04&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;ground&quot;,
+      &quot;targetType&quot;: &quot;Standard&quot;,
+      &quot;distance&quot;: &quot;18m&quot;,
+      &quot;scoreMode&quot;: &quot;hits&quot;,
+      &quot;scoreVal&quot;: 4,
+      &quot;totalScore&quot;: 67,
+      &quot;arrowsCount&quot;: 6
+    },
+    {
+      &quot;id&quot;: 108,
+      &quot;date&quot;: &quot;26/12/04&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;Circle Track&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: false,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 15,
+      &quot;rawPts&quot;: 15,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 107,
+      &quot;date&quot;: &quot;26/12/02&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;ground&quot;,
+      &quot;targetType&quot;: &quot;Standard&quot;,
+      &quot;distance&quot;: &quot;18m&quot;,
+      &quot;scoreMode&quot;: &quot;hits&quot;,
+      &quot;scoreVal&quot;: 4,
+      &quot;totalScore&quot;: 67,
+      &quot;arrowsCount&quot;: 6
+    },
+    {
+      &quot;id&quot;: 106,
+      &quot;date&quot;: &quot;26/12/02&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;ground&quot;,
+      &quot;targetType&quot;: &quot;Standard&quot;,
+      &quot;distance&quot;: &quot;18m&quot;,
+      &quot;scoreMode&quot;: &quot;hits&quot;,
+      &quot;scoreVal&quot;: 3,
+      &quot;totalScore&quot;: 50,
+      &quot;arrowsCount&quot;: 6
+    },
+    {
+      &quot;id&quot;: 105,
+      &quot;date&quot;: &quot;26/12/02&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;IHAA Tower 90&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: true,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 17,
+      &quot;rawPts&quot;: 17,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 104,
+      &quot;date&quot;: &quot;26/12/02&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;IHAA Tower 90&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: true,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 15,
+      &quot;rawPts&quot;: 15,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 103,
+      &quot;date&quot;: &quot;26/12/01&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;IHAA Raid 233&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: true,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 9,
+      &quot;rawPts&quot;: 9,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 102,
+      &quot;date&quot;: &quot;26/12/01&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;Circle Track&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: false,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 14,
+      &quot;rawPts&quot;: 14,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    },
+    {
+      &quot;id&quot;: 101,
+      &quot;date&quot;: &quot;26/12/01&quot;,
+      &quot;archer&quot;: &quot;Demo archer&quot;,
+      &quot;event&quot;: &quot;Normal Training&quot;,
+      &quot;venue&quot;: &quot;Home Arena&quot;,
+      &quot;hand&quot;: &quot;RH&quot;,
+      &quot;drawStyle&quot;: &quot;Thumb Draw&quot;,
+      &quot;bow&quot;: &quot;Field bow&quot;,
+      &quot;quiver&quot;: &quot;Quiver A&quot;,
+      &quot;arrows&quot;: &quot;Set A&quot;,
+      &quot;notes&quot;: &quot;&quot;,
+      &quot;discipline&quot;: &quot;horseback&quot;,
+      &quot;horse&quot;: &quot;Aster&quot;,
+      &quot;track&quot;: &quot;Circle Track&quot;,
+      &quot;targetMode&quot;: &quot;5pt&quot;,
+      &quot;targetType&quot;: &quot;5pt Target&quot;,
+      &quot;ihaaEnabled&quot;: false,
+      &quot;arrowsCount&quot;: 5,
+      &quot;totalScore&quot;: 12,
+      &quot;rawPts&quot;: 12,
+      &quot;validRun&quot;: true,
+      &quot;time&quot;: 15
+    }
+  ],
+  &quot;tracksByVenue&quot;: {},
+  &quot;horsesByVenue&quot;: {},
+  &quot;arrows&quot;: [],
+  &quot;bows&quot;: [],
+  &quot;distances&quot;: [],
+  &quot;drawStyles&quot;: [],
+  &quot;events&quot;: [],
+  &quot;ihaaTracks&quot;: [],
+  &quot;otherTargets&quot;: [],
+  &quot;quivers&quot;: [],
+  &quot;targets&quot;: [],
+  &quot;venues&quot;: []
+};
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return &#x27;&#x27;;
+            return String(str)
+                .replace(/&amp;/g, &#x27;&amp;amp;&#x27;)
+                .replace(/&lt;/g, &#x27;&amp;lt;&#x27;)
+                .replace(/&gt;/g, &#x27;&amp;gt;&#x27;)
+                .replace(/&quot;/g, &#x27;&amp;quot;&#x27;)
+                .replace(/&#x27;/g, &#x27;&amp;#039;&#x27;);
+        }
+        function populateFilterDropdowns(prefix) {
+            const cat = prefix === &#x27;prog&#x27; ? progCat : histCat;
+
+            const trackLabel = cat === &#x27;ground&#x27; ? &#x27;All Distances&#x27; : (cat === &#x27;horseback&#x27; ? &#x27;All Tracks&#x27; : &#x27;All Tracks / Dist&#x27;);
+            const trackItems = cat === &#x27;ground&#x27;
+                ? [...new Set([...state.distances, ...state.runs.filter(r =&gt; r.discipline === &#x27;ground&#x27;).map(r =&gt; r.distance).filter(Boolean)])]
+                : (cat === &#x27;horseback&#x27;
+                    ? [...new Set([...(state.ihaaTracks || []), ...Object.values(state.tracksByVenue).flat(), ...state.runs.filter(r =&gt; r.discipline === &#x27;horseback&#x27;).map(r =&gt; r.track).filter(Boolean)])]
+                    : [...new Set([...(state.ihaaTracks || []), ...Object.values(state.tracksByVenue).flat(), ...state.distances, ...state.runs.map(r =&gt; r.track || r.distance).filter(Boolean)])]);
+
+            const targetItems = cat === &#x27;ground&#x27;
+                ? [...new Set([...state.targets, ...state.runs.filter(r =&gt; r.discipline === &#x27;ground&#x27;).map(r =&gt; r.targetType).filter(Boolean)])]
+                : (cat === &#x27;horseback&#x27;
+                    ? [...new Set([&#x27;5pt Target&#x27;, ...state.otherTargets, ...state.runs.filter(r =&gt; r.discipline === &#x27;horseback&#x27;).map(r =&gt; r.targetType).filter(Boolean)])]
+                    : [...new Set([...state.targets, ...state.otherTargets, ...state.runs.map(r =&gt; r.targetType).filter(Boolean)])]);
+
+            const fields = [
+                { id: &#x27;archer&#x27;, label: &#x27;All Archers&#x27;, items: [...new Set([state.activeArcher, ...state.archers, ...state.runs.map(r =&gt; r.archer).filter(Boolean)])] },
+                { id: &#x27;venue&#x27;, label: &#x27;All Venues&#x27;, items: [...new Set([...state.venues, ...state.runs.map(r =&gt; r.venue).filter(Boolean)])] },
+                { id: &#x27;event&#x27;, label: &#x27;All Sessions&#x27;, items: [...new Set([...state.events, ...state.runs.map(r =&gt; r.event).filter(Boolean)])] },
+                { id: &#x27;track&#x27;, label: trackLabel, items: trackItems },
+                { id: &#x27;horse&#x27;, label: &#x27;All Horses&#x27;, items: [...new Set([...Object.values(state.horsesByVenue).flat(), ...state.runs.map(r =&gt; r.horse).filter(Boolean)])] },
+                { id: &#x27;target&#x27;, label: &#x27;All Targets&#x27;, items: targetItems },
+                { id: &#x27;hand&#x27;, label: &#x27;RH &amp; LH&#x27;, items: [&#x27;RH&#x27;, &#x27;LH&#x27;] },
+                { id: &#x27;bow&#x27;, label: &#x27;All Bows&#x27;, items: [...new Set([...state.bows, ...state.runs.map(r =&gt; r.bow).filter(Boolean)])] },
+                { id: &#x27;quiver&#x27;, label: &#x27;All Quivers&#x27;, items: [...new Set([...state.quivers, ...state.runs.map(r =&gt; r.quiver).filter(Boolean)])] },
+                { id: &#x27;arrows&#x27;, label: &#x27;All Arrows&#x27;, items: [...new Set([...state.arrows, ...state.runs.map(r =&gt; r.arrows).filter(Boolean)])] },
+                { id: &#x27;drawStyle&#x27;, label: &#x27;All Draw Styles&#x27;, items: [...new Set([...state.drawStyles, ...state.runs.map(r =&gt; r.drawStyle).filter(Boolean)])] }
+            ];
+
+            fields.forEach(f =&gt; {
+                const el = document.getElementById(`${prefix}-f-${f.id}`);
+                if (!el) return;
+                const prev = el.value;
+                el.innerHTML = `&lt;option value=&quot;ALL&quot;&gt;${f.label}&lt;/option&gt;` +
+                    f.items.map(v =&gt; `&lt;option value=&quot;${escapeHtml(v)}&quot;&gt;${escapeHtml(v)}&lt;/option&gt;`).join(&#x27;&#x27;);
+                if (prev &amp;&amp; [...el.options].some(o =&gt; o.value === prev)) {
+                    el.value = prev;
+                } else if (f.id === &#x27;archer&#x27;) {
+                    el.value = state.activeArcher;
+                }
+            });
+
+            updateFilterVisibilityForDiscipline(prefix, cat);
+        }
+
+        function updateFilterVisibilityForDiscipline(prefix, cat) {
+            const visibleByCat = {
+                ALL:       [&#x27;archer&#x27;, &#x27;venue&#x27;, &#x27;event&#x27;, &#x27;track&#x27;, &#x27;horse&#x27;, &#x27;target&#x27;, &#x27;hand&#x27;, &#x27;bow&#x27;, &#x27;quiver&#x27;, &#x27;arrows&#x27;, &#x27;drawStyle&#x27;],
+                horseback: [&#x27;archer&#x27;, &#x27;venue&#x27;, &#x27;event&#x27;, &#x27;track&#x27;, &#x27;horse&#x27;, &#x27;target&#x27;, &#x27;hand&#x27;, &#x27;bow&#x27;, &#x27;quiver&#x27;, &#x27;arrows&#x27;, &#x27;drawStyle&#x27;],
+                ground:    [&#x27;archer&#x27;, &#x27;venue&#x27;, &#x27;event&#x27;, &#x27;track&#x27;, &#x27;target&#x27;, &#x27;hand&#x27;, &#x27;bow&#x27;, &#x27;quiver&#x27;, &#x27;arrows&#x27;, &#x27;drawStyle&#x27;],
+                speed:     [&#x27;archer&#x27;, &#x27;venue&#x27;, &#x27;event&#x27;, &#x27;hand&#x27;, &#x27;bow&#x27;, &#x27;quiver&#x27;, &#x27;arrows&#x27;, &#x27;drawStyle&#x27;]
+            };
+            const allowed = visibleByCat[cat] || visibleByCat.ALL;
+            if (prefix === &#x27;prog&#x27; &amp;&amp; cat === &#x27;speed&#x27;) allowed.push(&#x27;target&#x27;);
+            [&#x27;archer&#x27;, &#x27;venue&#x27;, &#x27;event&#x27;, &#x27;track&#x27;, &#x27;horse&#x27;, &#x27;target&#x27;, &#x27;hand&#x27;, &#x27;bow&#x27;, &#x27;quiver&#x27;, &#x27;arrows&#x27;, &#x27;drawStyle&#x27;].forEach(k =&gt; {
+                const el = document.getElementById(`${prefix}-f-${k}`);
+                if (!el) return;
+                const show = allowed.includes(k);
+                el.classList.toggle(&#x27;hidden&#x27;, !show);
+                if (prefix === &#x27;prog&#x27;) el.closest(&#x27;label&#x27;).hidden = !show;
+                if (!show) el.value = &#x27;ALL&#x27;;
+            });
+        }
+
+        window.resetFilters = function(prefix) {
+            [&#x27;archer&#x27;, &#x27;venue&#x27;, &#x27;event&#x27;, &#x27;track&#x27;, &#x27;horse&#x27;, &#x27;target&#x27;, &#x27;hand&#x27;, &#x27;bow&#x27;, &#x27;quiver&#x27;, &#x27;arrows&#x27;, &#x27;drawStyle&#x27;].forEach(f =&gt; {
+                const el = document.getElementById(`${prefix}-f-${f}`);
+                if (el) el.value = f === &#x27;archer&#x27; ? state.activeArcher : &#x27;ALL&#x27;;
+            });
+            if (prefix === &#x27;prog&#x27;) resetProgress();
+            else renderHistory();
+        };
+
+        function getFilteredRuns(prefix, cat) {
+            const visibleByCat = {
+                ALL:       [&#x27;archer&#x27;, &#x27;venue&#x27;, &#x27;event&#x27;, &#x27;track&#x27;, &#x27;horse&#x27;, &#x27;target&#x27;, &#x27;hand&#x27;, &#x27;bow&#x27;, &#x27;quiver&#x27;, &#x27;arrows&#x27;, &#x27;drawStyle&#x27;],
+                horseback: [&#x27;archer&#x27;, &#x27;venue&#x27;, &#x27;event&#x27;, &#x27;track&#x27;, &#x27;horse&#x27;, &#x27;target&#x27;, &#x27;hand&#x27;, &#x27;bow&#x27;, &#x27;quiver&#x27;, &#x27;arrows&#x27;, &#x27;drawStyle&#x27;],
+                ground:    [&#x27;archer&#x27;, &#x27;venue&#x27;, &#x27;event&#x27;, &#x27;track&#x27;, &#x27;target&#x27;, &#x27;hand&#x27;, &#x27;bow&#x27;, &#x27;quiver&#x27;, &#x27;arrows&#x27;, &#x27;drawStyle&#x27;],
+                speed:     [&#x27;archer&#x27;, &#x27;venue&#x27;, &#x27;event&#x27;, &#x27;hand&#x27;, &#x27;bow&#x27;, &#x27;quiver&#x27;, &#x27;arrows&#x27;, &#x27;drawStyle&#x27;]
+            };
+            const allowed = visibleByCat[cat] || visibleByCat.ALL;
+            if (prefix === &#x27;prog&#x27; &amp;&amp; cat === &#x27;speed&#x27;) allowed.push(&#x27;target&#x27;);
+            const keys = [&#x27;archer&#x27;, &#x27;venue&#x27;, &#x27;event&#x27;, &#x27;track&#x27;, &#x27;horse&#x27;, &#x27;target&#x27;, &#x27;hand&#x27;, &#x27;bow&#x27;, &#x27;quiver&#x27;, &#x27;arrows&#x27;, &#x27;drawStyle&#x27;];
+            let activeCount = 0;
+            const criteria = {};
+            keys.forEach(k =&gt; {
+                const isAllowed = allowed.includes(k);
+                const val = isAllowed ? (document.getElementById(`${prefix}-f-${k}`)?.value || &#x27;ALL&#x27;) : &#x27;ALL&#x27;;
+                criteria[k] = val;
+                if (isAllowed &amp;&amp; (k === &#x27;archer&#x27; &amp;&amp; prefix === &#x27;prog&#x27; ? val !== state.activeArcher : val !== &#x27;ALL&#x27; &amp;&amp; !(k === &#x27;archer&#x27; &amp;&amp; val === state.activeArcher))) activeCount++;
+            });
+
+            const badge = document.getElementById(`${prefix}-filter-badge`);
+            if (badge) {
+                badge.textContent = `${activeCount} active`;
+                badge.classList.toggle(&#x27;hidden&#x27;, activeCount === 0);
+            }
+
+            return state.runs.filter(r =&gt; {
+                if (cat !== &#x27;ALL&#x27; &amp;&amp; r.discipline !== cat) return false;
+                if (criteria.archer !== &#x27;ALL&#x27; &amp;&amp; (r.archer || (prefix === &#x27;hist&#x27; || state.archers.length&lt;=1 ? state.activeArcher : &#x27;&#x27;)) !== criteria.archer) return false;
+                if (criteria.venue !== &#x27;ALL&#x27; &amp;&amp; r.venue !== criteria.venue) return false;
+                if (criteria.event !== &#x27;ALL&#x27; &amp;&amp; r.event !== criteria.event) return false;
+                if (criteria.track !== &#x27;ALL&#x27; &amp;&amp; (r.track || r.distance) !== criteria.track) return false;
+                if (criteria.horse !== &#x27;ALL&#x27; &amp;&amp; r.horse !== criteria.horse) return false;
+                if (criteria.target !== &#x27;ALL&#x27; &amp;&amp; r.targetType !== criteria.target) return false;
+                if (criteria.hand !== &#x27;ALL&#x27; &amp;&amp; (r.hand || &#x27;RH&#x27;) !== criteria.hand) return false;
+                if (criteria.bow !== &#x27;ALL&#x27; &amp;&amp; r.bow !== criteria.bow) return false;
+                if (criteria.quiver !== &#x27;ALL&#x27; &amp;&amp; r.quiver !== criteria.quiver) return false;
+                if (criteria.arrows !== &#x27;ALL&#x27; &amp;&amp; r.arrows !== criteria.arrows) return false;
+                if (criteria.drawStyle !== &#x27;ALL&#x27; &amp;&amp; r.drawStyle !== criteria.drawStyle) return false;
+                return true;
+            });
+        }
+
+        // =====================================================
+        // PROGRESS · Read-only projections. Never rewrite saved records to build a chart.
+        const progress = (() =&gt; {
+            const el = id =&gt; document.getElementById(id);
+            const esc = escapeHtml;
+            const tags = {
+                horseback: [&#x27;Horseback&#x27;, &#x27;horse-head&#x27;],
+                ground: [&#x27;Ground&#x27;, &#x27;bullseye&#x27;],
+                speed: [&#x27;Speed Draw&#x27;, &#x27;stopwatch&#x27;]
+            };
+            const formats = {
+                month: { month:&#x27;long&#x27;, year:&#x27;numeric&#x27; },
+                weekday: { weekday:&#x27;short&#x27;, month:&#x27;long&#x27;, day:&#x27;numeric&#x27; },
+                short: { month:&#x27;short&#x27;, day:&#x27;numeric&#x27; },
+                full: { day:&#x27;numeric&#x27;, month:&#x27;short&#x27;, year:&#x27;numeric&#x27; }
+            };
+            const calendars = Object.fromEntries(Object.entries(formats).map(([k,v]) =&gt;
+                [k, new Intl.DateTimeFormat(&#x27;en-US&#x27;, {...v, timeZone:&#x27;UTC&#x27;})]));
+            const dayMs = 86400000;
+            const stamp = ms =&gt; new Date(ms).toISOString().slice(0,10);
+            const moment = key =&gt; Date.parse(key + &#x27;T00:00:00Z&#x27;);
+            const dateText = (key, style=&#x27;short&#x27;) =&gt; calendars[style].format(moment(key));
+            function dateKey(value) {
+                // The record form saves YY/MM/DD. Also accept full-year backups without shifting time zones.
+                const parts = /^(\d{2}|\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(String(value ?? &#x27;&#x27;).trim());
+                if (!parts) return null;
+                const key = [parts[1].length === 2 ? &#x27;20&#x27; + parts[1] : parts[1], ...parts.slice(2).map(x=&gt;x.padStart(2,&#x27;0&#x27;))].join(&#x27;-&#x27;);
+                const ms = moment(key);
+                return Number.isFinite(ms) &amp;&amp; stamp(ms) === key ? key : null;
+            }
+            function today() {
+                const now = new Date();
+                return stamp(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
+            }
+            const firstOf = key =&gt; key.slice(0,7) + &#x27;-01&#x27;;
+            const shiftMonth = (key,offset) =&gt; stamp(Date.UTC(+key.slice(0,4),+key.slice(5,7)-1+offset,1));
+            function bounds() {
+                const key = today();
+                const period = el(&#x27;pg-range&#x27;).value;
+                if (period === &#x27;all&#x27;) return [&#x27;&#x27;, &#x27;&#x27;];
+                if (period === &#x27;custom&#x27; || period === &#x27;range&#x27;) return [el(&#x27;pg-from&#x27;).value, el(&#x27;pg-to&#x27;).value];
+                if (period === &#x27;month&#x27;) return [firstOf(key),stamp(moment(shiftMonth(key,1))-dayMs)];
+                return [stamp(moment(key)-(+period-1)*dayMs),key];
+            }
+            function numeric(x) {
+                if (typeof x !== &#x27;number&#x27; &amp;&amp; (typeof x !== &#x27;string&#x27; || !x.trim())) return null;
+                return Number.isFinite(+x) ? +x : null;
+            }
+            const positive = x =&gt; numeric(x)&gt;0 ? +x : null;
+            const count = x =&gt; Number.isSafeInteger(positive(x)) ? +x : null;
+            const fmt = n =&gt; n == null ? &#x27;—&#x27; : Number(n.toFixed(2)).toLocaleString(&#x27;en-US&#x27;,{maximumFractionDigits:2});
+            const avg = values =&gt; values.length ? values.reduce((a,b)=&gt;a+b,0)/values.length : null;
+            const plural = (n,word) =&gt; `${n} ${word}${n===1 ? &#x27;&#x27; : &#x27;s&#x27;}`;
+            const label = (value,unit) =&gt; value == null ? &#x27;—&#x27; : unit===&#x27;%&#x27; ? Number(value.toFixed(1))+&#x27;%&#x27; : fmt(value)+&#x27; &#x27;+unit;
+            function group(rows, key) {
+                const map = new Map();
+                for (const row of rows) {
+                    const id = key(row);
+                    if (!map.has(id)) map.set(id,[]);
+                    map.get(id).push(row);
+                }
+                return map;
+            }
+
+            // A session type (e.g. Competition) is a filter, not a scoring rule.
+            // Compare only like-for-like events, using stored scores rather than re-scoring.
+            function describe(r) {
+                const kind = r.discipline;
+                const target = r.targetType || &#x27;&#x27;;
+                const arrows = count(r.arrowsCount);
+                const seconds = positive(r.time);
+                let name, condition, unit, value, identity, hitsMade=null, attempts=null;
+                if (kind === &#x27;speed&#x27;) {
+                    const timer = r.speedMode === &#x27;timer&#x27;;
+                    const fixed = timer ? seconds : r.speedMode===&#x27;arrows&#x27; ? arrows : null;
+                    name = timer ? &#x27;Set Timer&#x27; : r.speedMode===&#x27;arrows&#x27; ? &#x27;Set Arrows&#x27; : &#x27;Legacy · Unknown mode&#x27;;
+                    const goal = fixed == null ? &#x27;Unknown setting&#x27; : (timer ? fmt(fixed)+&#x27; s&#x27; : plural(fixed,&#x27;arrow&#x27;));
+                    condition = goal+&#x27; · &#x27;+(target || &#x27;No target&#x27;);
+                    unit = timer ? &#x27;arrows&#x27; : &#x27;s&#x27;;
+                    value = fixed == null ? null : (timer ? arrows : seconds);
+                    identity = [kind,name,fixed,target];
+                } else {
+                    const mounted = kind === &#x27;horseback&#x27;;
+                    const hits = mounted ? r.targetMode === &#x27;other&#x27; : r.scoreMode === &#x27;hits&#x27;;
+                    const official = mounted &amp;&amp; !hits &amp;&amp; r.ihaaEnabled === true;
+                    name = mounted ? (r.track || &#x27;Unspecified track&#x27;) : &#x27;Ground · &#x27;+(r.distance || &#x27;Unknown distance&#x27;);
+                    const rule = hits ? &#x27;Hit rate&#x27; : official ? &#x27;IHAA points&#x27; : &#x27;Points&#x27;;
+                    const face = target || (hits ? &#x27;Unspecified target&#x27; : &#x27;5pt Target&#x27;);
+                    condition = face+&#x27; · &#x27;+rule;
+                    unit = hits ? &#x27;%&#x27; : &#x27;pts&#x27;;
+                    const raw = numeric(mounted ? r.rawPts : r.scoreVal);
+                    const total = numeric(r.totalScore);
+                    if (hits) {
+                        if (arrows &amp;&amp; Number.isInteger(raw) &amp;&amp; raw&gt;=0 &amp;&amp; raw&lt;=arrows) {
+                            hitsMade=raw;
+                            attempts=arrows;
+                            value=100*raw/arrows;
+                        } else {
+                            value=raw==null &amp;&amp; total!=null &amp;&amp; total&gt;=0 &amp;&amp; total&lt;=100 ? total : null;
+                            if (value!=null) condition+=&#x27; · Stored % only&#x27;;
+                        }
+                    } else {
+                        value = total ?? (official ? null : raw);
+                    }
+                    identity = [kind, name, condition];
+                }
+                const key=JSON.stringify(identity);
+                return {kind,name,condition,unit,key,eventKey:kind===&#x27;speed&#x27; ? &#x27;speed&#x27; : key,value,hitsMade,attempts};
+            }
+            function aggregate(rows) {
+                let hits=0, attempts=0;
+                const values=[];
+                for (const row of rows) {
+                    if (row.value==null) continue;
+                    values.push(row.value);
+                    if (row.attempts) { hits+=row.hitsMade; attempts+=row.attempts; }
+                }
+                // A legacy percentage without its denominator cannot be pooled with another percentage.
+                const unweighted=rows[0]?.unit===&#x27;%&#x27; &amp;&amp; !attempts &amp;&amp; values.length&gt;1;
+                return {value:attempts ? 100*hits/attempts : unweighted ? null : avg(values),hits,attempts,count:values.length};
+            }
+            function summarise(rows) {
+                const {kind,name,condition,unit,key} = rows[0];
+                const byDay = group(rows,row=&gt;row.day);
+                const daily = Array.from(byDay, ([day,items])=&gt;({
+                    day, ...aggregate(items)
+                }));
+                return {kind,name,condition,unit,key,rows,daily};
+            }
+            function project(runs, from, to) {
+                const rows = [];
+                let undated=0;
+                runs.forEach((r,index)=&gt;{
+                    const day = dateKey(r.date);
+                    if (!day) { undated++; return; }
+                    if ((from &amp;&amp; day&lt;from) || (to &amp;&amp; day&gt;to) || r.validRun===false || !Object.hasOwn(tags,r.discipline)) return;
+                    rows.push({run:r,day,index,...describe(r)});
+                });
+                // Storage is newest first. Use the stored order for ties on the same date.
+                rows.sort((a,b)=&gt;a.day.localeCompare(b.day) || b.index-a.index);
+                const days = group(rows,row=&gt;row.day);
+                // Rank Speed Draw once. Only a known mode and fixed condition form a measurable series.
+                const speed=rows.filter(row=&gt;row.kind===&#x27;speed&#x27;);
+                const series=speed.filter(row=&gt;row.run.speedMode===&#x27;timer&#x27; ? positive(row.run.time) :
+                    row.run.speedMode===&#x27;arrows&#x27; &amp;&amp; count(row.run.arrowsCount));
+                const speedGroups=Array.from(group(series,row=&gt;row.key).values(),summarise);
+                const events = Array.from(group(rows,row=&gt;row.eventKey).values(),items=&gt;
+                    items[0].kind===&#x27;speed&#x27; ? {kind:&#x27;speed&#x27;,name:&#x27;Speed Draw&#x27;,condition:&#x27;&#x27;,key:&#x27;speed&#x27;,rows:items,
+                        daily:Array.from(group(items,r=&gt;r.day).keys(),day=&gt;({day}))} : summarise(items))
+                    .sort((a,b)=&gt;b.daily.length-a.daily.length || b.rows.length-a.rows.length ||
+                        a.name.localeCompare(b.name,&#x27;en&#x27;,{numeric:true}) || a.key.localeCompare(b.key));
+                return {rows,days,events,from,to,undated,speedGroups,unclassified:speed.length-series.length};
+            }
+            const icon = kind =&gt; `&lt;i aria-hidden=&quot;true&quot; class=&quot;pg-symbol pg-${kind} fa-solid fa-${tags[kind][1]}&quot;&gt;&lt;/i&gt;`;
+            const title = (kind,name,sub) =&gt; `&lt;div class=&quot;pg-title&quot;&gt;${icon(kind)}&lt;div&gt;&lt;strong&gt;${esc(name)}&lt;/strong&gt;&lt;small&gt;${esc(sub)}&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;`;
+            const empty = text =&gt; `&lt;p class=&quot;pg-empty&quot;&gt;${esc(text)}&lt;/p&gt;`;
+            const tally = event =&gt; plural(event.daily.length,&#x27;day&#x27;)+&#x27; · &#x27;+plural(event.rows.length,&#x27;run&#x27;);
+            let model, month, selectedDay, exploredKey, speedKey;
+            let pinnedKey=null; // A view preference for this session only. Never write to the archer&#x27;s backup.
+            const speedSeries=()=&gt;model.speedGroups.find(e=&gt;e.key===speedKey) || model.speedGroups[0];
+            let view = &#x27;daily&#x27;;
+            const charts = new Map();
+            function spark(points,kind) {
+                const numbers=points.map(p=&gt;p.value);
+                const lo=numbers.reduce((a,b)=&gt;Math.min(a,b)), hi=numbers.reduce((a,b)=&gt;Math.max(a,b));
+                const coords=numbers.map((n,i)=&gt;[2+44*i/(points.length-1),hi===lo ? 11 : 20-18*(n-lo)/(hi-lo)]);
+                return `&lt;svg class=&quot;pg-${kind}&quot; style=&quot;color:var(--tone)&quot; viewBox=&quot;0 0 48 22&quot; aria-hidden=&quot;true&quot;&gt;
+                    &lt;polyline points=&quot;${coords.map(c=&gt;c.join(&#x27;,&#x27;)).join(&#x27; &#x27;)}&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot; fill=&quot;none&quot;/&gt;
+                    ${coords.map(([x,y])=&gt;`&lt;circle cx=&quot;${x}&quot; cy=&quot;${y}&quot; r=&quot;1.6&quot; fill=&quot;currentColor&quot;/&gt;`).join(&#x27;&#x27;)}&lt;/svg&gt;`;
+            }
+            function overview() {
+                const {rows,days,events}=model;
+                el(&#x27;prog-kpi-grid&#x27;).innerHTML=[[days.size,&#x27;Training days&#x27;],[rows.length,&#x27;Total runs&#x27;],[events.length,&#x27;Events practised&#x27;]]
+                    .map(([n,text])=&gt;`&lt;div&gt;&lt;b&gt;${fmt(n)}&lt;/b&gt;&lt;span&gt;${text}&lt;/span&gt;&lt;/div&gt;`).join(&#x27;&#x27;);
+                const first=events[0];
+                if (!first) { el(&#x27;pg-overview&#x27;).replaceChildren(); return; }
+                const start = model.from || rows[0].day, end = model.to || rows.at(-1).day;
+                const since = Math.max(moment(start),moment(end)-13*dayMs);
+                const bars=[];
+                for (let ms=since;ms&lt;=moment(end);ms+=dayMs) bars.push(days.get(stamp(ms))?.length ?? 0);
+                const max=Math.max(1,...bars);
+                const result=first.kind===&#x27;speed&#x27; ? speedSeries() : first;
+                const points=result?.daily.filter(p=&gt;p.value!=null) || [];
+                const low=points[0], high=points.at(-1);
+                const series=points.length&gt;1;
+                const change=series ? fmt(low.value)+&#x27; → &#x27;+label(high.value,result.unit) : label(low?.value,result?.unit);
+                const showRule=first.kind===&#x27;speed&#x27; || events.some(e=&gt;e!==first &amp;&amp; e.name===first.name);
+                el(&#x27;pg-overview&#x27;).innerHTML=`
+                    &lt;div class=&quot;pg-box pg-row pg-lead&quot;&gt;
+                        &lt;div class=&quot;pg-title&quot;&gt;${icon(first.kind)}&lt;div&gt;&lt;small&gt;Most practised event&lt;/small&gt;&lt;strong&gt;${esc(first.name)}&lt;/strong&gt;&lt;/div&gt;&lt;/div&gt;
+                        &lt;span&gt;${tally(first)}&lt;/span&gt;
+                    &lt;/div&gt;
+                    &lt;div class=&quot;pg-row pg-volume&quot;&gt;
+                        &lt;span&gt;Daily run volume · ${dateText(stamp(since))} – ${dateText(end)}&lt;/span&gt;
+                        &lt;div class=&quot;pg-bars&quot; aria-hidden=&quot;true&quot;&gt;${bars.map(n=&gt;`&lt;i style=&quot;height:${n ? Math.max(3,n/max*23) : 1}px&quot;&gt;&lt;/i&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div class=&quot;pg-row pg-trend&quot;&gt;
+                        &lt;div&gt;&lt;strong&gt;${esc(result?.name || first.name)} daily average&lt;/strong&gt;${showRule &amp;&amp; result ? &#x27;&lt;small&gt;&#x27;+esc(result.condition)+&#x27;&lt;/small&gt;&#x27; : &#x27;&#x27;}&lt;small&gt;${series ? dateText(low.day)+&#x27; to &#x27;+dateText(high.day) : points.length ? &#x27;One day with a result&#x27; : &#x27;No comparable results&#x27;}&lt;/small&gt;&lt;/div&gt;
+                        ${series ? spark(points,first.kind) : &#x27;&#x27;}&lt;b&gt;${change}&lt;/b&gt;
+                    &lt;/div&gt;`;
+            }
+            function calendar() {
+                const first = moment(month);
+                const next = moment(shiftMonth(month,1));
+                const offset = (new Date(first).getUTCDay()+6)%7;
+                let active=0;
+                const frequency={horseback:0,ground:0,speed:0};
+                let cells=[&#x27;Mon&#x27;,&#x27;Tue&#x27;,&#x27;Wed&#x27;,&#x27;Thu&#x27;,&#x27;Fri&#x27;,&#x27;Sat&#x27;,&#x27;Sun&#x27;].map(w=&gt;`&lt;span aria-label=&quot;${w}&quot;&gt;${w[0]}&lt;/span&gt;`).join(&#x27;&#x27;);
+                for (let ms=first;ms&lt;next;ms+=dayMs) {
+                    const key=stamp(ms);
+                    const runs=model.days.get(key) || [];
+                    const disciplines=Object.keys(tags).filter(k=&gt;runs.some(row=&gt;row.kind===k));
+                    const n=runs.length;
+                    if (n) active++;
+                    disciplines.forEach(k=&gt;frequency[k]++);
+                    const shade=n&gt;=5 ? &#x27;deep&#x27; : n&gt;=3 ? &#x27;medium&#x27; : &#x27;light&#x27;;
+                    const caption=[dateText(key,&#x27;full&#x27;),plural(n,&#x27;run&#x27;),...disciplines.map(k=&gt;tags[k][0])].join(&#x27;, &#x27;);
+                    const out=(model.from &amp;&amp; key&lt;model.from) || (model.to &amp;&amp; key&gt;model.to);
+                    cells+=`&lt;button type=&quot;button&quot; data-day=&quot;${key}&quot; aria-label=&quot;${caption}&quot; ${ms===first ? &#x27;style=&quot;grid-column-start:&#x27;+(offset+1)+&#x27;&quot;&#x27; : &#x27;&#x27;}
+                        ${n ? &#x27;class=&quot;pg-&#x27;+shade+&#x27;&quot; aria-pressed=&quot;&#x27;+(key===selectedDay)+&#x27;&quot;&#x27; : &#x27;disabled&#x27;+(out ? &#x27;&#x27; : &#x27; class=&quot;pg-blank&quot;&#x27;)}&gt;
+                        ${Number(key.slice(8))}&lt;span class=&quot;pg-icons&quot;&gt;${disciplines.map(icon).join(&#x27;&#x27;)}&lt;/span&gt;&lt;/button&gt;`;
+                }
+                el(&#x27;pg-calendar&#x27;).innerHTML=`
+                    &lt;div class=&quot;pg-row&quot;&gt;
+                        &lt;div aria-live=&quot;polite&quot;&gt;&lt;h3&gt;${dateText(month,&#x27;month&#x27;)}&lt;/h3&gt;&lt;small&gt;${plural(active,&#x27;training day&#x27;)}&lt;/small&gt;&lt;/div&gt;
+                        &lt;div class=&quot;pg-month-nav&quot;&gt;
+                            &lt;button type=&quot;button&quot; data-shift=&quot;-1&quot; aria-label=&quot;Previous month&quot;&gt;&lt;i class=&quot;fa-solid fa-chevron-left&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+                            &lt;button type=&quot;button&quot; data-shift=&quot;1&quot; aria-label=&quot;Next month&quot;&gt;&lt;i class=&quot;fa-solid fa-chevron-right&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div class=&quot;pg-week&quot;&gt;${cells}&lt;/div&gt;
+                    &lt;div class=&quot;pg-legend&quot; aria-label=&quot;Training days by discipline&quot;&gt;${Object.keys(tags).map(k=&gt;`&lt;span&gt;${icon(k)}${tags[k][0]} · ${frequency[k]}&lt;/span&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;
+                    &lt;div class=&quot;pg-legend&quot;&gt;&lt;span&gt;Runs per day&lt;/span&gt;&lt;span class=&quot;pg-light&quot;&gt;1–2&lt;/span&gt;&lt;span class=&quot;pg-medium&quot;&gt;3–4&lt;/span&gt;&lt;span class=&quot;pg-deep&quot;&gt;5+&lt;/span&gt;&lt;/div&gt;
+                    ${selectedDay &amp;&amp; firstOf(selectedDay)===month ? selectedSummary(selectedDay) : &#x27;&#x27;}`;
+            }
+            function gearSummary(rows) {
+                const gear=[];
+                for (const [k,name] of [[&#x27;horse&#x27;,&#x27;Horse&#x27;],[&#x27;bow&#x27;,&#x27;Bow&#x27;],[&#x27;quiver&#x27;,&#x27;Quiver&#x27;],[&#x27;arrows&#x27;,&#x27;Arrows&#x27;]]) {
+                    const values=new Set(rows.map(({run})=&gt;run[k]).filter(Boolean));
+                    if (values.size) gear.push(name+&#x27; · &#x27;+[...values].join(&#x27;, &#x27;));
+                }
+                return gear.length ? `&lt;small&gt;${esc(gear.join(&#x27; / &#x27;))}&lt;/small&gt;` : &#x27;&#x27;;
+            }
+            function dayHeading(day,rows) {
+                const groups=group(rows,r=&gt;r.eventKey);
+                const names=Array.from(groups.values(),items=&gt;{
+                    const e=items[0];
+                    return `&lt;span&gt;${icon(e.kind)} ${esc(e.kind===&#x27;speed&#x27; ? &#x27;Speed Draw&#x27; : e.name)} × ${items.length}&lt;/span&gt;`;
+                });
+                const [mon,num]=dateText(day).split(&#x27; &#x27;);
+                return `&lt;div class=&quot;pg-date&quot;&gt;&lt;b&gt;${mon}&lt;span&gt;${num}&lt;/span&gt;&lt;/b&gt;
+                    &lt;div&gt;&lt;strong&gt;${dateText(day,&#x27;weekday&#x27;)}&lt;/strong&gt;&lt;small&gt;${plural(rows.length,&#x27;run&#x27;)} · ${plural(groups.size,&#x27;event&#x27;)}&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+                    &lt;div class=&quot;pg-names&quot;&gt;${names.join(&#x27;&#x27;)}&lt;/div&gt;${gearSummary(rows)}`;
+            }
+            function selectedSummary(day) {
+                const rows=model.days.get(day);
+                const modes=group(rows.filter(r=&gt;r.kind===&#x27;speed&#x27;),r=&gt;r.name);
+                const groups=group(rows,r=&gt;r.eventKey);
+                const activities=Array.from(groups.values(),items=&gt;{
+                    const r=items[0],speed=r.kind===&#x27;speed&#x27;;
+                    const sub=speed ? Array.from(modes,([name,list])=&gt;list.length+&#x27; &#x27;+name).join(&#x27; · &#x27;) : r.condition;
+                    return `&lt;div class=&quot;pg-row&quot;&gt;${title(r.kind,speed?&#x27;Speed Draw&#x27;:r.name,sub)}&lt;b&gt;× ${items.length}&lt;/b&gt;&lt;/div&gt;`;
+                });
+                return `&lt;div id=&quot;pg-selection&quot; aria-live=&quot;polite&quot;&gt;
+                    &lt;div class=&quot;pg-row&quot;&gt;&lt;strong&gt;${dateText(day,&#x27;weekday&#x27;)}&lt;/strong&gt;&lt;small&gt;${plural(rows.length,&#x27;run&#x27;)} · ${plural(groups.size,&#x27;event&#x27;)}&lt;/small&gt;&lt;/div&gt;
+                    ${activities.join(&#x27;&#x27;)}${gearSummary(rows)}
+                    &lt;button class=&quot;pg-link&quot; type=&quot;button&quot; id=&quot;pg-open-day&quot;&gt;View this day in the timeline &lt;i class=&quot;fa-solid fa-arrow-right&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;/div&gt;`;
+            }
+            function detail(row,index,items) {
+                const r=row.run;
+                const unidentified=row.kind===&#x27;speed&#x27; &amp;&amp; !model.speedGroups.some(e=&gt;e.key===row.key);
+                const recorded=[positive(r.time) &amp;&amp; fmt(+r.time)+&#x27; s&#x27;,count(r.arrowsCount) &amp;&amp; plural(+r.arrowsCount,&#x27;arrow&#x27;)].filter(Boolean);
+                const result=unidentified ? recorded.join(&#x27; · &#x27;) || &#x27;No result&#x27; : row.value==null ? &#x27;No result&#x27; : label(row.value,row.unit);
+                const previous=items[index-1]?.run;
+                const meta=[&#x27;archer&#x27;,&#x27;venue&#x27;,&#x27;event&#x27;].filter(k=&gt;r[k] &amp;&amp; previous?.[k]!==r[k]).map(k=&gt;r[k]).join(&#x27; · &#x27;);
+                const time=row.kind!==&#x27;speed&#x27; &amp;&amp; positive(r.time) ? &#x27; · &#x27;+fmt(+r.time)+&#x27; s&#x27; : &#x27;&#x27;;
+                const type=row.kind===&#x27;speed&#x27; ? row.name+&#x27; · &#x27;+row.condition : row.condition;
+                return `&lt;div class=&quot;pg-entry&quot;&gt;
+                    &lt;div class=&quot;pg-row&quot;&gt;&lt;span&gt;${row.kind===&#x27;speed&#x27; ? &#x27;Drill&#x27; : &#x27;Run&#x27;} ${index+1} · ${esc(type)}&lt;/span&gt;&lt;b&gt;${result}${time}&lt;/b&gt;&lt;/div&gt;
+                    ${meta ? &#x27;&lt;small&gt;&#x27;+esc(meta)+&#x27;&lt;/small&gt;&#x27; : &#x27;&#x27;}${r.notes ? &#x27;&lt;p&gt;&#x27;+esc(r.notes)+&#x27;&lt;/p&gt;&#x27; : &#x27;&#x27;}
+                &lt;/div&gt;`;
+            }
+            function timeline() {
+                const scope=el(&#x27;prog-discipline&#x27;).selectedOptions[0].textContent+&#x27; · &#x27;+el(&#x27;pg-range&#x27;).selectedOptions[0].textContent;
+                el(&#x27;pg-day-count&#x27;).textContent=plural(model.days.size,&#x27;training day&#x27;)+&#x27; · &#x27;+plural(model.rows.length,&#x27;run&#x27;)+&#x27; · &#x27;+el(&#x27;pg-range&#x27;).selectedOptions[0].textContent;
+                el(&#x27;tab-progress&#x27;).querySelectorAll(&#x27;.pg-scope&#x27;).forEach(line=&gt;line.textContent=scope);
+                const dates=Array.from(model.days).reverse();
+                el(&#x27;pg-timeline&#x27;).innerHTML=dates.map(([day,rows],i)=&gt;`
+                    ${!i || firstOf(day)!==firstOf(dates[i-1][0]) ? `&lt;div class=&quot;pg-row pg-heading&quot;&gt;&lt;h3&gt;${dateText(day,&#x27;month&#x27;)}&lt;/h3&gt;&lt;small&gt;Most recent first&lt;/small&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                    &lt;details class=&quot;pg-box&quot; id=&quot;pg-day-${day}&quot; data-detail=&quot;${day}&quot;&gt;
+                        &lt;summary class=&quot;pg-row&quot;&gt;
+                            &lt;div style=&quot;flex:1&quot;&gt;${dayHeading(day,rows)}&lt;/div&gt;
+                            &lt;i class=&quot;fa-solid fa-chevron-down pg-caret&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;
+                        &lt;/summary&gt;
+                        &lt;div class=&quot;pg-records&quot;&gt;&lt;/div&gt;
+                    &lt;/details&gt;`).join(&#x27;&#x27;) || empty(&#x27;No training days to display.&#x27;);
+            }
+            function populateDay(card) {
+                const list=card.querySelector(&#x27;.pg-records&#x27;);
+                if (list.childElementCount) return;
+                const groups=group(model.days.get(card.dataset.detail),r=&gt;r.eventKey);
+                list.innerHTML=Array.from(groups,([key,items])=&gt;{
+                    const i=model.events.findIndex(e=&gt;e.key===key);
+                    const e=model.events[i];
+                    return `&lt;div class=&quot;pg-record&quot;&gt;
+                        &lt;div class=&quot;pg-row&quot;&gt;&lt;strong&gt;${icon(e.kind)} ${esc(e.name)}&lt;/strong&gt;
+                        &lt;button type=&quot;button&quot; class=&quot;pg-link&quot; data-stats=&quot;${i}&quot;&gt;View stats &lt;i class=&quot;fa-solid fa-chevron-right&quot;&gt;&lt;/i&gt;&lt;/button&gt;&lt;/div&gt;
+                        ${items.map(detail).join(&#x27;&#x27;)}&lt;/div&gt;`;
+                }).join(&#x27;&#x27;);
+            }
+            el(&#x27;pg-timeline&#x27;).addEventListener(&#x27;toggle&#x27;,event=&gt;{
+                const card=event.target;
+                if (card.open &amp;&amp; card.dataset.detail &amp;&amp; card.isConnected) populateDay(card);
+            },true);
+            el(&#x27;pg-timeline&#x27;).addEventListener(&#x27;click&#x27;,event=&gt;{
+                const button=event.target.closest(&#x27;[data-stats]&#x27;);
+                if (!button) return;
+                const index=Number(button.dataset.stats);
+                const item=model.events[index];
+                let area=el(&#x27;pg-charts&#x27;).children[index];
+                if (item.kind===&#x27;speed&#x27;) area=el(&#x27;pg-speed&#x27;);
+                else if (index&gt;=3 &amp;&amp; item.key===pinnedKey) area=el(&#x27;pg-pinned&#x27;);
+                else if (index&gt;=3) {
+                    el(&#x27;pg-search&#x27;).value=&#x27;&#x27;;
+                    exploredKey=item.key;
+                    explore();
+                    area=el(&#x27;pg-more&#x27;);
+                }
+                area.scrollIntoView({block:&#x27;start&#x27;});
+            });
+            el(&#x27;pg-calendar&#x27;).addEventListener(&#x27;click&#x27;,event=&gt;{
+                const button=event.target.closest(&#x27;button&#x27;);
+                if (!button) return;
+                if (button.dataset.shift) {
+                    month=shiftMonth(month,Number(button.dataset.shift));
+                    calendar();
+                    el(&#x27;pg-calendar&#x27;).querySelector(`[data-shift=&quot;${button.dataset.shift}&quot;]`).focus({preventScroll:true});
+                } else if (button.id===&#x27;pg-open-day&#x27;) {
+                    const card=el(&#x27;pg-day-&#x27;+selectedDay);
+                    populateDay(card);
+                    card.open=true;
+                    card.querySelector(&#x27;summary&#x27;).focus({preventScroll:true});
+                    card.scrollIntoView({block:&#x27;start&#x27;});
+                } else if (model.days.has(button.dataset.day)) {
+                    selectedDay=button.dataset.day;
+                    calendar();
+                    el(&#x27;pg-open-day&#x27;).focus({preventScroll:true});
+                    el(&#x27;pg-selection&#x27;).scrollIntoView({block:&#x27;nearest&#x27;});
+                }
+            });
+            // Keep the same reporting period when opening the calendar.
+            el(&#x27;pg-view-month&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{
+                el(&#x27;pg-month-heading&#x27;).scrollIntoView();
+            });
+            el(&#x27;pg-month-only&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{
+                el(&#x27;pg-range&#x27;).value=&#x27;custom&#x27;;
+                el(&#x27;pg-from&#x27;).value=month;
+                el(&#x27;pg-to&#x27;).value=stamp(moment(shiftMonth(month,1))-dayMs);
+                applyDates();
+            });
+            function destroyCharts() {
+                charts.forEach(chart=&gt;chart.destroy());
+                charts.clear();
+            }
+            function personalBest(e) {
+                const values=e.rows.map(r=&gt;r.value).filter(v=&gt;v!=null);
+                const better=e.unit===&#x27;s&#x27; ? Math.min : Math.max;
+                return values.length ? values.reduce((a,b)=&gt;better(a,b)) : null;
+            }
+            function chartMetrics(event,valid) {
+                const days=event.daily.filter(d=&gt;d.value!=null);
+                const delta=days.length&gt;1 ? days.at(-1).value-days[0].value : null;
+                const diff=delta==null ? &#x27;—&#x27; : (delta&gt;0 ? &#x27;+&#x27; : &#x27;&#x27;)+label(delta,event.unit===&#x27;%&#x27; ? &#x27;pp&#x27; : event.unit);
+                const overall=aggregate(event.rows);
+                const mean=event.unit===&#x27;%&#x27; ? overall.value : avg(valid.map(d=&gt;d.value));
+                const accuracy=overall.attempts ? `&lt;small&gt;${overall.hits} hits / ${plural(overall.attempts,&#x27;arrow&#x27;)}&lt;/small&gt;` : &#x27;&#x27;;
+                return `&lt;div class=&quot;pg-stat-grid&quot;&gt;
+                    &lt;div&gt;&lt;small&gt;Personal best&lt;/small&gt;&lt;b&gt;${label(personalBest(event),event.unit)}&lt;/b&gt;&lt;/div&gt;
+                    &lt;div&gt;&lt;small&gt;${overall.attempts ? &#x27;Overall accuracy&#x27; : &#x27;Average result&#x27;}&lt;/small&gt;&lt;b&gt;${label(mean,event.unit)}&lt;/b&gt;${accuracy}&lt;/div&gt;
+                    ${delta==null ? &#x27;&#x27; : `&lt;small class=&quot;pg-delta ${(event.unit===&#x27;s&#x27; ? -delta : delta)&gt;0 ? &#x27;pg-gain&#x27; : &#x27;&#x27;}&quot;&gt;${diff} · first to last&lt;/small&gt;`}&lt;/div&gt;`;
+            }
+            function plot(item, container, id) {
+                const speed=item.kind===&#x27;speed&#x27;;
+                const event=speed ? speedSeries() : item;
+                if (!event) {
+                    container.insertAdjacentHTML(&#x27;beforeend&#x27;,empty(&#x27;Speed Draw · No comparable results with a known mode and condition.&#x27;));
+                    return;
+                }
+                const daily = view===&#x27;daily&#x27;;
+                const data = daily ? event.daily : event.rows;
+                const valid = data.filter(d=&gt;d.value!=null);
+                const last = valid.at(-1);
+                const box=document.createElement(&#x27;article&#x27;);
+                box.className=&#x27;pg-box pg-chart pg-&#x27;+event.kind;
+                const summary = last ? dateText(last.day,&#x27;full&#x27;)+&#x27; · &#x27;+(daily ? plural(last.count,&#x27;run&#x27;) : &#x27;R&#x27;+(data.indexOf(last)+1))+&#x27; · &#x27;+label(last.value,event.unit) : &#x27;No results recorded.&#x27;;
+                const singleDay=event.daily.filter(d=&gt;d.value!=null).length&lt;2;
+                const note=event.unit===&#x27;%&#x27; &amp;&amp; !aggregate(event.rows).attempts ?
+                    &#x27;Arrow totals unavailable. See individual runs for recorded percentages.&#x27; :
+                    last &amp;&amp; singleDay ? &#x27;Record results on another day to see a trend.&#x27; : &#x27;&#x27;;
+                const name=speed ? &#x27;Speed Draw · &#x27;+event.name : event.name;
+                const description = name+&#x27; · &#x27;+event.condition+&#x27; · &#x27;+(daily ? &#x27;Training-day averages&#x27; : &#x27;Individual runs&#x27;);
+                const direction=event.unit===&#x27;s&#x27; ? &#x27;Lower is better&#x27; : &#x27;Higher is better&#x27;;
+                const rank=typeof id===&#x27;number&#x27; ? &#x27;Rank &#x27;+(id+1)+&#x27; · &#x27; : &#x27;&#x27;;
+                box.innerHTML=`&lt;div class=&quot;pg-rank&quot;&gt;${rank}${tags[event.kind][0]}&lt;/div&gt;
+                    &lt;div class=&quot;pg-title&quot;&gt;&lt;div&gt;&lt;strong&gt;${esc(name)}&lt;/strong&gt;&lt;small&gt;${esc(event.condition)} · ${direction}&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;
+                    &lt;div class=&quot;pg-row pg-sub&quot;&gt;&lt;span&gt;${tally(event)}&lt;/span&gt;${speed ? &#x27;&lt;button type=&quot;button&quot; class=&quot;pg-link&quot; data-condition&gt;Change condition&lt;/button&gt;&#x27; : &#x27;&#x27;}
+                        &lt;button type=&quot;button&quot; class=&quot;pg-link&quot; data-pin aria-pressed=&quot;${item.key===pinnedKey}&quot; title=&quot;Pin one event during this visit&quot;&gt;&lt;i class=&quot;fa-solid fa-thumbtack&quot;&gt;&lt;/i&gt; ${item.key===pinnedKey ? &#x27;Unpin&#x27; : &#x27;Pin&#x27;}&lt;/button&gt;
+                    &lt;/div&gt;
+                    ${last ? chartMetrics(event,valid)+`&lt;div class=&quot;pg-plot&quot;&gt;&lt;canvas role=&quot;img&quot; aria-label=&quot;${esc(description+&#x27; · &#x27;+summary)}&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;` : &#x27;&#x27;}
+                    &lt;div class=&quot;pg-note&quot;&gt;${summary} ${note}&lt;/div&gt;`;
+                if (speed) box.querySelector(&#x27;[data-condition]&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;el(&#x27;pg-speed&#x27;).scrollIntoView({block:&#x27;start&#x27;}));
+                box.querySelector(&#x27;[data-pin]&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{
+                    const pin=item.key!==pinnedKey;
+                    pinnedKey=pin ? item.key : null;
+                    if (id===&#x27;pinned&#x27;) exploredKey=item.key;
+                    draw();
+                    if (id===&#x27;other&#x27; || id===&#x27;pinned&#x27;) el(pin ? &#x27;pg-pinned&#x27; : &#x27;pg-more&#x27;).scrollIntoView({block:&#x27;start&#x27;});
+                });
+                container.append(box);
+                if (!last) return;
+                if (!daily) {
+                    const list=document.createElement(&#x27;details&#x27;);
+                    list.innerHTML=&#x27;&lt;summary class=&quot;pg-link&quot;&gt;Run results&lt;/summary&gt;&#x27;;
+                    list.addEventListener(&#x27;toggle&#x27;,()=&gt;{
+                        if (!list.open || list.childElementCount&gt;1) return;
+                        list.insertAdjacentHTML(&#x27;beforeend&#x27;,data.map((d,i)=&gt;`&lt;div class=&quot;pg-row pg-entry&quot;&gt;&lt;span&gt;R${i+1} · ${dateText(d.day,&#x27;full&#x27;)}&lt;/span&gt;&lt;b&gt;${label(d.value,event.unit)}&lt;/b&gt;&lt;/div&gt;`).join(&#x27;&#x27;));
+                    });
+                    box.append(list);
+                }
+                if (typeof Chart===&#x27;undefined&#x27;) {
+                    box.querySelector(&#x27;.pg-plot&#x27;).outerHTML=empty(&#x27;Charts are unavailable. Reconnect and reload this page.&#x27;);
+                    return;
+                }
+                graph(event,data,daily,box,id);
+            }
+            function graph(event,data,daily,box,id) {
+                const colors={horseback:&#x27;#8036ad&#x27;,ground:&#x27;#087f7a&#x27;,speed:&#x27;#a4600a&#x27;};
+                const paint=colors[event.kind];
+                const unit=event.unit;
+                const years=new Set(data.map(d=&gt;d.day.slice(0,4)));
+                const labels=data.map((d,i)=&gt;daily ? dateText(d.day,years.size&gt;1 ? &#x27;full&#x27; : &#x27;short&#x27;) : &#x27;R&#x27;+(i+1));
+                const chart=new Chart(box.querySelector(&#x27;canvas&#x27;),{
+                    type:&#x27;line&#x27;,
+                    plugins:[{
+                        id:&#x27;progressStems&#x27;,
+                        beforeDatasetsDraw(chart) {
+                            const {ctx,chartArea}=chart;
+                            ctx.save();
+                            ctx.strokeStyle=paint+&#x27;50&#x27;;
+                            ctx.lineWidth=Math.min(5,chartArea.width/data.length*.45);
+                            chart.getDatasetMeta(0).data.forEach(point=&gt;{
+                                if (point.skip) return;
+                                ctx.beginPath();
+                                ctx.moveTo(point.x,chartArea.bottom);
+                                ctx.lineTo(point.x,point.y);
+                                ctx.stroke();
+                            });
+                            ctx.restore();
+                        }
+                    }],
+                    data:{ labels, datasets:[{
+                        label:event.name+&#x27; (&#x27;+unit+&#x27;)&#x27;, data:data.map(d=&gt;d.value),
+                        borderColor:paint, backgroundColor:paint, pointRadius:data.length&gt;50 ? 1.5 : 3,
+                        pointHitRadius:9, borderWidth:2, tension:0, spanGaps:false, showLine:false
+                    }]},
+                    options:{
+                        responsive:true,maintainAspectRatio:false,animation:false,
+                        interaction:{intersect:false,mode:&#x27;index&#x27;},
+                        plugins:{legend:{display:false},tooltip:{callbacks:{
+                            title:items=&gt;{
+                                const i=items[0].dataIndex;
+                                return dateText(data[i].day,&#x27;full&#x27;)+(daily ? &#x27; · &#x27;+plural(data[i].count,&#x27;run&#x27;) : &#x27; · R&#x27;+(i+1));
+                            },
+                            label:ctx=&gt;label(ctx.parsed.y,unit)
+                        }}},
+                        scales:{
+                            x:{offset:true,title:{display:true,text:daily ? &#x27;Training date&#x27; : &#x27;Run in chronological order&#x27;,font:{size:10}},
+                                grid:{display:false},ticks:{maxTicksLimit:daily ? 6 : 10,maxRotation:0,font:{size:10}}},
+                            y:{grace:&#x27;10%&#x27;,title:{display:true,text:unit,font:{size:11}},grid:{color:&#x27;#efeaf5&#x27;},
+                                ticks:{maxTicksLimit:5,font:{size:10},precision:daily || unit!==&#x27;arrows&#x27; ? 2 : 0}}
+                        }
+                    }
+                });
+                charts.set(id,chart);
+            }
+            function speedStats() {
+                const area=el(&#x27;pg-speed&#x27;);
+                const e=speedSeries();
+                const notice=model.unclassified ? empty(plural(model.unclassified,&#x27;drill&#x27;)+&#x27; with an unknown mode or setting. Shown in the timeline and excluded from comparisons.&#x27;) : &#x27;&#x27;;
+                if (!e) {
+                    area.innerHTML=notice || empty(&#x27;No Speed Draw records for this selection.&#x27;);
+                    return;
+                }
+                speedKey=e.key;
+                const mode=e.rows[0].run.speedMode;
+                const timer=mode===&#x27;timer&#x27;;
+                const options=model.speedGroups.filter(g=&gt;g.rows[0].run.speedMode===mode);
+                const values=e.rows.filter(r=&gt;r.value!=null);
+                const paces=values.map(({run:r})=&gt;r.time/r.arrowsCount);
+                const switches=[&#x27;arrows&#x27;,&#x27;timer&#x27;].map(m=&gt;{
+                    const exists=model.speedGroups.some(g=&gt;g.rows[0].run.speedMode===m);
+                    return `&lt;button type=&quot;button&quot; data-drill=&quot;${m}&quot; aria-pressed=&quot;${m===mode}&quot; ${exists ? &#x27;&#x27; : &#x27;disabled&#x27;}&gt;${m===&#x27;timer&#x27; ? &#x27;Set Timer&#x27; : &#x27;Set Arrows&#x27;}&lt;/button&gt;`;
+                });
+                area.innerHTML=`&lt;div class=&quot;pg-switch&quot; role=&quot;group&quot; aria-label=&quot;Speed Draw mode&quot;&gt;${switches.join(&#x27;&#x27;)}&lt;/div&gt;
+                    &lt;article class=&quot;pg-box pg-stat&quot;&gt;
+                        &lt;label class=&quot;pg-pick&quot;&gt;${timer ? &#x27;Fixed timer&#x27; : &#x27;Fixed arrow count&#x27;}&lt;select id=&quot;pg-condition&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+                        &lt;div class=&quot;pg-row&quot;&gt;${title(e.kind,timer ? &#x27;Most arrows&#x27; : &#x27;Fastest time&#x27;,tally(e))}&lt;strong&gt;${label(personalBest(e),e.unit)}&lt;/strong&gt;&lt;/div&gt;
+                        ${values.length ? `&lt;div class=&quot;pg-stat-grid&quot;&gt;
+                            &lt;div&gt;&lt;small&gt;${timer ? &#x27;Average count&#x27; : &#x27;Average time&#x27;}&lt;/small&gt;&lt;b&gt;${label(avg(values.map(v=&gt;v.value)),e.unit)}&lt;/b&gt;&lt;/div&gt;
+                            &lt;div&gt;&lt;small&gt;Average pace&lt;/small&gt;&lt;b&gt;${fmt(avg(paces))} s/arrow&lt;/b&gt;&lt;/div&gt;
+                    &lt;div&gt;&lt;small&gt;Best pace&lt;/small&gt;&lt;b&gt;${fmt(paces.reduce((a,b)=&gt;Math.min(a,b)))} s/arrow&lt;/b&gt;&lt;/div&gt;
+                        &lt;/div&gt;&lt;small&gt;${timer ? &#x27;Higher count&#x27; : &#x27;Lower time&#x27;} is better · A lower pace means fewer seconds per arrow.&lt;/small&gt;` : empty(&#x27;Not enough data for a result.&#x27;)}
+                        ${values.length ? `&lt;h3&gt;Daily results&lt;/h3&gt;&lt;div class=&quot;pg-row&quot;&gt;&lt;b&gt;${timer ? &#x27;Arrows per drill&#x27; : &#x27;Elapsed time&#x27;}&lt;/b&gt;&lt;small&gt;${timer ? &#x27;Higher&#x27; : &#x27;Lower&#x27;} is better&lt;/small&gt;&lt;/div&gt;
+                            &lt;div class=&quot;pg-plot&quot;&gt;&lt;canvas role=&quot;img&quot; aria-label=&quot;Daily results in ${e.unit}&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+                            &lt;small&gt;${e.daily.filter(d=&gt;d.value!=null).length&lt;2 ? &#x27;Record another training day to see a trend.&#x27; : &#x27;One average per training date.&#x27;}&lt;/small&gt;` : &#x27;&#x27;}
+                        &lt;h3&gt;Individual drills&lt;/h3&gt;&lt;div id=&quot;pg-drills&quot;&gt;&lt;/div&gt;
+                    &lt;/article&gt;${notice}`;
+                const select=el(&#x27;pg-condition&#x27;);
+                select.replaceChildren(...options.map(g=&gt;new Option(g.condition,g.key)));
+                select.value=e.key;
+                el(&#x27;pg-drills&#x27;).innerHTML=[...e.rows].reverse().map(row=&gt;`&lt;div class=&quot;pg-entry pg-row&quot;&gt;
+                    &lt;div&gt;${dateText(row.day,&#x27;full&#x27;)}&lt;small&gt;${esc(row.name+&#x27; · &#x27;+row.condition)}&lt;/small&gt;&lt;/div&gt;&lt;b&gt;${label(row.value,row.unit)}&lt;/b&gt;&lt;/div&gt;`).join(&#x27;&#x27;);
+            }
+            function chooseSpeed(key) {
+                speedKey=key;
+                overview(); speedStats(); draw();
+            }
+            el(&#x27;pg-speed&#x27;).addEventListener(&#x27;change&#x27;,event=&gt;{if (event.target.id===&#x27;pg-condition&#x27;) chooseSpeed(event.target.value);});
+            el(&#x27;pg-speed&#x27;).addEventListener(&#x27;click&#x27;,event=&gt;{
+                const mode=event.target.closest(&#x27;button&#x27;)?.dataset.drill;
+                if (mode &amp;&amp; mode!==speedSeries()?.rows[0].run.speedMode) chooseSpeed(model.speedGroups.find(e=&gt;e.rows[0].run.speedMode===mode).key);
+            });
+            // Retain both existing comparisons, within each event&#x27;s scoring rules.
+            function breakdown(event,byArrow) {
+                const key=byArrow ? &#x27;arrows&#x27; : event.kind===&#x27;ground&#x27; ? &#x27;distance&#x27; : &#x27;horse&#x27;;
+                const sets=group(event.rows.filter(row=&gt;row.value!=null),row=&gt;row.run[key] || &#x27;Unspecified&#x27;);
+                if (!sets.size) return &#x27;&#x27;;
+                const stats=Array.from(sets,([name,rows])=&gt;({
+                    name,n:rows.length,mean:aggregate(rows).value,time:avg(rows.map(r=&gt;positive(r.run.time)).filter(t=&gt;t!=null))
+                })).sort((a,b)=&gt;b.mean-a.mean);
+                return `&lt;div class=&quot;pg-record&quot;&gt;${title(event.kind,event.name,event.condition)}
+                    ${stats.map(s=&gt;`&lt;div class=&quot;pg-row pg-entry&quot;&gt;&lt;span&gt;${esc(s.name)} · ${plural(s.n,&#x27;run&#x27;)}&lt;/span&gt;
+                        &lt;b&gt;${label(s.mean,event.unit)} avg${!byArrow &amp;&amp; s.time ? &#x27; · &#x27;+label(s.time,&#x27;s&#x27;) : &#x27;&#x27;}&lt;/b&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`;
+            }
+            function moreAnalysis() {
+                const area=el(&#x27;pg-analysis&#x27;);
+                const events=model.events.filter(e=&gt;e.kind!==&#x27;speed&#x27;);
+                area.innerHTML=`&lt;summary class=&quot;pg-row&quot;&gt;More analysis &lt;i class=&quot;fa-solid fa-chevron-down pg-caret&quot;&gt;&lt;/i&gt;&lt;/summary&gt;
+                    &lt;button class=&quot;pg-link&quot; type=&quot;button&quot;&gt;Speed Draw pace &lt;i class=&quot;fa-solid fa-arrow-up&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+                    &lt;h3&gt;Arrow comparison&lt;/h3&gt;${events.map(e=&gt;breakdown(e,true)).join(&#x27;&#x27;) || empty(&#x27;No comparable results.&#x27;)}
+                    &lt;h3&gt;Performance by horse / distance&lt;/h3&gt;${events.map(e=&gt;breakdown(e,false)).join(&#x27;&#x27;) || empty(&#x27;No comparable results.&#x27;)}`;
+                area.querySelector(&#x27;button&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;el(&#x27;pg-speed&#x27;).scrollIntoView({block:&#x27;start&#x27;}));
+            }
+            function explore() {
+                const box=el(&#x27;pg-more&#x27;);
+                charts.get(&#x27;other&#x27;)?.destroy(); charts.delete(&#x27;other&#x27;);
+                box.replaceChildren();
+                const rest=model.events.slice(3);
+                const normalise=text=&gt;text.toLowerCase().replace(/\s+/g,&#x27;&#x27;);
+                const query=normalise(el(&#x27;pg-search&#x27;).value);
+                const select=el(&#x27;pg-options&#x27;);
+                const matches=rest.filter(e=&gt;normalise(e.name+&#x27; &#x27;+e.condition+&#x27; &#x27;+tags[e.kind][0]).includes(query));
+                el(&#x27;pg-explore&#x27;).hidden=!rest.length;
+                const event=matches.find(e=&gt;e.key===exploredKey) || matches.find(e=&gt;e.key!==pinnedKey) || matches[0];
+                select.hidden=!matches.length;
+                select.innerHTML=matches.map(e=&gt;`&lt;button type=&quot;button&quot; class=&quot;pg-row&quot; aria-pressed=&quot;${event===e}&quot;&gt;
+                    ${title(e.kind,e.name,tally(e)+(e.condition ? &#x27; · &#x27;+e.condition : &#x27;&#x27;))}
+                    &lt;i class=&quot;fa-solid fa-${event===e ? &#x27;check&#x27; : &#x27;chevron-right&#x27;}&quot;&gt;&lt;/i&gt;&lt;/button&gt;`).join(&#x27;&#x27;);
+                Array.from(select.children).forEach((button,i)=&gt;button.onclick=()=&gt;{
+                    exploredKey=matches[i].key;
+                    explore();
+                    select.children[i].focus({preventScroll:true});
+                    if (el(&#x27;pg-more&#x27;).getBoundingClientRect().top&gt;innerHeight-120) el(&#x27;pg-more&#x27;).scrollIntoView({block:&#x27;start&#x27;});
+                });
+                if (!event) {
+                    box.innerHTML=empty(rest.length ? &#x27;No events match your search.&#x27; : &#x27;All available events are shown above.&#x27;);
+                    return;
+                }
+                box.innerHTML=&#x27;&lt;h3 class=&quot;pg-heading&quot;&gt;Selected event&lt;/h3&gt;&#x27;;
+                if (event.key===pinnedKey) {
+                    box.innerHTML=&#x27;&lt;button type=&quot;button&quot; class=&quot;pg-link&quot;&gt;View pinned chart ↑&lt;/button&gt;&#x27;;
+                    box.firstChild.addEventListener(&#x27;click&#x27;,()=&gt;el(&#x27;pg-pinned&#x27;).scrollIntoView({block:&#x27;start&#x27;}));
+                    return;
+                }
+                plot(event,box,&#x27;other&#x27;);
+            }
+            function draw() {
+                destroyCharts();
+                el(&#x27;pg-mode&#x27;).querySelectorAll(&#x27;button&#x27;).forEach(b=&gt;b.setAttribute(&#x27;aria-pressed&#x27;,String(b.dataset.view===view)));
+                el(&#x27;pg-explain&#x27;).textContent=view===&#x27;daily&#x27; ? &#x27;Each training date contributes one average per event.&#x27; : &#x27;Each point is one run, in the order it was recorded.&#x27;;
+                const area=el(&#x27;pg-charts&#x27;);
+                area.replaceChildren();
+                if (!model.events.length) area.innerHTML=empty(&#x27;No events to chart.&#x27;);
+                model.events.slice(0,3).forEach((e,i)=&gt;plot(e,area,i));
+                const pinned=model.events.slice(3).find(e=&gt;e.key===pinnedKey);
+                const extra=el(&#x27;pg-pinned&#x27;);
+                extra.replaceChildren();
+                if (pinned) {
+                    extra.innerHTML=&#x27;&lt;h3 class=&quot;pg-heading&quot;&gt;Pinned event&lt;/h3&gt;&lt;small&gt;Visible during this visit while it matches your filters.&lt;/small&gt;&#x27;;
+                    plot(pinned,extra,&#x27;pinned&#x27;);
+                }
+                const drill=speedSeries(), panel=el(&#x27;pg-speed&#x27;);
+                if (panel.querySelector(&#x27;canvas&#x27;)) {
+                    if (typeof Chart===&#x27;undefined&#x27;) panel.querySelector(&#x27;.pg-plot&#x27;).textContent=&#x27;Reconnect to load charts.&#x27;;
+                    else graph(drill,drill.daily,true,panel,&#x27;drill&#x27;);
+                }
+                explore();
+            }
+            function render() {
+                const [from,to]=bounds();
+                const invalid=from &amp;&amp; to &amp;&amp; to&lt;from;
+                const runs=getFilteredRuns(&#x27;prog&#x27;,progCat);
+                model=project(invalid ? [] : runs,from,to);
+                selectedDay=null;
+                const custom=el(&#x27;pg-range&#x27;).value===&#x27;custom&#x27;;
+                el(&#x27;pg-dates&#x27;).hidden=!custom;
+                const latest=model.rows.at(-1)?.day;
+                month=firstOf(latest || to || from || today());
+                el(&#x27;pg-period&#x27;).textContent=dateText(month,&#x27;month&#x27;);
+                el(&#x27;pg-apply&#x27;).disabled=invalid || !from || !to;
+                const start=from || model.rows[0]?.day, end=to || latest;
+                if (start &amp;&amp; end &amp;&amp; !invalid &amp;&amp; start.slice(0,7)!==end.slice(0,7)) {
+                    el(&#x27;pg-period&#x27;).textContent=dateText(start,&#x27;full&#x27;)+&#x27; – &#x27;+dateText(end,&#x27;full&#x27;);
+                }
+                el(&#x27;prog-reset&#x27;).hidden=progCat===&#x27;ALL&#x27; &amp;&amp; el(&#x27;pg-range&#x27;).value===&#x27;all&#x27; &amp;&amp; el(&#x27;prog-filter-badge&#x27;).classList.contains(&#x27;hidden&#x27;);
+                const feedback=invalid ? &#x27;Choose an end date on or after the start date.&#x27; :
+                    !state.runs.length ? &#x27;No training records yet. Save a run to see your progress.&#x27; :
+                    !model.rows.length &amp;&amp; !model.undated ? &#x27;No runs match these filters. Try a different date range or reset all.&#x27; :
+                    model.undated ? plural(model.undated,&#x27;run&#x27;)+&#x27; without a valid date excluded from this view.&#x27; : &#x27;&#x27;;
+                el(&#x27;pg-feedback&#x27;).hidden=!feedback;
+                el(&#x27;pg-feedback&#x27;).textContent=feedback;
+                el(&#x27;pg-search&#x27;).value=&#x27;&#x27;;
+                exploredKey=null;
+                el(&#x27;pg-matches&#x27;).textContent=plural(model.days.size,&#x27;training day&#x27;)+&#x27; and &#x27;+plural(model.rows.length,&#x27;run&#x27;)+&#x27; match these filters.&#x27;;
+                el(&#x27;pg-confirm&#x27;).disabled=custom &amp;&amp; el(&#x27;pg-apply&#x27;).disabled;
+                overview(); calendar(); timeline(); speedStats(); draw(); moreAnalysis();
+            }
+            function applyDates() {
+                const [from,to]=bounds();
+                if (!from || !to || from&gt;to) return;
+                const option=el(&#x27;pg-range&#x27;).querySelector(&#x27;[value=&quot;range&quot;]&#x27;);
+                option.textContent=from===to ? dateText(from) : dateText(from)+&#x27;–&#x27;+(from.slice(0,7)===to.slice(0,7) ? Number(to.slice(8)) : dateText(to));
+                el(&#x27;pg-range&#x27;).value=&#x27;range&#x27;;
+                render();
+            }
+            el(&#x27;pg-confirm&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{
+                if (el(&#x27;pg-range&#x27;).value===&#x27;custom&#x27;) applyDates();
+                el(&#x27;prog-advanced&#x27;).click();
+                el(&#x27;progress-title&#x27;).scrollIntoView();
+            });
+            for (const heading of el(&#x27;tab-progress&#x27;).querySelectorAll(&#x27;:scope &gt; .pg-heading:not(h3)&#x27;)) {
+                if (heading.id===&#x27;pg-month-heading&#x27;) continue;
+                const back=document.createElement(&#x27;button&#x27;);
+                back.className=&#x27;pg-link pg-back&#x27;;
+                back.type=&#x27;button&#x27;;
+                back.textContent=&#x27;‹ Progress&#x27;;
+                back.onclick=()=&gt;el(&#x27;progress-title&#x27;).scrollIntoView();
+                heading.before(back);
+            }
+            el(&#x27;pg-apply&#x27;).addEventListener(&#x27;click&#x27;,applyDates);
+            function category(cat) {
+                progCat=cat;
+                el(&#x27;prog-discipline&#x27;).value=cat;
+                populateFilterDropdowns(&#x27;prog&#x27;);
+                render();
+            }
+            function reset() {
+                el(&#x27;pg-from&#x27;).value=el(&#x27;pg-to&#x27;).value=&#x27;&#x27;;
+                el(&#x27;pg-range&#x27;).value=&#x27;all&#x27;;
+                view=&#x27;daily&#x27;;
+                speedKey=null;
+                category(&#x27;ALL&#x27;);
+            }
+            el(&#x27;prog-advanced&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{
+                const area=el(&#x27;prog-filter-body&#x27;);
+                area.hidden=!area.hidden;
+                el(&#x27;pg-filter-title&#x27;).hidden=area.hidden;
+                el(&#x27;prog-advanced&#x27;).setAttribute(&#x27;aria-expanded&#x27;,String(!area.hidden));
+            });
+            for (const id of [&#x27;prog-filter-body&#x27;,&#x27;pg-dates&#x27;,&#x27;pg-range&#x27;]) el(id).addEventListener(&#x27;change&#x27;,render);
+            el(&#x27;pg-mode&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{
+                const choice=e.target.closest(&#x27;button&#x27;)?.dataset.view;
+                if (choice &amp;&amp; choice!==view) { view=choice; draw(); }
+            });
+            el(&#x27;pg-search&#x27;).addEventListener(&#x27;input&#x27;,explore);
+
+            function leave() {
+                destroyCharts();
+                view=&#x27;daily&#x27;;
+            }
+            return {render,category,reset,leave};
+        })();
+        window.renderProgress=progress.render;
+        window.setProgCat=progress.category;
+        const resetProgress=progress.reset;
+        const clearProgressCharts=progress.leave;
+
+        // =====================================================
+        populateFilterDropdowns(&#x27;prog&#x27;);
+        document.getElementById(&#x27;pg-range&#x27;).value=&#x27;custom&#x27;;
+        document.getElementById(&#x27;pg-from&#x27;).value=&#x27;2026-12-01&#x27;;
+        document.getElementById(&#x27;pg-to&#x27;).value=&#x27;2026-12-14&#x27;;
+        renderProgress();
+        document.getElementById(&#x27;pg-apply&#x27;).click();
+    &lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+</body></html>
