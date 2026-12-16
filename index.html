@@ -67,6 +67,8 @@
         .pg-discipline-tabs button {min-width:0;min-height:40px;border-radius:11px;color:#604878;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 3px}
         .pg-discipline-tabs button[aria-pressed=true] {background:#7130a5;color:#fff;box-shadow:0 1px 3px #4b23652b}
         .pg-discipline-tabs button i {font-size:13px;flex:none}
+        .pg-discipline-tabs button[data-progress-cat="horseback"],.pg-discipline-tabs button[data-progress-cat="ground"],.pg-discipline-tabs button[data-progress-cat="speed"] {flex-direction:column;gap:4px;min-height:52px}
+        .pg-discipline-tabs button[data-progress-cat="horseback"] i,.pg-discipline-tabs button[data-progress-cat="ground"] i,.pg-discipline-tabs button[data-progress-cat="speed"] i {font-size:16px}
         .pg-discipline-tabs button span {min-width:0;text-align:center;line-height:1.1;overflow-wrap:anywhere}
         .pg-section {margin:13px 0;border:1px solid var(--rim);border-radius:17px;background:#fff;overflow:hidden}
         .pg-section > summary {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;font-size:14px;font-weight:850;color:var(--ink);min-height:48px}
@@ -76,10 +78,14 @@
         #prog-kpi-grid {grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 7px}
         #prog-kpi-grid > div {min-height:69px;padding:10px 7px 8px}
         #prog-kpi-grid b {font-size:25px}
-        .pg-discipline-breakdown {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:11px}
-        .pg-discipline-breakdown > div {border-radius:11px;padding:8px 7px;background:#faf8fc;font-size:10px;color:var(--muted)}
-        .pg-discipline-breakdown b {display:block;font-size:17px;color:var(--ink)}
-        .pg-discipline-breakdown i {margin-right:4px}
+        .pg-highlights {display:grid;grid-template-columns:1fr;gap:7px;margin:8px 0 12px}
+        .pg-accuracy {border:1px solid #e7d4f4;background:#faf6ff;border-radius:13px;padding:9px 11px;font-size:12px;font-weight:800;color:#573078}
+        .pg-bests {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+        .pg-best {border:1px solid #d9c1ed;background:#eee0fa;border-radius:12px;padding:8px 7px;min-width:0;color:#51256f}
+        .pg-best small {display:block;font-size:9px;font-weight:750;line-height:1.2;color:#70488a}
+        .pg-best b {display:block;font-size:12px;line-height:1.25;margin-top:4px;overflow-wrap:anywhere}
+        .pg-best em {display:block;font-size:9px;line-height:1.25;margin-top:3px;font-style:normal;color:#70488a;overflow-wrap:anywhere}
+        @media(max-width:350px){.pg-bests{grid-template-columns:1fr}.pg-best{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:4px}.pg-best b{margin-top:0}}
         @media(max-width:389px){.pg-discipline-tabs button{font-size:9px;gap:3px}.pg-discipline-tabs button i{font-size:12px}#prog-kpi-grid b{font-size:22px}#prog-kpi-grid span{font-size:9px}}
         .pg-primary {grid-template-columns:1fr 1fr 44px;gap:6px}
         .pg-primary label,.pg-fields label,.pg-pick,.pg-search {
@@ -3467,42 +3473,85 @@
                     <polyline points="${coords.map(c=>c.join(',')).join(' ')}" stroke="currentColor" stroke-width="1.3" fill="none"/>
                     ${coords.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="currentColor"/>`).join('')}</svg>`;
             }
+            function accuracySummary(rows) {
+                let hits=0, attempts=0;
+                for (const row of rows) {
+                    const r=row.run;
+                    if (row.kind==='horseback' && r.targetMode==='other') {
+                        const h=numeric(r.rawPts), a=count(r.arrowsCount);
+                        if (a && Number.isInteger(h) && h>=0 && h<=a) {hits+=h;attempts+=a;}
+                    } else if (row.kind==='ground' && r.scoreMode==='hits') {
+                        const h=numeric(r.scoreVal), a=count(r.arrowsCount);
+                        if (a && Number.isInteger(h) && h>=0 && h<=a) {hits+=h;attempts+=a;}
+                    } else if (row.kind==='speed' && r.targetType && r.targetType!=='5pt Target') {
+                        const h=numeric(r.rawPts), a=count(r.arrowsCount);
+                        if (a && Number.isInteger(h) && h>=0 && h<=a) {hits+=h;attempts+=a;}
+                    }
+                }
+                return attempts ? Math.round(100*hits/attempts)+'%' : '—';
+            }
+            function bestDisciplineRows(rows) {
+                const out=[];
+                for (const kind of ['horseback','ground','speed']) {
+                    const list=rows.filter(r=>r.kind===kind && r.value!=null);
+                    if (kind==='speed') {
+                        const modes=['arrows','timer'];
+                        const bests=modes.map(mode=>list.filter(r=>r.run.speedMode===mode).reduce((a,b)=>!a || (mode==='timer' ? b.value>a.value : b.value<a.value) ? b : a,null)).filter(Boolean);
+                        const value=bests.length ? bests.map(r=>r.unit==='arrows' ? `${fmt(r.value)} arrows / ${fmt(r.run.time)} s` : `${fmt(r.value)} s / ${fmt(r.run.arrowsCount)} arrows`).join(' · ') : 'No result recorded';
+                        out.push({kind,value,condition:bests.length ? bests.map(r=>r.run.speedMode==='timer'?'Set Timer':'Set Arrows').join(' · ') : ''});
+                        continue;
+                    }
+                    const scored=list.filter(r=>r.unit==='pts');
+                    const pool=scored.length ? scored : list.filter(r=>r.unit==='%');
+                    const best=pool.reduce((a,b)=>!a || b.value>a.value ? b : a,null);
+                    if (!best) {out.push({kind,value:'No result recorded',condition:''});continue;}
+                    out.push({kind,value:label(best.value,best.unit==='pts'?'points':'%'),condition:best.condition});
+                }
+                return out;
+            }
             function overview() {
                 const {rows,days,events}=model;
                 const disciplineDays=new Set(rows.map(r=>r.day+'|'+r.kind)).size;
-                el('prog-kpi-grid').innerHTML=[[days.size,'Training days'],[disciplineDays,'Discipline days'],[rows.length,'Total runs'],[events.length,'Events practised']]
-                    .map(([n,text])=>`<div><b>${fmt(n)}</b><span>${text}</span></div>`).join('');
+                el('prog-kpi-grid').style.gridTemplateColumns=progCat==='ALL' ? 'repeat(4,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))';
+                if (progCat==='ALL') {
+                    el('prog-kpi-grid').innerHTML=[[days.size,'Training days'],[disciplineDays,'Discipline days'],[rows.length,'Total runs'],[events.length,'Events practised']]
+                        .map(([n,text])=>`<div><b>${fmt(n)}</b><span>${text}</span></div>`).join('');
+                } else {
+                    el('prog-kpi-grid').innerHTML=[[days.size,'Training days'],[rows.length,'Total runs']]
+                        .map(([n,text])=>`<div><b>${fmt(n)}</b><span>${text}</span></div>`).join('');
+                }
                 const first=events[0];
-                if (!first) { el('pg-overview').replaceChildren(); return; }
+                if (!rows.length) { el('pg-overview').replaceChildren(); return; }
                 const start = model.from || rows[0].day, end = model.to || rows.at(-1).day;
                 const since = Math.max(moment(start),moment(end)-13*dayMs);
                 const bars=[];
                 for (let ms=since;ms<=moment(end);ms+=dayMs) bars.push(days.get(stamp(ms))?.length ?? 0);
                 const max=Math.max(1,...bars);
-                const result=first.kind==='speed' ? speedSeries() : first;
-                const points=result?.daily.filter(p=>p.value!=null) || [];
-                const low=points[0], high=points.at(-1);
-                const series=points.length>1;
-                const change=series ? fmt(low.value)+' → '+label(high.value,result.unit) : label(low?.value,result?.unit);
-                const showRule=first.kind==='speed' || events.some(e=>e!==first && e.name===first.name);
-                el('pg-overview').innerHTML=`
-                    <div class="pg-box pg-row pg-lead">
-                        <div class="pg-title">${icon(first.kind)}<div><small>Most practised event</small><strong>${esc(first.name)}</strong></div></div>
-                        <span>${tally(first)}</span>
-                    </div>
-                    <div class="pg-row pg-volume">
-                        <span>Daily run volume · ${dateText(stamp(since))} – ${dateText(end)}</span>
-                        <div class="pg-bars" aria-hidden="true">${bars.map(n=>`<i style="height:${n ? Math.max(3,n/max*23) : 1}px"></i>`).join('')}</div>
-                    </div>
-                    <div class="pg-discipline-breakdown">${Object.keys(tags).map(k=>{
-                        const count=new Set(rows.filter(r=>r.kind===k).map(r=>r.day)).size;
-                        return `<div>${esc(tags[k][0])}<b>${fmt(count)}</b><small>${plural(count,'discipline day')}</small></div>`;
-                    }).join('')}</div>
-                    <small style="margin-top:7px">A day with two disciplines counts once as a training day and once for each discipline.</small>
-                    <div class="pg-row pg-trend">
-                        <div><strong>${esc(result?.name || first.name)} daily average</strong>${showRule && result ? '<small>'+esc(result.condition)+'</small>' : ''}<small>${series ? dateText(low.day)+' to '+dateText(high.day) : points.length ? 'One day with a result' : 'No comparable results'}</small></div>
-                        ${series ? spark(points,first.kind) : ''}<b>${change}</b>
-                    </div>`;
+                if (progCat==='ALL') {
+                    const best=bestDisciplineRows(rows);
+                    const highlights=`<div class="pg-highlights"><div class="pg-accuracy">Accuracy&nbsp; ${accuracySummary(rows)}</div><div class="pg-bests">${best.map(item=>`<div class="pg-best"><small>${tags[item.kind][0]}${item.kind==='horseback'?' Archery':item.kind==='ground'?' Archery':''}</small><b>${esc(item.value)}</b>${item.condition?`<em>${esc(item.condition)}</em>`:''}</div>`).join('')}</div></div>`;
+                    const result=first?.kind==='speed' ? speedSeries() : first;
+                    const points=result?.daily.filter(p=>p.value!=null) || [];
+                    const low=points[0], high=points.at(-1);
+                    const series=points.length>1;
+                    const change=series ? fmt(low.value)+' → '+label(high.value,result.unit) : label(low?.value,result?.unit);
+                    const showRule=first?.kind==='speed' || events.some(e=>e!==first && e.name===first?.name);
+                    el('pg-overview').innerHTML=`${highlights}
+                        <div class="pg-box pg-row pg-lead">
+                            <div class="pg-title">${icon(first.kind)}<div><small>Most practised event</small><strong>${esc(first.name)}</strong></div></div>
+                            <span>${tally(first)}</span>
+                        </div>
+                        <div class="pg-row pg-volume">
+                            <span>Daily run volume · ${dateText(stamp(since))} – ${dateText(end)}</span>
+                            <div class="pg-bars" aria-hidden="true">${bars.map(n=>`<i style="height:${n ? Math.max(3,n/max*23) : 1}px"></i>`).join('')}</div>
+                        </div>
+                        <div class="pg-row pg-trend">
+                            <div><strong>${esc(result?.name || first.name)} daily average</strong>${showRule && result ? '<small>'+esc(result.condition)+'</small>' : ''}<small>${series ? dateText(low.day)+' to '+dateText(high.day) : points.length ? 'One day with a result' : 'No comparable results'}</small></div>
+                            ${series ? spark(points,first.kind) : ''}<b>${change}</b>
+                        </div>`;
+                } else {
+                    el('pg-overview').innerHTML=`<div class="pg-highlights"><div class="pg-accuracy">Accuracy&nbsp; ${accuracySummary(rows)}</div></div>`;
+                }
             }
             function calendar() {
                 const first = moment(month);
