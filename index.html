@@ -121,6 +121,8 @@
         #prog-filter-body .pg-fields {margin-top:7px}
         #prog-kpi-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:22px 0 7px}
         #prog-kpi-grid > div {background:white;border:1px solid var(--rim);border-radius:14px;min-height:77px;padding:12px 10px 10px}
+        #prog-kpi-grid > div {text-align:center;align-items:center}
+        #prog-kpi-grid b,#prog-kpi-grid span {width:100%;text-align:center}
         #prog-kpi-grid > div:first-child {background:var(--pale);border-color:#e7d4f4}
         #prog-kpi-grid b {font-weight:850;font-size:29px;letter-spacing:-1.3px;line-height:1.1;display:block}
         #prog-kpi-grid span {display:block;color:var(--muted);margin-top:5px;font-size:clamp(10px,2.82vw,11px);font-weight:600;letter-spacing:-.25px}
@@ -3650,7 +3652,7 @@
                     const kind=progCat.toLowerCase();
                     if (kind==='speed') {
                         const bestFor=m=>model.speedGroups.filter(g=>g.rows[0].run.speedMode===m).flatMap(g=>g.rows).filter(r=>r.value!=null).reduce((best,row)=>!best || (m==='timer'?row.value>best.value:row.value<best.value)?row:best,null);
-                        const bestBubble=(m,label)=>{const r=bestFor(m);if(!r)return `<div class="pg-best pg-speed-summary"><small>${label} · Best run</small><b>—</b><em>No result yet</em></div>`;const result=m==='timer'?`${fmt(r.run.arrowsCount)} arrows`: `${fmt(r.run.time)} s`;const setting=m==='timer'?`${fmt(r.run.time)} s fixed time`:`${fmt(r.run.arrowsCount)} fixed arrows`;const acc=accuracyForRow(r);return `<button type="button" data-run-id="${r.run.id}" class="pg-best pg-speed-summary ${m==='timer'?'pg-speed-ftr':'pg-speed-far'}"><small>${label} · Best run</small><b>${esc(result)}</b><em>${esc(setting)}${acc!=null?' · '+fmt(acc)+'% accuracy':''}</em></button>`;};
+                        const bestBubble=(m,label)=>{const r=bestFor(m);if(!r)return `<div class="pg-best pg-speed-summary"><small>${label} · Best run</small><b>—</b><em>No result yet</em></div>`;const result=m==='timer'?`${fmt(r.run.arrowsCount)} arrows`: `${fmt(r.run.time)}s`;const setting=m==='timer'?`${fmt(r.run.time)}s fixed time`:`${fmt(r.run.arrowsCount)} fixed arrows`;const acc=accuracyForRow(r);return `<button type="button" data-run-id="${r.run.id}" class="pg-best pg-speed-summary ${m==='timer'?'pg-speed-ftr':'pg-speed-far'}"><small>${label} · Best run</small><b>${esc(result)}</b><em>${esc(setting)}${acc!=null?' · '+fmt(acc)+'% accuracy':''}</em></button>`;};
                         el('pg-overview').innerHTML=`<div class="pg-speed-overview pg-overview-speed-bests">${bestBubble('timer','FTR')}${bestBubble('arrows','FAR')}</div><div class="pg-accuracy">Accuracy&nbsp; ${accuracySummary(rows)}</div>`;
                     } else {
                         const disciplineRows=rows.filter(r=>r.kind===kind && r.value!=null);
@@ -3905,7 +3907,11 @@
                 const unit=event.unit;
                 const years=new Set(data.map(d=>d.day.slice(0,4)));
                 const labels=data.map((d,i)=>daily ? dateText(d.day,years.size>1 ? 'full' : 'short') : 'R'+(i+1));
-                const chart=new Chart(box.querySelector('canvas'),{
+                const previous=charts.get(id);
+                if (previous) { previous.destroy(); charts.delete(id); }
+                const canvas=box.querySelector('canvas');
+                if (!canvas) return;
+                const chart=new Chart(canvas,{
                     type:'line',
                     plugins:[{
                         id:'progressStems',
@@ -3983,8 +3989,8 @@
                         <h3 class="pg-heading">Speed analysis</h3><div class="pg-row">${title(e.kind,timer ? 'Most arrows' : 'Fastest time',tally(e))}<strong>${label(personalBest(e),e.unit)}</strong></div>
                         ${values.length ? `<div class="pg-stat-grid">
                             <div><small>${timer ? 'Average arrows' : 'Average time'}</small><b>${label(avg(values.map(v=>v.value)),e.unit)}</b></div>
-                            <div><small>Average pace</small><b>${fmt(avg(paces))} s/arrow</b></div>
-                            <div><small>Best pace</small><b>${paces.length ? fmt(Math.min(...paces))+' s/arrow' : '—'}</b></div>
+                            <div><small>Average pace</small><b>${fmt(avg(paces))}s/arrow</b></div>
+                            <div><small>Best pace</small><b>${paces.length ? fmt(Math.min(...paces))+'s/arrow' : '—'}</b></div>
                         </div><small>${timer ? 'Higher arrow count' : 'Lower elapsed time'} is better. Accuracy is retained where recorded.</small>` : empty('Not enough data for a result.')}
                         <div class="pg-switch pg-speed-view-switch" role="group" aria-label="Speed Draw results view">
                             <button type="button" data-speed-view="runs" aria-pressed="${speedView==='runs'}">Individual runs</button>
@@ -3999,7 +4005,17 @@
                 select.replaceChildren(...options.map(g=>new Option(g.condition,g.key)));
                 select.value=e.key;
                 const plotted=speedView==='runs' ? values : e.daily.filter(d=>d.value!=null);
-                if (plotted.length && typeof Chart!=='undefined') graph(e,plotted,speedView==='days',area.querySelector('.pg-stat'),'pg-speed');
+                const chartMode=speedView, chartKey=e.key;
+                if (plotted.length && typeof Chart!=='undefined') {
+                    // Wait until the new canvas has been laid out. This avoids a blank
+                    // first render after changing FTR/FAR or reopening the section.
+                    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+                        const current=speedSeries();
+                        const canvas=area.querySelector('.pg-stat canvas');
+                        if (!canvas || !area.isConnected || !current || current.key!==chartKey || speedView!==chartMode) return;
+                        graph(current,plotted,chartMode==='days',area.querySelector('.pg-stat'),'pg-speed');
+                    }));
+                }
                 const listed=speedView==='runs' ? [...e.rows].reverse() : [...e.daily].filter(d=>d.value!=null).reverse();
                 el('pg-drills').innerHTML=listed.map(row=>speedView==='runs' ? `<button type="button" data-run-id="${row.run.id}" class="pg-entry pg-row w-full text-left"><div>${dateText(row.day,'full')}<small>${esc(row.name+' · '+row.condition)}</small></div><b>${label(row.value,row.unit)}</b></button>` : `<div class="pg-entry pg-row"><div>${dateText(row.day,'full')}<small>${plural(row.count,'run')} that day</small></div><b>${label(row.value,e.unit)}</b></div>`).join('');
             }
