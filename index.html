@@ -189,6 +189,12 @@
         #pg-mode {margin-top:10px}
         #pg-speed .pg-speed-overview {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 9px}
         #pg-speed .pg-speed-summary {min-width:0;text-align:left;border:1px solid #dfc8f2;background:#f6effc;color:#6b21a8;border-radius:13px;padding:9px 10px;display:flex;flex-direction:column;gap:4px}
+        #pg-speed .pg-speed-ftr {background:#f5edff;border-color:#dfc8f2}
+        #pg-speed .pg-speed-far {background:#eee4fa;border-color:#d7c2ec}
+        #pg-speed .pg-speed-event-switch {margin:0 0 10px;background:#eee4fa}
+        #pg-speed .pg-speed-event-switch button[data-drill="timer"][aria-pressed=true] {background:#9333ea;color:white}
+        #pg-speed .pg-speed-event-switch button[data-drill="arrows"][aria-pressed=true] {background:#7e22ce;color:white}
+        #pg-speed .pg-speed-view-switch {margin-top:14px}
         #pg-speed .pg-speed-summary>span {font-size:10px;font-weight:800;line-height:1.2}
         #pg-speed .pg-speed-summary strong {font-size:17px;line-height:1.2;font-weight:900}
         #pg-speed .pg-speed-summary small {font-size:9px;color:#78558f;line-height:1.2}
@@ -1774,7 +1780,10 @@
                 : '<i class="fa-solid fa-check-circle mr-1"></i> Save Speed Draw Drill';
         }
 
+        let appBackNavigation=false;
         window.switchTab = function(tab) {
+            const current=['home','log','progress','history','manage'].find(t=>!document.getElementById(`tab-${t}`)?.classList.contains('hidden'));
+            if(!appBackNavigation && current && current!==tab){history.pushState({purpleHwasalTab:tab},'',`#${tab}`);}
             collapseSessionDrawer();
             if (tab !== 'log' && activeDiscipline === 'speed') {
                 resetStopwatch();
@@ -1817,6 +1826,13 @@
                 renderIhaaGradingTable();
             }
         };
+
+        window.addEventListener('popstate',event=>{
+            const tab=event.state?.purpleHwasalTab || 'home';
+            appBackNavigation=true;
+            switchTab(tab);
+            appBackNavigation=false;
+        });
 
         window.changeActiveArcher = function(name) {
             state.activeArcher = name;
@@ -3475,6 +3491,7 @@
             const empty = text => `<p class="pg-empty">${esc(text)}</p>`;
             const tally = event => plural(event.daily.length,'day')+' · '+plural(event.rows.length,'run');
             let model, month, selectedDay, exploredKey, speedKey;
+            let speedView='runs';
             let pinnedKey=null; // A view preference for this session only. Never write to the archer's backup.
             const speedSeries=()=>model.speedGroups.find(e=>e.key===speedKey) || model.speedGroups.find(e=>e.rows[0].run.speedMode==='timer') || model.speedGroups[0];
             let view = 'runs';
@@ -3928,41 +3945,55 @@
                 const timer=mode==='timer';
                 const options=model.speedGroups.filter(g=>g.rows[0].run.speedMode===mode);
                 const values=e.rows.filter(r=>r.value!=null);
-                const paces=values.map(({run:r})=>r.time/r.arrowsCount);
-                const modeSummary=m=>{
-                    const groups=model.speedGroups.filter(g=>g.rows[0].run.speedMode===m);
-                    const all=groups.flatMap(g=>g.rows);
-                    if(!all.length) return '<span class="pg-speed-no-result">No runs yet</span>';
-                    return `<strong>${plural(all.length,'run')}</strong><small>${plural(groups.length,'fixed setting')}</small>`;
+                const paces=values.map(({run:r})=>r.time/r.arrowsCount).filter(Number.isFinite);
+                const modeRows=m=>model.speedGroups.filter(g=>g.rows[0].run.speedMode===m).flatMap(g=>g.rows);
+                const bestFor=m=>{
+                    const rows=modeRows(m).filter(r=>r.value!=null);
+                    if(!rows.length) return null;
+                    return rows.reduce((best,row)=>!best || (m==='timer' ? row.value>best.value : row.value<best.value) ? row : best,null);
+                };
+                const summary=m=>{
+                    const best=bestFor(m);
+                    if(!best) return '<strong>—</strong><small>No comparable runs yet</small>';
+                    const r=best.run;
+                    const result=m==='timer' ? `${fmt(r.arrowsCount)} arrows` : `${fmt(r.time)} s`;
+                    const setting=m==='timer' ? `${fmt(r.time)} s fixed time` : `${fmt(r.arrowsCount)} fixed arrows`;
+                    const accuracy=accuracyForRow(best);
+                    return `<strong>${esc(result)}</strong><small>${esc(setting)}${accuracy!=null ? ` · ${fmt(accuracy)}% accuracy` : ''}</small>`;
                 };
                 const switches=['timer','arrows'].map(m=>{
                     const exists=model.speedGroups.some(g=>g.rows[0].run.speedMode===m);
-                    return `<button type="button" data-drill="${m}" aria-pressed="${m===mode}" ${exists ? '' : 'disabled'}>${m==='timer' ? 'FTR · Fixed Time' : 'FAR · Fixed Arrows'}</button>`;
+                    return `<button type="button" data-drill="${m}" aria-pressed="${m===mode}" ${exists ? '' : 'disabled'}>${m==='timer' ? 'FTR · Fixed Time Run' : 'FAR · Fixed Arrow Run'}</button>`;
                 });
-                area.innerHTML=`<div class="pg-speed-overview" aria-label="Speed Draw event overview">
-                        <button type="button" class="pg-speed-summary" data-drill="timer" ${model.speedGroups.some(g=>g.rows[0].run.speedMode==='timer') ? '' : 'disabled'}><span>FTR · Fixed Time Run</span>${modeSummary('timer')}</button>
-                        <button type="button" class="pg-speed-summary" data-drill="arrows" ${model.speedGroups.some(g=>g.rows[0].run.speedMode==='arrows') ? '' : 'disabled'}><span>FAR · Fixed Arrow Run</span>${modeSummary('arrows')}</button>
+                area.innerHTML=`<div class="pg-speed-overview" aria-label="Speed Draw best runs">
+                        <div class="pg-speed-summary pg-speed-ftr"><span>FTR · Best run</span>${summary('timer')}</div>
+                        <div class="pg-speed-summary pg-speed-far"><span>FAR · Best run</span>${summary('arrows')}</div>
                     </div>
-                    <div class="pg-switch" role="group" aria-label="Speed Draw event">${switches.join('')}</div>
+                    <div class="pg-switch pg-speed-event-switch" role="group" aria-label="Speed Draw event">${switches.join('')}</div>
                     <article class="pg-box pg-stat">
-                        <label class="pg-pick">${timer ? 'Fixed timer' : 'Fixed arrow count'}<select id="pg-condition"></select></label>
+                        <label class="pg-pick">${timer ? 'Fixed time' : 'Fixed arrow count'}<select id="pg-condition"></select></label>
                         <h3 class="pg-heading">Speed analysis</h3><div class="pg-row">${title(e.kind,timer ? 'Most arrows' : 'Fastest time',tally(e))}<strong>${label(personalBest(e),e.unit)}</strong></div>
                         ${values.length ? `<div class="pg-stat-grid">
-                            <div><small>${timer ? 'Average count' : 'Average time'}</small><b>${label(avg(values.map(v=>v.value)),e.unit)}</b></div>
+                            <div><small>${timer ? 'Average arrows' : 'Average time'}</small><b>${label(avg(values.map(v=>v.value)),e.unit)}</b></div>
                             <div><small>Average pace</small><b>${fmt(avg(paces))} s/arrow</b></div>
-                    <div><small>Best pace</small><b>${fmt(paces.reduce((a,b)=>Math.min(a,b)))} s/arrow</b></div>
-                        </div><small>${timer ? 'Higher count' : 'Lower time'} is better · A lower pace means fewer seconds per arrow.</small>` : empty('Not enough data for a result.')}
-                        ${values.length ? `<h3 class="pg-heading">Performance trends</h3><div class="pg-row"><b>${timer ? 'Arrows per drill' : 'Elapsed time'}</b><small>${timer ? 'Higher' : 'Lower'} is better</small></div>
-                            <div class="pg-plot"><canvas role="img" aria-label="Daily results in ${e.unit}"></canvas></div>
-                            <small>${e.daily.filter(d=>d.value!=null).length<2 ? 'Record another training day to see a trend.' : 'One average per training date.'}</small>` : ''}
-                        <h3 class="pg-heading">Individual runs</h3><div id="pg-drills"></div>
+                            <div><small>Best pace</small><b>${paces.length ? fmt(Math.min(...paces))+' s/arrow' : '—'}</b></div>
+                        </div><small>${timer ? 'Higher arrow count' : 'Lower elapsed time'} is better. Accuracy is retained where recorded.</small>` : empty('Not enough data for a result.')}
+                        <div class="pg-switch pg-speed-view-switch" role="group" aria-label="Speed Draw results view">
+                            <button type="button" data-speed-view="runs" aria-pressed="${speedView==='runs'}">Individual runs</button>
+                            <button type="button" data-speed-view="days" aria-pressed="${speedView==='days'}">Training days</button>
+                        </div>
+                        <h3 class="pg-heading">Performance trends</h3>
+                        ${values.length ? `<div class="pg-plot"><canvas role="img" aria-label="${speedView==='runs'?'Individual run':'Training day average'} results in ${e.unit}"></canvas></div>
+                            <small>${speedView==='runs' ? 'Each point represents one run.' : 'One average per training date.'}</small>` : ''}
+                        <h3 class="pg-heading">${speedView==='runs'?'Individual runs':'Training-day results'}</h3><div id="pg-drills"></div>
                     </article>${notice}`;
                 const select=el('pg-condition');
                 select.replaceChildren(...options.map(g=>new Option(g.condition,g.key)));
                 select.value=e.key;
-                if (values.length && typeof Chart!=='undefined') graph(e,e.daily.filter(d=>d.value!=null),true,area.querySelector('.pg-stat'),'pg-speed');
-                el('pg-drills').innerHTML=[...e.rows].reverse().map(row=>`<button type="button" data-run-id="${row.run.id}" class="pg-entry pg-row w-full text-left">
-                    <div>${dateText(row.day,'full')}<small>${esc(row.name+' · '+row.condition)}</small></div><b>${label(row.value,row.unit)}</b></button>`).join('');
+                const plotted=speedView==='runs' ? values : e.daily.filter(d=>d.value!=null);
+                if (plotted.length && typeof Chart!=='undefined') graph(e,plotted,speedView==='days',area.querySelector('.pg-stat'),'pg-speed');
+                const listed=speedView==='runs' ? [...e.rows].reverse() : [...e.daily].filter(d=>d.value!=null).reverse();
+                el('pg-drills').innerHTML=listed.map(row=>speedView==='runs' ? `<button type="button" data-run-id="${row.run.id}" class="pg-entry pg-row w-full text-left"><div>${dateText(row.day,'full')}<small>${esc(row.name+' · '+row.condition)}</small></div><b>${label(row.value,row.unit)}</b></button>` : `<div class="pg-entry pg-row"><div>${dateText(row.day,'full')}<small>${plural(row.count,'run')} that day</small></div><b>${label(row.value,e.unit)}</b></div>`).join('');
             }
             function chooseSpeed(key) {
                 speedKey=key;
@@ -3973,6 +4004,10 @@
             el('pg-speed').addEventListener('click',event=>{
                 const mode=event.target.closest('button')?.dataset.drill;
                 if (mode && mode!==speedSeries()?.rows[0].run.speedMode) chooseSpeed(model.speedGroups.find(e=>e.rows[0].run.speedMode===mode).key);
+            });
+            el('pg-speed').addEventListener('click',event=>{
+                const choice=event.target.closest('[data-speed-view]')?.dataset.speedView;
+                if(choice && choice!==speedView){speedView=choice;speedStats();}
             });
             // Retain both existing comparisons, within each event's scoring rules.
             function breakdown(event,byArrow) {
