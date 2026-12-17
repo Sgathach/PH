@@ -64,9 +64,9 @@
         .pg-link i {margin-left:5px;font-size:11px}
         .pg-primary,.pg-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
         .pg-discipline-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0 9px;padding:4px;background:#efe7f7;border:1px solid var(--rim);border-radius:15px}
-        .pg-discipline-tabs button {min-width:0;min-height:40px;border-radius:11px;color:#604878;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 3px}
+        .pg-discipline-tabs button {min-width:0;min-height:40px;border-radius:11px;color:#6b21a8;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 3px}
         .pg-discipline-tabs button[aria-pressed=true] {background:#9333ea;color:#fff;box-shadow:0 1px 3px #4b23652b}
-        .pg-discipline-tabs button i {font-size:13px;flex:none}
+        .pg-discipline-tabs button i {font-size:13px;flex:none;color:#9333ea}
         .pg-discipline-tabs button[data-progress-cat="horseback"],.pg-discipline-tabs button[data-progress-cat="ground"],.pg-discipline-tabs button[data-progress-cat="speed"] {flex-direction:column;gap:4px;min-height:52px}
         .pg-discipline-tabs button[data-progress-cat="horseback"] i,.pg-discipline-tabs button[data-progress-cat="ground"] i,.pg-discipline-tabs button[data-progress-cat="speed"] i {font-size:16px}
         .pg-discipline-tabs button span {min-width:0;text-align:center;line-height:1.1;overflow-wrap:anywhere}
@@ -186,6 +186,14 @@
         .pg-chart [data-pin] i {margin:0}
         .pg-chart .pg-stat-grid {color:var(--tone);margin-top:8px}
         #pg-mode {margin-top:10px}
+        #pg-speed .pg-speed-overview {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 9px}
+        #pg-speed .pg-speed-summary {min-width:0;text-align:left;border:1px solid #dfc8f2;background:#f6effc;color:#6b21a8;border-radius:13px;padding:9px 10px;display:flex;flex-direction:column;gap:4px}
+        #pg-speed .pg-speed-summary>span {font-size:10px;font-weight:800;line-height:1.2}
+        #pg-speed .pg-speed-summary strong {font-size:17px;line-height:1.2;font-weight:900}
+        #pg-speed .pg-speed-summary small {font-size:9px;color:#78558f;line-height:1.2}
+        #pg-speed .pg-speed-no-result {font-size:11px;color:#78558f}
+        #pg-speed .pg-speed-summary:focus-visible {outline:2px solid #9333ea;outline-offset:2px}
+        #pg-speed .pg-speed-summary:disabled {opacity:.55;cursor:default}
         #pg-speed .pg-switch {grid-template-columns:1fr 1fr}
         #pg-speed button:disabled {opacity:.45}
         .pg-stat > .pg-row {margin-top:14px}
@@ -1886,7 +1894,7 @@
                         ? `${r.rawPts}/${r.arrowsCount} ${r.targetType}`
                         : `${r.totalScore} pts${r.time ? ` (${r.time}s)` : ''}`);
                 return {
-                    badge: 'bg-purple-100 text-purple-800',
+                    badge: 'bg-purple-100',
                     icon: 'fa-horse-head',
                     modeResult: `Horseback · ${res}`,
                     title: `${r.track || 'Track'} · ${r.horse || 'Horse'}`,
@@ -1899,7 +1907,7 @@
                     ? `${r.scoreVal}/${r.arrowsCount} hits`
                     : `${r.scoreVal} pts / ${r.arrowsCount} arr`;
                 return {
-                    badge: 'bg-fuchsia-100 text-fuchsia-800',
+                    badge: 'bg-violet-100',
                     icon: 'fa-bullseye',
                     modeResult: `Ground · ${res}`,
                     title: `Ground ${r.distance || ''} · ${r.targetType || 'Target'}`,
@@ -1909,7 +1917,7 @@
                 };
             } else {
                 return {
-                    badge: 'bg-indigo-100 text-indigo-800',
+                    badge: 'bg-purple-200',
                     icon: 'fa-stopwatch',
                     modeResult: `Speed Draw · ${speedModeLabel(r)} · ${r.secPerArrow}s/arrow (${r.time}s)`,
                     title: `${speedModeLabel(r)} · ${r.drawStyle || 'Thumb Draw'}`,
@@ -1950,7 +1958,7 @@
                         <button type="button" onclick="openHistoryRun('${escapeHtml(String(r.id))}')" class="w-full text-left bg-purple-50/40 border border-purple-100 rounded-2xl p-3 flex items-center justify-between gap-2 hover:bg-purple-50 active:scale-[.99] transition" aria-label="Open full history entry for ${escapeHtml(info.title)}">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <div class="w-8 h-8 rounded-xl ${info.badge} flex items-center justify-center shrink-0">
-                                    <i class="fa-solid ${info.icon} text-purple-600 text-xs"></i>
+                                    <i class="fa-solid ${info.icon} text-purple-700 text-xs"></i>
                                 </div>
                                 <div class="min-w-0">
                                     <span class="text-xs font-extrabold text-slate-900 block truncate">${escapeHtml(info.title)}</span>
@@ -3466,7 +3474,7 @@
             const tally = event => plural(event.daily.length,'day')+' · '+plural(event.rows.length,'run');
             let model, month, selectedDay, exploredKey, speedKey;
             let pinnedKey=null; // A view preference for this session only. Never write to the archer's backup.
-            const speedSeries=()=>model.speedGroups.find(e=>e.key===speedKey) || model.speedGroups[0];
+            const speedSeries=()=>model.speedGroups.find(e=>e.key===speedKey) || model.speedGroups.find(e=>e.rows[0].run.speedMode==='timer') || model.speedGroups[0];
             let view = 'runs';
             const charts = new Map();
             function spark(points,kind) {
@@ -3919,11 +3927,21 @@
                 const options=model.speedGroups.filter(g=>g.rows[0].run.speedMode===mode);
                 const values=e.rows.filter(r=>r.value!=null);
                 const paces=values.map(({run:r})=>r.time/r.arrowsCount);
-                const switches=['arrows','timer'].map(m=>{
+                const modeSummary=m=>{
+                    const groups=model.speedGroups.filter(g=>g.rows[0].run.speedMode===m);
+                    const all=groups.flatMap(g=>g.rows);
+                    if(!all.length) return '<span class="pg-speed-no-result">No runs yet</span>';
+                    return `<strong>${plural(all.length,'run')}</strong><small>${plural(groups.length,'fixed setting')}</small>`;
+                };
+                const switches=['timer','arrows'].map(m=>{
                     const exists=model.speedGroups.some(g=>g.rows[0].run.speedMode===m);
-                    return `<button type="button" data-drill="${m}" aria-pressed="${m===mode}" ${exists ? '' : 'disabled'}>${m==='timer' ? 'Fixed Time Run' : 'Fixed Arrow Run'}</button>`;
+                    return `<button type="button" data-drill="${m}" aria-pressed="${m===mode}" ${exists ? '' : 'disabled'}>${m==='timer' ? 'FTR · Fixed Time' : 'FAR · Fixed Arrows'}</button>`;
                 });
-                area.innerHTML=`<div class="pg-switch" role="group" aria-label="Speed Draw mode">${switches.join('')}</div>
+                area.innerHTML=`<div class="pg-speed-overview" aria-label="Speed Draw event overview">
+                        <button type="button" class="pg-speed-summary" data-drill="timer" ${model.speedGroups.some(g=>g.rows[0].run.speedMode==='timer') ? '' : 'disabled'}><span>FTR · Fixed Time Run</span>${modeSummary('timer')}</button>
+                        <button type="button" class="pg-speed-summary" data-drill="arrows" ${model.speedGroups.some(g=>g.rows[0].run.speedMode==='arrows') ? '' : 'disabled'}><span>FAR · Fixed Arrow Run</span>${modeSummary('arrows')}</button>
+                    </div>
+                    <div class="pg-switch" role="group" aria-label="Speed Draw event">${switches.join('')}</div>
                     <article class="pg-box pg-stat">
                         <label class="pg-pick">${timer ? 'Fixed timer' : 'Fixed arrow count'}<select id="pg-condition"></select></label>
                         <h3 class="pg-heading">Speed analysis</h3><div class="pg-row">${title(e.kind,timer ? 'Most arrows' : 'Fastest time',tally(e))}<strong>${label(personalBest(e),e.unit)}</strong></div>
@@ -3940,6 +3958,7 @@
                 const select=el('pg-condition');
                 select.replaceChildren(...options.map(g=>new Option(g.condition,g.key)));
                 select.value=e.key;
+                if (values.length && typeof Chart!=='undefined') graph(e,e.daily.filter(d=>d.value!=null),true,area.querySelector('.pg-stat'),'pg-speed');
                 el('pg-drills').innerHTML=[...e.rows].reverse().map(row=>`<button type="button" data-run-id="${row.run.id}" class="pg-entry pg-row w-full text-left">
                     <div>${dateText(row.day,'full')}<small>${esc(row.name+' · '+row.condition)}</small></div><b>${label(row.value,row.unit)}</b></button>`).join('');
             }
