@@ -187,13 +187,21 @@
         .pg-chart [data-pin] i {margin:0}
         .pg-chart .pg-stat-grid {color:var(--tone);margin-top:8px}
         #pg-mode {margin-top:10px}
+        #pg-overview .pg-overview-speed-bests {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+        #pg-overview .pg-speed-summary {min-width:0;text-align:left;border-radius:13px;padding:9px 10px;display:flex;flex-direction:column;gap:4px}
+        #pg-overview .pg-speed-ftr {background:#f5edff;border-color:#dfc8f2}
+        #pg-overview .pg-speed-far {background:#eee4fa;border-color:#d7c2ec}
+        #pg-overview .pg-speed-summary small {font-size:10px;font-weight:800;color:#70488a}
+        #pg-overview .pg-speed-summary b {font-size:17px;line-height:1.2}
+        #pg-overview .pg-speed-summary em {font-size:9px;color:#78558f;font-style:normal}
+        #pg-speed-toggle .pg-switch {margin:0}
         #pg-speed .pg-speed-overview {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 9px}
         #pg-speed .pg-speed-summary {min-width:0;text-align:left;border:1px solid #dfc8f2;background:#f6effc;color:#6b21a8;border-radius:13px;padding:9px 10px;display:flex;flex-direction:column;gap:4px}
         #pg-speed .pg-speed-ftr {background:#f5edff;border-color:#dfc8f2}
         #pg-speed .pg-speed-far {background:#eee4fa;border-color:#d7c2ec}
-        #pg-speed .pg-speed-event-switch {margin:0 0 10px;background:#eee4fa}
-        #pg-speed .pg-speed-event-switch button[data-drill="timer"][aria-pressed=true] {background:#9333ea;color:white}
-        #pg-speed .pg-speed-event-switch button[data-drill="arrows"][aria-pressed=true] {background:#7e22ce;color:white}
+        #pg-speed-toggle .pg-speed-event-switch, #pg-speed-toggle {margin:0;background:#eee4fa}
+        #pg-speed-toggle button[data-drill="timer"][aria-pressed=true] {background:#9333ea;color:white}
+        #pg-speed-toggle button[data-drill="arrows"][aria-pressed=true] {background:#7e22ce;color:white}
         #pg-speed .pg-speed-view-switch {margin-top:14px}
         #pg-speed .pg-speed-summary>span {font-size:10px;font-weight:800;line-height:1.2}
         #pg-speed .pg-speed-summary strong {font-size:17px;line-height:1.2;font-weight:900}
@@ -1098,6 +1106,9 @@
                     <div id="pg-overview"></div>
                 </div>
             </details>
+            <div class="pg-section" id="pg-speed-toggle-bubble" hidden>
+                <div class="pg-section-content"><div id="pg-speed-toggle" class="pg-switch pg-speed-event-switch" role="group" aria-label="Speed Draw event"></div></div>
+            </div>
             <details class="pg-section" id="pg-speed-section" open hidden>
                 <summary><span>Speed Draw analysis<span class="pg-section-sub">Timing, pace and drill results</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
                 <div class="pg-section-content"><p class="pg-sub pg-scope"></p><div id="pg-speed"></div></div>
@@ -3637,11 +3648,17 @@
                         </div>`;
                 } else {
                     const kind=progCat.toLowerCase();
-                    const disciplineRows=rows.filter(r=>r.kind===kind && r.value!=null);
-                    const scoredRows=disciplineRows.filter(r=>r.unit==='pts');
-                    const bestRows=kind==='speed'?bestSpeedRows(rows):[ (scoredRows.length?scoredRows:disciplineRows).reduce((a,b)=>!a || b.value>a.value ? b : a,null) ].filter(Boolean);
-                    const bestMarkup=kind==='speed'?bestRows.map(r=>`<button type="button" data-run-id="${r.run.id}" class="block text-left">${speedResultText(r)}</button>`).join(''):`<button type="button" data-run-id="${bestRows[0]?.run.id||''}" class="block text-left">${esc(bestRunFor(rows,kind))}</button>`;
-                    el('pg-overview').innerHTML=`<div class="pg-discipline-best"><small>Best Run</small><b class="${kind==='speed'?'pg-best-line':''}">${bestMarkup}</b></div><div class="pg-highlights"><div class="pg-accuracy">Accuracy&nbsp; ${accuracySummary(rows)}</div></div>`;
+                    if (kind==='speed') {
+                        const bestFor=m=>model.speedGroups.filter(g=>g.rows[0].run.speedMode===m).flatMap(g=>g.rows).filter(r=>r.value!=null).reduce((best,row)=>!best || (m==='timer'?row.value>best.value:row.value<best.value)?row:best,null);
+                        const bestBubble=(m,label)=>{const r=bestFor(m);if(!r)return `<div class="pg-best pg-speed-summary"><small>${label} · Best run</small><b>—</b><em>No result yet</em></div>`;const result=m==='timer'?`${fmt(r.run.arrowsCount)} arrows`: `${fmt(r.run.time)} s`;const setting=m==='timer'?`${fmt(r.run.time)} s fixed time`:`${fmt(r.run.arrowsCount)} fixed arrows`;const acc=accuracyForRow(r);return `<button type="button" data-run-id="${r.run.id}" class="pg-best pg-speed-summary ${m==='timer'?'pg-speed-ftr':'pg-speed-far'}"><small>${label} · Best run</small><b>${esc(result)}</b><em>${esc(setting)}${acc!=null?' · '+fmt(acc)+'% accuracy':''}</em></button>`;};
+                        el('pg-overview').innerHTML=`<div class="pg-speed-overview pg-overview-speed-bests">${bestBubble('timer','FTR')}${bestBubble('arrows','FAR')}</div><div class="pg-accuracy">Accuracy&nbsp; ${accuracySummary(rows)}</div>`;
+                    } else {
+                        const disciplineRows=rows.filter(r=>r.kind===kind && r.value!=null);
+                        const scoredRows=disciplineRows.filter(r=>r.unit==='pts');
+                        const bestRows=(scoredRows.length?scoredRows:disciplineRows).reduce((a,b)=>!a || b.value>a.value ? b : a,null);
+                        const bestMarkup=`<button type="button" data-run-id="${bestRows?.run.id||''}" class="block text-left">${esc(bestRunFor(rows,kind))}</button>`;
+                        el('pg-overview').innerHTML=`<div class="pg-discipline-best"><small>Best Run</small><b>${bestMarkup}</b></div><div class="pg-highlights"><div class="pg-accuracy">Accuracy&nbsp; ${accuracySummary(rows)}</div></div>`;
+                    }
                 }
             }
             el('pg-overview').addEventListener('click',event=>{
@@ -3932,6 +3949,15 @@
                 });
                 charts.set(id,chart);
             }
+            function renderSpeedToggle() {
+                const bubble=el('pg-speed-toggle-bubble'), area=el('pg-speed-toggle');
+                const groups=model.speedGroups||[];
+                const available=['timer','arrows'].filter(m=>groups.some(g=>g.rows[0].run.speedMode===m));
+                bubble.hidden=progCat!=='speed' || !model.rows.length;
+                if (!available.length) { area.innerHTML=''; return; }
+                const current=speedSeries()?.rows[0]?.run.speedMode || available[0];
+                area.innerHTML=available.map(m=>`<button type="button" data-drill="${m}" aria-pressed="${m===current}">${m==='timer'?'FTR · Fixed Time Run':'FAR · Fixed Arrow Run'}</button>`).join('');
+            }
             function speedStats() {
                 const area=el('pg-speed');
                 const e=speedSeries();
@@ -3952,25 +3978,7 @@
                     if(!rows.length) return null;
                     return rows.reduce((best,row)=>!best || (m==='timer' ? row.value>best.value : row.value<best.value) ? row : best,null);
                 };
-                const summary=m=>{
-                    const best=bestFor(m);
-                    if(!best) return '<strong>—</strong><small>No comparable runs yet</small>';
-                    const r=best.run;
-                    const result=m==='timer' ? `${fmt(r.arrowsCount)} arrows` : `${fmt(r.time)} s`;
-                    const setting=m==='timer' ? `${fmt(r.time)} s fixed time` : `${fmt(r.arrowsCount)} fixed arrows`;
-                    const accuracy=accuracyForRow(best);
-                    return `<strong>${esc(result)}</strong><small>${esc(setting)}${accuracy!=null ? ` · ${fmt(accuracy)}% accuracy` : ''}</small>`;
-                };
-                const switches=['timer','arrows'].map(m=>{
-                    const exists=model.speedGroups.some(g=>g.rows[0].run.speedMode===m);
-                    return `<button type="button" data-drill="${m}" aria-pressed="${m===mode}" ${exists ? '' : 'disabled'}>${m==='timer' ? 'FTR · Fixed Time Run' : 'FAR · Fixed Arrow Run'}</button>`;
-                });
-                area.innerHTML=`<div class="pg-speed-overview" aria-label="Speed Draw best runs">
-                        <div class="pg-speed-summary pg-speed-ftr"><span>FTR · Best run</span>${summary('timer')}</div>
-                        <div class="pg-speed-summary pg-speed-far"><span>FAR · Best run</span>${summary('arrows')}</div>
-                    </div>
-                    <div class="pg-switch pg-speed-event-switch" role="group" aria-label="Speed Draw event">${switches.join('')}</div>
-                    <article class="pg-box pg-stat">
+                area.innerHTML=`<article class="pg-box pg-stat">
                         <label class="pg-pick">${timer ? 'Fixed time' : 'Fixed arrow count'}<select id="pg-condition"></select></label>
                         <h3 class="pg-heading">Speed analysis</h3><div class="pg-row">${title(e.kind,timer ? 'Most arrows' : 'Fastest time',tally(e))}<strong>${label(personalBest(e),e.unit)}</strong></div>
                         ${values.length ? `<div class="pg-stat-grid">
@@ -3997,11 +4005,11 @@
             }
             function chooseSpeed(key) {
                 speedKey=key;
-                overview(); speedStats(); draw();
+                overview(); renderSpeedToggle(); speedStats(); draw();
             }
             el('pg-speed').addEventListener('change',event=>{if (event.target.id==='pg-condition') chooseSpeed(event.target.value);});
             el('pg-speed').addEventListener('click',event=>{const b=event.target.closest('[data-run-id]');if(b)openHistoryRun(b.dataset.runId);});
-            el('pg-speed').addEventListener('click',event=>{
+            el('pg-speed-toggle').addEventListener('click',event=>{
                 const mode=event.target.closest('button')?.dataset.drill;
                 if (mode && mode!==speedSeries()?.rows[0].run.speedMode) chooseSpeed(model.speedGroups.find(e=>e.rows[0].run.speedMode===mode).key);
             });
@@ -4112,7 +4120,7 @@
                 exploredKey=null;
                 el('pg-matches').textContent=plural(model.days.size,'training day')+' and '+plural(model.rows.length,'run')+' match these filters.';
                 el('pg-confirm').disabled=custom && el('pg-apply').disabled;
-                overview(); calendar(); timeline(); speedStats(); draw(); moreAnalysis();
+                overview(); renderSpeedToggle(); calendar(); timeline(); speedStats(); draw(); moreAnalysis();
             }
             function applyDates() {
                 const [from,to]=bounds();
