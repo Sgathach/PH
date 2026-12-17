@@ -67,6 +67,7 @@
         .pg-discipline-tabs button {min-width:0;min-height:40px;border-radius:11px;color:#6b21a8;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 3px}
         .pg-discipline-tabs button[aria-pressed=true] {background:#9333ea;color:#fff;box-shadow:0 1px 3px #4b23652b}
         .pg-discipline-tabs button i {font-size:13px;flex:none;color:#9333ea}
+        .pg-discipline-tabs button[aria-pressed=true] i {color:#fff}
         .pg-discipline-tabs button[data-progress-cat="horseback"],.pg-discipline-tabs button[data-progress-cat="ground"],.pg-discipline-tabs button[data-progress-cat="speed"] {flex-direction:column;gap:4px;min-height:52px}
         .pg-discipline-tabs button[data-progress-cat="horseback"] i,.pg-discipline-tabs button[data-progress-cat="ground"] i,.pg-discipline-tabs button[data-progress-cat="speed"] i {font-size:16px}
         .pg-discipline-tabs button span {min-width:0;text-align:center;line-height:1.1;overflow-wrap:anywhere}
@@ -1091,6 +1092,10 @@
                     <div id="pg-overview"></div>
                 </div>
             </details>
+            <details class="pg-section" id="pg-speed-section" open hidden>
+                <summary><span>Speed Draw analysis<span class="pg-section-sub">Timing, pace and drill results</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
+                <div class="pg-section-content"><p class="pg-sub pg-scope"></p><div id="pg-speed"></div></div>
+            </details>
             <details class="pg-section" id="pg-trends-section" open>
                 <summary><span>Performance trends<span class="pg-section-sub">Track improvement within comparable events</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
                 <div class="pg-section-content">
@@ -1106,10 +1111,7 @@
                     <div id="pg-pinned"></div>
                 </div>
             </details>
-            <details class="pg-section" id="pg-speed-section">
-                <summary><span>Speed Draw analysis<span class="pg-section-sub">Timing, pace and drill results</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
-                <div class="pg-section-content"><p class="pg-sub pg-scope"></p><div id="pg-speed"></div></div>
-            </details>
+
             <details class="pg-section" id="pg-calendar-section">
                 <summary><span>Training calendar<span class="pg-section-sub">See when and what you practised</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
                 <div class="pg-section-content">
@@ -4104,6 +4106,10 @@
                 progCat=cat;
                 el('prog-discipline').value=cat;
                 el('tab-progress').querySelectorAll('[data-progress-cat]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.progressCat===cat)));
+                const speedMode=cat==='speed';
+                el('pg-speed-section').hidden=!speedMode;
+                el('pg-trends-section').hidden=speedMode;
+                if(speedMode) el('pg-speed-section').open=true;
                 populateFilterDropdowns('prog');
                 render();
             }
