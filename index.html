@@ -84,7 +84,7 @@
         .pg-best {border:1px solid #d9c1ed;background:#eee0fa;border-radius:12px;padding:8px 7px;min-width:0;color:#51256f}
         .pg-best small {display:block;font-size:9px;font-weight:750;line-height:1.2;color:#70488a}
         .pg-best b {display:block;font-size:12px;line-height:1.25;margin-top:4px;overflow-wrap:anywhere}
-        .pg-best .pg-best-line {white-space:nowrap;font-size:clamp(9px,2.7vw,12px);letter-spacing:-.25px}
+        .pg-best .pg-best-line {white-space:normal;font-size:clamp(10px,2.8vw,12px);letter-spacing:-.2px;line-height:1.5}.pg-best .pg-best-line span{display:block}.pg-best[data-run-id],.pg-discipline-best[data-run-id]{cursor:pointer}.pg-best[data-run-id]:focus-visible,.pg-discipline-best[data-run-id]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
         .pg-discipline-best {margin:8px 0 7px;border:1px solid #c9a5e8;background:#f0e2fb;border-radius:13px;padding:9px 11px;color:#51256f}
         .pg-discipline-best small {display:block;font-size:10px;font-weight:800;color:#70488a}
         .pg-discipline-best b {display:block;font-size:13px;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}
@@ -848,7 +848,7 @@
                 <details name="sd-entry" id="sd-entry-arrows" class="group bg-white rounded-3xl border-[1.5px] border-purple-200/90 shadow-xs">
                     <summary aria-expanded="false" class="flex items-center gap-3 p-4 cursor-pointer list-none text-slate-900 rounded-3xl focus-visible:outline-purple-600">
                         <span class="w-9 h-9 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0"><i aria-hidden="true" class="fa-solid fa-stopwatch"></i></span>
-                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold">Set Arrows Speed Drill</strong><span class="block text-[11px] font-semibold text-purple-700">Fixed arrow count · Measure total time</span></span>
+                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold">Fixed Arrow Run</strong><span class="block text-[11px] font-semibold text-purple-700">Fixed Arrow Run · Result: elapsed time</span></span>
                         <i aria-hidden="true" class="fa-solid fa-chevron-down text-xs text-purple-500 group-open:rotate-180"></i>
                     </summary>
                     <form id="sd-entry-arrows-form" onsubmit="event.preventDefault(); saveRun('speed', 'arrows')" class="mx-4 pb-4 pt-3 border-t border-purple-100 space-y-3">
@@ -886,13 +886,13 @@
                             <div id="sd-entry-arrows-score-row" hidden><label id="sd-entry-arrows-score-label" for="sd-entry-arrows-score" class="block text-[11px] font-extrabold text-slate-700 mb-1">Hits (optional)</label>
                                 <input id="sd-entry-arrows-score" type="number" min="0" step="1" inputmode="numeric" class="w-full min-w-0 bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400"></div>
                         </div>
-                        <button type="submit" id="sd-arrows-save" class="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-xs"><i class="fa-solid fa-check-circle mr-1"></i> Save Set Arrows Speed Drill</button>
+                        <button type="submit" id="sd-arrows-save" class="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-xs"><i class="fa-solid fa-check-circle mr-1"></i> Save Fixed Arrow Run</button>
                     </form>
                 </details>
                 <details name="sd-entry" id="sd-entry-timer" class="group bg-white rounded-3xl border-[1.5px] border-purple-200/90 shadow-xs">
                     <summary aria-expanded="false" class="flex items-center gap-3 p-4 cursor-pointer list-none text-slate-900 rounded-3xl focus-visible:outline-purple-600">
                         <span class="w-9 h-9 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0"><i aria-hidden="true" class="fa-solid fa-hourglass-half"></i></span>
-                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold">Set Timer Speed Drill</strong><span class="block text-[11px] font-semibold text-purple-700">Countdown timer · Count arrows shot</span></span>
+                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold">Fixed Time Run</strong><span class="block text-[11px] font-semibold text-purple-700">Fixed Time Run · Result: arrow count</span></span>
                         <i aria-hidden="true" class="fa-solid fa-chevron-down text-xs text-purple-500 group-open:rotate-180"></i>
                     </summary>
                     <form id="sd-entry-timer-form" onsubmit="event.preventDefault(); saveRun('speed', 'timer')" class="mx-4 pb-4 pt-3 border-t border-purple-100 space-y-3">
@@ -917,8 +917,8 @@
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 5)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">5s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 10)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">10s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 15)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">15s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 20)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">20s</button>
                                 <div class="ml-auto flex items-center gap-1">
-                                    <button type="button" data-sd-setting="timer" onclick="stepSDGoal('timer', -1)" aria-label="Decrease set timer duration (sec)" class="w-9 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-900 font-black text-base disabled:opacity-50">&minus;</button>
-                                    <button type="button" data-sd-setting="timer" onclick="stepSDGoal('timer', 1)" aria-label="Increase set timer duration (sec)" class="w-9 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-900 font-black text-base disabled:opacity-50 bg-purple-600 text-white">+</button>
+                                    <button type="button" data-sd-setting="timer" onclick="stepSDGoal('timer', -1)" aria-label="Decrease fixed time run duration (sec)" class="w-9 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-900 font-black text-base disabled:opacity-50">&minus;</button>
+                                    <button type="button" data-sd-setting="timer" onclick="stepSDGoal('timer', 1)" aria-label="Increase fixed time run duration (sec)" class="w-9 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-900 font-black text-base disabled:opacity-50 bg-purple-600 text-white">+</button>
                                 </div>
                             </div>
                         </div>
@@ -932,7 +932,7 @@
                             <div id="sd-entry-timer-score-row" hidden><label id="sd-entry-timer-score-label" for="sd-entry-timer-score" class="block text-[11px] font-extrabold text-slate-700 mb-1">Hits (optional)</label>
                                 <input id="sd-entry-timer-score" type="number" min="0" step="1" inputmode="numeric" class="w-full min-w-0 bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400"></div>
                         </div>
-                        <button type="submit" id="sd-timer-save" class="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-xs"><i class="fa-solid fa-check-circle mr-1"></i> Save Set Timer Speed Drill</button>
+                        <button type="submit" id="sd-timer-save" class="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-xs"><i class="fa-solid fa-check-circle mr-1"></i> Save Fixed Time Run</button>
                     </form>
                 </details>
                 <details name="sd-entry" id="sd-original" hidden class="group bg-white rounded-3xl border-[1.5px] border-purple-200/90 shadow-xs">
@@ -1875,7 +1875,7 @@
         };
 
         function speedModeLabel(r) {
-            return r.speedMode === 'timer' ? 'Set Timer' : 'Set Arrows';
+            return r.speedMode === 'timer' ? 'Fixed Time Run' : 'Fixed Arrow Run';
         }
 
         function formatRunCompact(r) {
@@ -3382,7 +3382,7 @@
                 if (kind === 'speed') {
                     const timer = r.speedMode === 'timer';
                     const fixed = timer ? seconds : r.speedMode==='arrows' ? arrows : null;
-                    name = timer ? 'Set Timer' : r.speedMode==='arrows' ? 'Set Arrows' : 'Legacy · Unknown mode';
+                    name = timer ? 'Fixed Time Run' : r.speedMode==='arrows' ? 'Fixed Arrow Run' : 'Legacy · Unknown mode';
                     const goal = fixed == null ? 'Unknown setting' : (timer ? fmt(fixed)+' s' : plural(fixed,'arrow'));
                     condition = goal+' · '+(target || 'No target');
                     unit = timer ? 'arrows' : 's';
@@ -3467,7 +3467,7 @@
             let model, month, selectedDay, exploredKey, speedKey;
             let pinnedKey=null; // A view preference for this session only. Never write to the archer's backup.
             const speedSeries=()=>model.speedGroups.find(e=>e.key===speedKey) || model.speedGroups[0];
-            let view = 'daily';
+            let view = 'runs';
             const charts = new Map();
             function spark(points,kind) {
                 const numbers=points.map(p=>p.value);
@@ -3516,15 +3516,24 @@
                 }
                 return possible ? Math.round(100*earned/possible)+'%' : '—';
             }
+            function speedResultText(row) {
+                if (!row) return 'No result recorded';
+                return row.run.speedMode==='timer'
+                    ? `<span>FTR: ${fmt(row.run.time)}s - ${fmt(row.run.arrowsCount)} arrows</span>`
+                    : `<span>FAR: ${fmt(row.run.arrowsCount)} arrows - ${fmt(row.run.time)}s</span>`;
+            }
+            function bestSpeedRows(rows) {
+                return ['timer','arrows'].map(mode=>rows.filter(r=>r.kind==='speed' && r.run.speedMode===mode)
+                    .reduce((a,b)=>!a || (mode==='timer' ? b.value>a.value : b.value<a.value) ? b : a,null)).filter(Boolean);
+            }
             function bestDisciplineRows(rows) {
                 const out=[];
                 for (const kind of ['horseback','ground','speed']) {
                     const list=rows.filter(r=>r.kind===kind && r.value!=null);
                     if (kind==='speed') {
-                        const modes=['arrows','timer'];
-                        const bests=modes.map(mode=>list.filter(r=>r.run.speedMode===mode).reduce((a,b)=>!a || (mode==='timer' ? b.value>a.value : b.value<a.value) ? b : a,null)).filter(Boolean);
-                        const value=bests.length ? bests.map(r=>r.unit==='arrows' ? `${fmt(r.value)} arrows - ${fmt(r.run.time)}s` : `${fmt(r.run.time)}s - ${fmt(r.run.arrowsCount)} arrows`).join(' · ') : 'No result recorded';
-                        out.push({kind,value,condition:''});
+                        const bests=bestSpeedRows(rows);
+                        const value=bests.length ? bests.map(r=>speedResultText(r)).join('') : 'No result recorded';
+                        out.push({kind,value,condition:'',runs:bests});
                         continue;
                     }
                     const scored=list.filter(r=>r.unit==='pts');
@@ -3537,7 +3546,8 @@
                         out.push({kind,value:label(best.value,best.unit==='pts'?'points':'%'),condition:details.join(' · ')});
                     } else {
                         const acc=accuracyForRow(best);
-                        out.push({kind,value:acc==null?'No accuracy data':Math.round(acc)+'% accuracy',condition:best.run.targetType || best.condition});
+                        const points=best.unit==='pts' ? label(best.value,'points') : '';
+                        out.push({kind,value:[points,acc==null?'':Math.round(acc)+'% accuracy'].filter(Boolean).join(' · ') || 'No score data',condition:best.run.targetType || best.condition,run:best});
                     }
                 }
                 return out;
@@ -3546,8 +3556,8 @@
                 const list=rows.filter(r=>r.kind===kind && r.value!=null);
                 if (!list.length) return 'No result recorded';
                 if (kind==='speed') {
-                    const bests=['arrows','timer'].map(mode=>list.filter(r=>r.run.speedMode===mode).reduce((a,b)=>!a || (mode==='timer' ? b.value>a.value : b.value<a.value) ? b : a,null)).filter(Boolean);
-                    return bests.map(r=>r.unit==='arrows' ? `${fmt(r.value)} arrows - ${fmt(r.run.time)}s` : `${fmt(r.run.time)}s - ${fmt(r.run.arrowsCount)} arrows`).join(' · ') || 'No result recorded';
+                    const bests=bestSpeedRows(rows);
+                    return bests.map(r=>speedResultText(r)).join('') || 'No result recorded';
                 }
                 const best=list.filter(r=>r.unit==='pts').reduce((a,b)=>!a || b.value>a.value ? b : a,null) || list.reduce((a,b)=>!a || b.value>a.value ? b : a,null);
                 if (kind==='horseback') {
@@ -3578,7 +3588,7 @@
                 const max=Math.max(1,...bars);
                 if (progCat==='ALL') {
                     const best=bestDisciplineRows(rows);
-                    const highlights=`<div class="pg-highlights"><div class="pg-accuracy">Accuracy&nbsp; ${accuracySummary(rows)}</div><div class="pg-bests">${best.map(item=>`<div class="pg-best"><small>${tags[item.kind][0]}${item.kind==='horseback'?' Archery':item.kind==='ground'?' Archery':''}</small><b class="${item.kind==='speed'?'pg-best-line':''}">${esc(item.value)}</b>${item.condition?`<em>${esc(item.condition)}</em>`:''}</div>`).join('')}</div></div>`;
+                    const highlights=`<div class="pg-highlights"><div class="pg-accuracy">Accuracy&nbsp; ${accuracySummary(rows)}</div><div class="pg-bests">${best.map(item=>item.kind==='speed' ? `<div class="pg-best"><small>Speed Draw · Best runs</small><b class="pg-best-line">${item.runs.map(r=>`<button type="button" data-run-id="${r.run.id}" class="block text-left w-full">${speedResultText(r)}</button>`).join('')}</b></div>` : `<button type="button" class="pg-best text-left w-full" ${item.run ? `data-run-id="${item.run.run.id}"` : ''}><small>${tags[item.kind][0]}${item.kind==='horseback'?' Archery':item.kind==='ground'?' Archery':''}</small><b>${esc(item.value)}</b>${item.condition?`<em>${esc(item.condition)}</em>`:''}</button>`).join('')}</div></div>`;
                     const result=first?.kind==='speed' ? speedSeries() : first;
                     const points=result?.daily.filter(p=>p.value!=null) || [];
                     const low=points[0], high=points.at(-1);
@@ -3600,9 +3610,17 @@
                         </div>`;
                 } else {
                     const kind=progCat.toLowerCase();
-                    el('pg-overview').innerHTML=`<div class="pg-discipline-best"><small>Best Run</small><b class="${kind==='speed'?'pg-best-line':''}">${esc(bestRunFor(rows,kind))}</b></div><div class="pg-highlights"><div class="pg-accuracy">Accuracy&nbsp; ${accuracySummary(rows)}</div></div>`;
+                    const disciplineRows=rows.filter(r=>r.kind===kind && r.value!=null);
+                    const scoredRows=disciplineRows.filter(r=>r.unit==='pts');
+                    const bestRows=kind==='speed'?bestSpeedRows(rows):[ (scoredRows.length?scoredRows:disciplineRows).reduce((a,b)=>!a || b.value>a.value ? b : a,null) ].filter(Boolean);
+                    const bestMarkup=kind==='speed'?bestRows.map(r=>`<button type="button" data-run-id="${r.run.id}" class="block text-left">${speedResultText(r)}</button>`).join(''):`<button type="button" data-run-id="${bestRows[0]?.run.id||''}" class="block text-left">${esc(bestRunFor(rows,kind))}</button>`;
+                    el('pg-overview').innerHTML=`<div class="pg-discipline-best"><small>Best Run</small><b class="${kind==='speed'?'pg-best-line':''}">${bestMarkup}</b></div><div class="pg-highlights"><div class="pg-accuracy">Accuracy&nbsp; ${accuracySummary(rows)}</div></div>`;
                 }
             }
+            el('pg-overview').addEventListener('click',event=>{
+                const button=event.target.closest('[data-run-id]');
+                if (button && button.dataset.runId) openHistoryRun(button.dataset.runId);
+            });
             function calendar() {
                 const first = moment(month);
                 const next = moment(shiftMonth(month,1));
@@ -3903,7 +3921,7 @@
                 const paces=values.map(({run:r})=>r.time/r.arrowsCount);
                 const switches=['arrows','timer'].map(m=>{
                     const exists=model.speedGroups.some(g=>g.rows[0].run.speedMode===m);
-                    return `<button type="button" data-drill="${m}" aria-pressed="${m===mode}" ${exists ? '' : 'disabled'}>${m==='timer' ? 'Set Timer' : 'Set Arrows'}</button>`;
+                    return `<button type="button" data-drill="${m}" aria-pressed="${m===mode}" ${exists ? '' : 'disabled'}>${m==='timer' ? 'Fixed Time Run' : 'Fixed Arrow Run'}</button>`;
                 });
                 area.innerHTML=`<div class="pg-switch" role="group" aria-label="Speed Draw mode">${switches.join('')}</div>
                     <article class="pg-box pg-stat">
@@ -3914,22 +3932,23 @@
                             <div><small>Average pace</small><b>${fmt(avg(paces))} s/arrow</b></div>
                     <div><small>Best pace</small><b>${fmt(paces.reduce((a,b)=>Math.min(a,b)))} s/arrow</b></div>
                         </div><small>${timer ? 'Higher count' : 'Lower time'} is better · A lower pace means fewer seconds per arrow.</small>` : empty('Not enough data for a result.')}
-                        ${values.length ? `<h3>Daily results</h3><div class="pg-row"><b>${timer ? 'Arrows per drill' : 'Elapsed time'}</b><small>${timer ? 'Higher' : 'Lower'} is better</small></div>
+                        ${values.length ? `<h3>Training-day averages</h3><div class="pg-row"><b>${timer ? 'Arrows per drill' : 'Elapsed time'}</b><small>${timer ? 'Higher' : 'Lower'} is better</small></div>
                             <div class="pg-plot"><canvas role="img" aria-label="Daily results in ${e.unit}"></canvas></div>
                             <small>${e.daily.filter(d=>d.value!=null).length<2 ? 'Record another training day to see a trend.' : 'One average per training date.'}</small>` : ''}
-                        <h3>Individual drills</h3><div id="pg-drills"></div>
+                        <h3>Individual runs</h3><div id="pg-drills"></div>
                     </article>${notice}`;
                 const select=el('pg-condition');
                 select.replaceChildren(...options.map(g=>new Option(g.condition,g.key)));
                 select.value=e.key;
-                el('pg-drills').innerHTML=[...e.rows].reverse().map(row=>`<div class="pg-entry pg-row">
-                    <div>${dateText(row.day,'full')}<small>${esc(row.name+' · '+row.condition)}</small></div><b>${label(row.value,row.unit)}</b></div>`).join('');
+                el('pg-drills').innerHTML=[...e.rows].reverse().map(row=>`<button type="button" data-run-id="${row.run.id}" class="pg-entry pg-row w-full text-left">
+                    <div>${dateText(row.day,'full')}<small>${esc(row.name+' · '+row.condition)}</small></div><b>${label(row.value,row.unit)}</b></button>`).join('');
             }
             function chooseSpeed(key) {
                 speedKey=key;
                 overview(); speedStats(); draw();
             }
             el('pg-speed').addEventListener('change',event=>{if (event.target.id==='pg-condition') chooseSpeed(event.target.value);});
+            el('pg-speed').addEventListener('click',event=>{const b=event.target.closest('[data-run-id]');if(b)openHistoryRun(b.dataset.runId);});
             el('pg-speed').addEventListener('click',event=>{
                 const mode=event.target.closest('button')?.dataset.drill;
                 if (mode && mode!==speedSeries()?.rows[0].run.speedMode) chooseSpeed(model.speedGroups.find(e=>e.rows[0].run.speedMode===mode).key);
@@ -4136,7 +4155,7 @@
             listEl.innerHTML = filtered.map(r => {
                 const info = formatRunCompact(r);
                 return `
-                    <div class="bg-white rounded-3xl p-3.5 border border-purple-100 shadow-2xs space-y-2">
+                    <div id="history-run-${r.id}" data-history-run="${r.id}" class="bg-white rounded-3xl p-3.5 border border-purple-100 shadow-2xs space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <div class="w-8 h-8 rounded-xl ${info.badge} flex items-center justify-center shrink-0">
@@ -4164,9 +4183,34 @@
                             <span class="truncate">${escapeHtml([r.drawStyle, r.bow, r.quiver, r.arrows].filter(Boolean).join(' · '))}</span>
                         </div>
                         ${r.notes ? `<p class="text-[11px] italic text-slate-500 bg-purple-50/50 px-2.5 py-1.5 rounded-xl">"${escapeHtml(r.notes)}"</p>` : ''}
+                        <details class="pt-1 border-t border-purple-100">
+                            <summary class="text-[11px] font-extrabold text-purple-700 py-1.5 cursor-pointer">View full entry &amp; scoring details</summary>
+                            <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[10px] pt-1">
+                                ${Object.entries(r).filter(([k,v])=>!['id','date','discipline','notes'].includes(k) && v!=='' && v!=null).map(([k,v])=>`<div><span class="block text-slate-400">${escapeHtml(k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()))}</span><b class="text-slate-700 break-words">${escapeHtml(typeof v==='object'?JSON.stringify(v):String(v))}</b></div>`).join('')}
+                            </div>
+                            <button type="button" onclick="editRun(${r.id})" class="mt-3 w-full rounded-xl bg-purple-100 text-purple-800 py-2 text-xs font-extrabold"><i class="fa-solid fa-pen mr-1"></i> Edit this run</button>
+                        </details>
                     </div>
                 `;
             }).join('');
+        };
+
+        window.openHistoryRun = function(id) {
+            const runId=String(id);
+            switchTab('history');
+            const search=document.getElementById('hist-search');
+            if (search) search.value='';
+            if (typeof resetFilters==='function') resetFilters('hist');
+            if (window.setHistCat) setHistCat('ALL');
+            else renderHistory();
+            const card=document.querySelector(`[data-history-run="${CSS.escape(runId)}"]`);
+            if (card) {
+                const details=card.querySelector('details');
+                if (details) details.open=true;
+                card.scrollIntoView({behavior:'smooth',block:'center'});
+                card.classList.add('ring-2','ring-purple-400');
+                setTimeout(()=>card.classList.remove('ring-2','ring-purple-400'),1800);
+            }
         };
 
         window.editRun = function(id) {
