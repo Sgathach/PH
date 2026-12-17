@@ -4086,11 +4086,10 @@
                     extra.innerHTML='<h3 class="pg-heading">Pinned event</h3><small>Visible during this visit while it matches your filters.</small>';
                     plot(pinned,extra,'pinned');
                 }
-                const drill=speedSeries(), panel=el('pg-speed');
-                if (panel.querySelector('canvas')) {
-                    if (typeof Chart==='undefined') panel.querySelector('.pg-plot').textContent='Reconnect to load charts.';
-                    else graph(drill,drill.daily,true,panel,'drill');
-                }
+                // Speed Draw's chart is rendered only by speedStats(), which
+                // respects both the selected FTR/FAR mode and runs/days view.
+                // Do not redraw a daily chart here: it would overwrite the
+                // chart chosen by the Speed Draw view toggle.
                 explore();
             }
             function render() {
