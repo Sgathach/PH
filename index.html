@@ -45,12 +45,12 @@
         }
         /* Compact Progress dashboard */
         #tab-progress {
-            --ink:#262137; --muted:#686479; --accent:#7330ab; --rim:#e6deef; --pale:#f2eafa;
+            --ink:#262137; --muted:#686479; --accent:#9333ea; --rim:#e6deef; --pale:#f2eafa;
             color:var(--ink); margin-top:0; padding:6px 0 10px; font-size:13px; line-height:1.4; overflow-wrap:anywhere;
         }
         #tab-progress [hidden] { display:none !important }
         #tab-progress :is(button,select,summary,input):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
-        #tab-progress h1 {font-size:33px;line-height:1.14;letter-spacing:-1.8px;font-weight:900}
+        #tab-progress h1 {font-size:33px;line-height:1.14;letter-spacing:-1.8px;font-weight:900;color:#9333ea}
         #tab-progress h2 {font-size:19px;letter-spacing:-.9px;line-height:1.22;font-weight:850}
         #tab-progress h3 {font-size:15px;font-weight:800;letter-spacing:-.4px}
         #tab-progress small, #pg-period, .pg-sub {display:block;font-size:11px;color:var(--muted);font-weight:500}
@@ -65,7 +65,7 @@
         .pg-primary,.pg-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
         .pg-discipline-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0 9px;padding:4px;background:#efe7f7;border:1px solid var(--rim);border-radius:15px}
         .pg-discipline-tabs button {min-width:0;min-height:40px;border-radius:11px;color:#604878;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 3px}
-        .pg-discipline-tabs button[aria-pressed=true] {background:#7130a5;color:#fff;box-shadow:0 1px 3px #4b23652b}
+        .pg-discipline-tabs button[aria-pressed=true] {background:#9333ea;color:#fff;box-shadow:0 1px 3px #4b23652b}
         .pg-discipline-tabs button i {font-size:13px;flex:none}
         .pg-discipline-tabs button[data-progress-cat="horseback"],.pg-discipline-tabs button[data-progress-cat="ground"],.pg-discipline-tabs button[data-progress-cat="speed"] {flex-direction:column;gap:4px;min-height:52px}
         .pg-discipline-tabs button[data-progress-cat="horseback"] i,.pg-discipline-tabs button[data-progress-cat="ground"] i,.pg-discipline-tabs button[data-progress-cat="speed"] i {font-size:16px}
@@ -125,7 +125,7 @@
         #prog-kpi-grid span {display:block;color:var(--muted);margin-top:5px;font-size:clamp(10px,2.82vw,11px);font-weight:600;letter-spacing:-.25px}
         #tab-progress .pg-horseback {--tone:#8036ad;--tint:#f1e8fc}
         #tab-progress .pg-ground {--tone:#087f7a;--tint:#e2f6f3}
-        #tab-progress .pg-speed {--tone:#a4600a;--tint:#fff1dd}
+        #tab-progress .pg-speed {--tone:#9333ea;--tint:#f3e8ff}
         .pg-symbol {color:var(--tone);display:inline-grid;place-items:center}
         .pg-title {display:flex;align-items:center;gap:9px;flex:1}
         .pg-title > .pg-symbol {width:33px;height:33px;flex:none;background:var(--tint);border-radius:10px;font-size:15px}
@@ -174,7 +174,7 @@
         .pg-record p {font-size:11px;line-height:1.55;margin-top:5px;color:var(--muted)}
         .pg-switch {background:#efe7f7;display:grid;grid-template-columns:1.25fr 1fr;border-radius:13px;padding:4px;gap:4px}
         .pg-switch button {font-size:11px;font-weight:700;min-height:36px;color:#5d4373;border-radius:10px}
-        .pg-switch button[aria-pressed=true] {background:#7231a5;color:white}
+        .pg-switch button[aria-pressed=true] {background:#9333ea;color:white}
         .pg-chart,.pg-stat {margin-top:9px}
         .pg-plot {position:relative;height:165px;margin-top:9px}
         .pg-chart .pg-row > span {font-size:11px;text-align:right;color:var(--muted);flex-shrink:0}
@@ -189,7 +189,7 @@
         #pg-speed .pg-switch {grid-template-columns:1fr 1fr}
         #pg-speed button:disabled {opacity:.45}
         .pg-stat > .pg-row {margin-top:14px}
-        .pg-stat > .pg-row > strong {color:#934f00;font-size:19px}
+        .pg-stat > .pg-row > strong {color:#9333ea;font-size:19px}
         .pg-stat > small {margin:6px 0 12px}
         #pg-analysis summary {font-size:15px;font-weight:800}
         #pg-analysis h3 {margin:15px 0 10px}
@@ -218,7 +218,7 @@
         #tab-progress .pg-heading h2 {font-size:20px}
         #tab-progress .pg-chart .pg-stat-grid b {font-size:23px}
         #tab-progress .pg-chart .pg-title strong {font-size:22px}
-        #tab-progress #pg-speed .pg-stat>.pg-row>strong {font-size:28px}
+        #tab-progress #pg-speed .pg-stat>.pg-row>strong {font-size:28px;color:#9333ea}
         #tab-progress .pg-legend {font-size:11px}
         #tab-progress .pg-switch button[aria-pressed=true] {background:white;color:var(--accent);box-shadow:0 1px 4px #30183519}
         #pg-explain {margin:7px 0}
@@ -1088,8 +1088,8 @@
                 <div class="pg-section-content">
                     <p class="pg-sub pg-scope"></p>
                     <div class="pg-switch" id="pg-mode" role="group" aria-label="Chart view">
-                        <button type="button" data-view="daily" aria-pressed="true">Training-day averages</button>
-                        <button type="button" data-view="runs" aria-pressed="false">Individual runs</button>
+                        <button type="button" data-view="runs" aria-pressed="true">Individual runs</button>
+                        <button type="button" data-view="daily" aria-pressed="false">Training-day averages</button>
                     </div>
                     <p class="pg-sub" id="pg-explain"></p>
                     <h3 class="pg-heading">Most practised events</h3>
@@ -1947,10 +1947,10 @@
                 recentEl.innerHTML = myRuns.slice(0, 3).map(r => {
                     const info = formatRunCompact(r);
                     return `
-                        <div class="bg-purple-50/40 border border-purple-100 rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <button type="button" onclick="openHistoryRun('${escapeHtml(String(r.id))}')" class="w-full text-left bg-purple-50/40 border border-purple-100 rounded-2xl p-3 flex items-center justify-between gap-2 hover:bg-purple-50 active:scale-[.99] transition" aria-label="Open full history entry for ${escapeHtml(info.title)}">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <div class="w-8 h-8 rounded-xl ${info.badge} flex items-center justify-center shrink-0">
-                                    <i class="fa-solid ${info.icon} text-xs"></i>
+                                    <i class="fa-solid ${info.icon} text-purple-600 text-xs"></i>
                                 </div>
                                 <div class="min-w-0">
                                     <span class="text-xs font-extrabold text-slate-900 block truncate">${escapeHtml(info.title)}</span>
@@ -1961,7 +1961,7 @@
                                 <span class="text-xs font-black text-purple-900 block">${escapeHtml(info.main)}</span>
                                 <span class="text-[10px] font-semibold text-slate-500 block">${escapeHtml(info.sub)}</span>
                             </div>
-                        </div>
+                        </button>
                     `;
                 }).join('');
             }
@@ -3926,16 +3926,16 @@
                 area.innerHTML=`<div class="pg-switch" role="group" aria-label="Speed Draw mode">${switches.join('')}</div>
                     <article class="pg-box pg-stat">
                         <label class="pg-pick">${timer ? 'Fixed timer' : 'Fixed arrow count'}<select id="pg-condition"></select></label>
-                        <div class="pg-row">${title(e.kind,timer ? 'Most arrows' : 'Fastest time',tally(e))}<strong>${label(personalBest(e),e.unit)}</strong></div>
+                        <h3 class="pg-heading">Speed analysis</h3><div class="pg-row">${title(e.kind,timer ? 'Most arrows' : 'Fastest time',tally(e))}<strong>${label(personalBest(e),e.unit)}</strong></div>
                         ${values.length ? `<div class="pg-stat-grid">
                             <div><small>${timer ? 'Average count' : 'Average time'}</small><b>${label(avg(values.map(v=>v.value)),e.unit)}</b></div>
                             <div><small>Average pace</small><b>${fmt(avg(paces))} s/arrow</b></div>
                     <div><small>Best pace</small><b>${fmt(paces.reduce((a,b)=>Math.min(a,b)))} s/arrow</b></div>
                         </div><small>${timer ? 'Higher count' : 'Lower time'} is better · A lower pace means fewer seconds per arrow.</small>` : empty('Not enough data for a result.')}
-                        ${values.length ? `<h3>Training-day averages</h3><div class="pg-row"><b>${timer ? 'Arrows per drill' : 'Elapsed time'}</b><small>${timer ? 'Higher' : 'Lower'} is better</small></div>
+                        ${values.length ? `<h3 class="pg-heading">Performance trends</h3><div class="pg-row"><b>${timer ? 'Arrows per drill' : 'Elapsed time'}</b><small>${timer ? 'Higher' : 'Lower'} is better</small></div>
                             <div class="pg-plot"><canvas role="img" aria-label="Daily results in ${e.unit}"></canvas></div>
                             <small>${e.daily.filter(d=>d.value!=null).length<2 ? 'Record another training day to see a trend.' : 'One average per training date.'}</small>` : ''}
-                        <h3>Individual runs</h3><div id="pg-drills"></div>
+                        <h3 class="pg-heading">Individual runs</h3><div id="pg-drills"></div>
                     </article>${notice}`;
                 const select=el('pg-condition');
                 select.replaceChildren(...options.map(g=>new Option(g.condition,g.key)));
@@ -4092,7 +4092,7 @@
             function reset() {
                 el('pg-from').value=el('pg-to').value='';
                 el('pg-range').value='all';
-                view='daily';
+                view='runs';
                 speedKey=null;
                 category('ALL');
             }
