@@ -18,7 +18,7 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f7f4fc;
+            background-color: #faf8ff;
             -webkit-tap-highlight-color: transparent;
             color: #1e293b;
         }
@@ -45,7 +45,7 @@
         }
         /* Compact Progress dashboard */
         #tab-progress {
-            --ink:#262137; --muted:#585468; --accent:#9333ea; --rim:#dfd5ec; --pale:#f2eafa;
+            --ink:#262137; --muted:#686479; --accent:#9333ea; --rim:#e6deef; --pale:#f2eafa;
             color:var(--ink); margin-top:0; padding:6px 0 10px; font-size:13px; line-height:1.4; overflow-wrap:anywhere;
         }
         #tab-progress [hidden] { display:none !important }
@@ -154,7 +154,7 @@
         .pg-medium {background:#eee2f8}
         .pg-deep {background:#e4d2f5}
         .pg-legend span[class] {padding:2px 10px;border-radius:5px;color:#4e3a64}
-        .pg-week button[disabled] {color:#8e8699}
+        .pg-week button[disabled] {color:#a49cad}
         .pg-week button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--accent)}
         .pg-icons {display:flex;align-items:center;justify-content:center;gap:2px;min-height:10px;font-size:9px}
         .pg-legend {display:flex;justify-content:space-around;gap:4px;margin-top:13px;font-size:10px;color:var(--muted)}
@@ -381,7 +381,7 @@
             <!-- LAST SAVED RUN CARD -->
             <div class="bg-white rounded-3xl p-4 border border-purple-100 shadow-xs space-y-3">
                 <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-1.5 text-slate-600">
+                    <div class="flex items-center gap-1.5 text-slate-500">
                         <i class="fa-solid fa-flag-checkered text-purple-600 text-xs"></i>
                         <span class="text-[11px] font-extrabold uppercase tracking-wider">Last Saved Run</span>
                     </div>
@@ -393,15 +393,15 @@
 
                 <div class="bg-purple-50/40 border border-purple-100 rounded-2xl divide-y divide-purple-100/80 px-3.5">
                     <div class="py-2.5 flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0">Mode &amp; Result</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Mode &amp; Result</span>
                         <span id="last-mode-result" class="text-xs font-extrabold text-slate-900 text-right">No runs saved yet</span>
                     </div>
                     <div class="py-2.5 flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0">Details</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Details</span>
                         <span id="last-details" class="text-xs font-extrabold text-purple-700 text-right">—</span>
                     </div>
                     <div class="py-2.5 flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0">Equipment</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Equipment</span>
                         <span id="last-equipment-text" class="text-xs font-extrabold text-slate-700 text-right">—</span>
                     </div>
                 </div>
@@ -446,7 +446,7 @@
                     <div class="min-w-0">
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 block">Active Session &amp; Equipment</span>
                         <h3 id="session-summary-primary" class="text-sm font-black text-slate-900 truncate mt-0.5">Venue 1 · IHAA Tower 90 · Horse 1</h3>
-                        <p id="session-summary-secondary" class="text-[11px] font-semibold text-slate-600 truncate mt-0.5">Normal Training · 30# Purple Tatar · Hip Quiver · RH</p>
+                        <p id="session-summary-secondary" class="text-[11px] font-semibold text-slate-500 truncate mt-0.5">Normal Training · 30# Purple Tatar · Hip Quiver · RH</p>
                     </div>
                     <button type="button" onclick="toggleSessionDrawer()" id="session-drawer-toggle-btn" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-xs font-extrabold flex items-center gap-1 shrink-0 transition">
                         <span id="session-drawer-toggle-text">Edit</span>
@@ -458,7 +458,7 @@
                 <div id="session-drawer-body" class="hidden pt-3 border-t border-purple-100 space-y-3">
                     <!-- Date Row (YY/MM/DD) -->
                     <div class="flex items-center justify-between gap-3">
-                        <label for="log-date" class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                        <label for="log-date" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                             <i class="fa-regular fa-calendar text-purple-500"></i>
                             <span>Date (YY/MM/DD)</span>
                         </label>
@@ -467,7 +467,7 @@
 
                     <!-- Shooting Hand (Per-Run RH / LH) -->
                     <div class="flex items-center justify-between gap-3">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                             <i class="fa-solid fa-hand text-purple-500"></i>
                             <span>Shooting Hand</span>
                         </span>
@@ -480,7 +480,7 @@
                     <!-- Session / Event -->
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                                 <i class="fa-solid fa-calendar-check text-purple-500"></i>
                                 <span>Session / Event</span>
                             </label>
@@ -492,7 +492,7 @@
                     <!-- Venue -->
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                                 <i class="fa-solid fa-location-dot text-purple-500"></i>
                                 <span>Venue</span>
                             </label>
@@ -505,7 +505,7 @@
                     <div id="session-hb-fields" class="space-y-3">
                         <div>
                             <div class="flex items-center justify-between mb-1">
-                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                                     <i class="fa-solid fa-route text-purple-500"></i>
                                     <span>Track / Mode</span>
                                 </label>
@@ -515,7 +515,7 @@
                         </div>
                         <div>
                             <div class="flex items-center justify-between mb-1">
-                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                                     <i class="fa-solid fa-horse-head text-purple-500"></i>
                                     <span>Horse</span>
                                 </label>
@@ -529,14 +529,14 @@
                     <div id="session-gr-fields" class="hidden grid grid-cols-2 gap-2.5">
                         <div>
                             <div class="flex items-center justify-between mb-1">
-                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Distance</label>
+                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Distance</label>
                                 <button type="button" onclick="quickAddOption('distances', 'gr-dist', 'New Distance (e.g. 25m)')" class="text-[11px] font-extrabold text-purple-700 hover:underline">+ Add</button>
                             </div>
                             <select id="gr-dist" onchange="handleGroundDistChange()" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3 py-2.5 text-xs font-extrabold text-slate-900"></select>
                         </div>
                         <div>
                             <div class="flex items-center justify-between mb-1">
-                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Target Type</label>
+                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Target Type</label>
                                 <button type="button" onclick="quickAddOption('targets', 'gr-target', 'New Target Type')" class="text-[11px] font-extrabold text-purple-700 hover:underline">+ Add</button>
                             </div>
                             <select id="gr-target" onchange="updateSessionSummary()" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3 py-2.5 text-xs font-extrabold text-slate-900"></select>
@@ -546,7 +546,7 @@
                     <!-- Draw Style (Shared across Disciplines) -->
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                                 <i class="fa-solid fa-hand-sparkles text-purple-500"></i>
                                 <span>Draw Style</span>
                             </label>
@@ -559,7 +559,7 @@
                     <div class="pt-2 border-t border-purple-100 space-y-2.5">
                         <div>
                             <div class="flex items-center justify-between mb-1">
-                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Bow</label>
+                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Bow</label>
                                 <button type="button" onclick="quickAddGear('bows', 'log-bow', 'New Bow')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
                             </div>
                             <select id="log-bow" onchange="updateSessionSummary();" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900"></select>
@@ -567,14 +567,14 @@
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
                                 <div class="flex items-center justify-between mb-1">
-                                    <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Quiver</label>
+                                    <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Quiver</label>
                                     <button type="button" onclick="quickAddGear('quivers', 'log-quiver', 'New Quiver')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
                                 </div>
                                 <select id="log-quiver" onchange="updateSessionSummary();" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3 py-2.5 text-xs font-extrabold text-slate-900"></select>
                             </div>
                             <div>
                                 <div class="flex items-center justify-between mb-1">
-                                    <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Arrows</label>
+                                    <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Arrows</label>
                                     <button type="button" onclick="quickAddGear('arrows', 'log-arrows', 'New Arrows')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
                                 </div>
                                 <select id="log-arrows" onchange="updateSessionSummary();" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3 py-2.5 text-xs font-extrabold text-slate-900"></select>
@@ -588,21 +588,26 @@
             <!-- PANEL A: HORSEBACK ARCHERY                    -->
             <!-- ============================================= -->
             <div id="panel-horseback" class="space-y-3.5 step-anim">
-                <!-- Card 2: TARGET, TIME & SCORING -->
-                <div class="bg-white rounded-3xl p-4 border-[1.5px] border-purple-200/90 shadow-xs space-y-3">
+                <!-- Card 1: IHAA Official Scoring & Session Format -->
+                <div id="hb-ihaa-card" class="bg-white rounded-3xl p-4 border-[1.5px] border-purple-200/90 shadow-xs space-y-3.5">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-                            <i class="fa-solid fa-crosshairs text-purple-500"></i>
-                            <span>Target, Time &amp; Scoring</span>
-                        </span>
-                        <button type="button" onclick="toggleHbIhaa()" id="hb-ihaa-inline-btn" class="hidden text-xs font-black tracking-wide cursor-pointer text-rose-600 hover:underline" aria-pressed="false">IHAA: OFF</button>
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                                <i class="fa-solid fa-award text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-black text-slate-900">IHAA Official Scoring</h4>
+                                <p id="hb-ihaa-subtitle" class="text-[11px] font-semibold text-purple-700">Tower 90 Rules · Auto bonus &amp; speed</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="toggleHbIhaa()" id="hb-ihaa-btn" class="px-3.5 py-1.5 rounded-xl bg-slate-200 text-slate-600 text-xs font-bold transition">OFF</button>
                     </div>
 
-                    <!-- IHAA Options when IHAA is ON (shown only for IHAA tracks) -->
-                    <div id="hb-ihaa-options" class="hidden bg-purple-50/70 border border-purple-200/80 rounded-2xl p-3 space-y-3">
-                        <div class="space-y-2">
+                    <div id="hb-ihaa-body" class="hidden space-y-3.5">
+                        <!-- Session Format -->
+                        <div class="pt-2.5 border-t border-slate-100 space-y-2">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Session Format</span>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Session Format</span>
                                 <span id="hb-series-total-badge" class="hidden text-[10px] font-extrabold text-purple-800 bg-purple-100 px-2.5 py-0.5 rounded-full">Series Total: 0 pts (0/6)</span>
                             </div>
                             <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
@@ -612,7 +617,8 @@
                             <div id="hb-series-pills" class="hidden grid grid-cols-6 gap-1.5 pt-1"></div>
                         </div>
 
-                        <div class="pt-2.5 border-t border-purple-200/60 flex items-center justify-between gap-2">
+                        <!-- Run Validity -->
+                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
                             <span class="text-xs font-extrabold text-slate-700">Run Validity</span>
                             <div class="flex items-center gap-1.5">
                                 <button type="button" onclick="setHbValidity(true)" id="hb-valid-btn" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1 shadow-2xs transition">
@@ -625,6 +631,16 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Card 2: TARGET, TIME & SCORING -->
+                <div class="bg-white rounded-3xl p-4 border-[1.5px] border-purple-200/90 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <i class="fa-solid fa-crosshairs text-purple-500"></i>
+                            <span>Target, Time &amp; Scoring</span>
+                        </span>
+                    </div>
 
                     <!-- Target Type Switcher -->
                     <div id="hb-non-ihaa-target-switcher" class="space-y-2">
@@ -636,27 +652,27 @@
                     </div>
 
                     <!-- Box 1: Target Score (Pts) + Collapsible Multi-Target Faces (Shown for 5 Point Target) -->
-                    <div id="hb-5pt-score-box" class="bg-purple-100/65 border-[1.5px] border-purple-300/85 rounded-2xl p-2.5 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2 px-0.5">
+                    <div id="hb-5pt-score-box" class="bg-purple-100/65 border-[1.5px] border-purple-300/85 rounded-2xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
                             <div class="min-w-0">
                                 <label id="hb-pts-label" for="hb-pts" class="text-xs font-extrabold uppercase tracking-wider text-slate-800 block">Target Score (Pts)</label>
-                                <span class="text-[11px] font-medium text-slate-600 block leading-snug">Enter total target points directly</span>
+                                <span class="text-[11px] font-medium text-slate-500 block leading-snug">Enter total target points directly</span>
                             </div>
                             <input type="number" step="1" id="hb-pts" placeholder="e.g. 14" oninput="updateHbIhaaPreview()" class="w-28 shrink-0 bg-white border-[1.5px] border-purple-300/90 rounded-xl px-3 py-2 text-sm font-extrabold text-right text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
                         </div>
 
                         <!-- Collapsible Individual Target Faces -->
                         <div id="hb-5pt-faces-wrap" class="pt-2 border-t border-purple-200/70">
-                            <div class="flex items-center justify-between px-0.5">
+                            <div class="flex items-center justify-between">
                                 <button type="button" onclick="toggleDrawer('hb-5pt-drawer', 'hb-faces-chev')" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 hover:text-purple-800 flex items-center gap-1.5 text-left">
                                     <i id="hb-faces-chev" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
                                     <i class="fa-solid fa-bullseye text-purple-600"></i>
                                     <span>Individual Target Faces (Optional)</span>
                                 </button>
-                                <button type="button" onclick="resetHbRings()" class="text-[11px] font-extrabold text-rose-600 hover:underline shrink-0">Reset</button>
+                                <button type="button" onclick="resetHbRings()" class="text-[11px] font-extrabold text-rose-500 hover:underline shrink-0">Reset</button>
                             </div>
                             <div id="hb-5pt-drawer" class="hidden pt-2.5 space-y-2.5">
-                                <div class="flex items-center justify-between text-[11px] text-slate-600 px-0.5">
+                                <div class="flex items-center justify-between text-[11px] text-slate-500">
                                     <span>Tap a ring on the target face to score</span>
                                     <button type="button" onclick="addTargetBoard('hb-rings-grid')" class="text-purple-700 hover:text-purple-900 font-extrabold">+ Add Target</button>
                                 </div>
@@ -749,7 +765,7 @@
             <div id="panel-ground" class="hidden space-y-3.5 step-anim">
                 <div class="bg-white rounded-3xl p-4 border-[1.5px] border-purple-200/90 shadow-xs space-y-3">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                             <i class="fa-solid fa-bullseye text-purple-500"></i>
                             <span>Ground Archery Scoring</span>
                         </span>
@@ -821,10 +837,10 @@
                                 <i class="fa-solid fa-bullseye text-purple-600"></i>
                                 <span>5pt Target Faces (Optional)</span>
                             </button>
-                            <button type="button" onclick="resetGroundRings()" class="text-[11px] font-extrabold text-rose-600 hover:underline shrink-0">Reset</button>
+                            <button type="button" onclick="resetGroundRings()" class="text-[11px] font-extrabold text-rose-500 hover:underline shrink-0">Reset</button>
                         </div>
                         <div id="gr-5pt-drawer" class="hidden pt-2 border-t border-purple-200/70 space-y-2.5">
-                            <div class="flex items-center justify-between text-[11px] text-slate-600 px-0.5">
+                            <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
                                 <span>Tap a ring on the target face to score</span>
                                 <button type="button" onclick="addTargetBoard('gr-rings-grid')" class="text-purple-700 hover:text-purple-900 font-extrabold">+ Add Target</button>
                             </div>
@@ -854,19 +870,67 @@
             <!-- ============================================= -->
             <div id="panel-speed" class="hidden space-y-3.5 step-anim">
                 <div class="grid grid-cols-2 gap-1.5 bg-purple-100/80 p-1 rounded-2xl border border-purple-200" role="group" aria-label="Speed Draw mode">
-                    <button type="button" onclick="switchSpeedModeCard('arrows')" id="sd-mode-btn-arrows" class="py-2 rounded-xl bg-purple-600 text-white text-xs font-extrabold shadow-2xs transition">Fixed Arrow Run</button>
-                    <button type="button" onclick="switchSpeedModeCard('timer')" id="sd-mode-btn-timer" class="py-2 rounded-xl text-purple-900 text-xs font-bold transition">Fixed Time Run</button>
+                    <button type="button" onclick="switchSpeedModeCard('timer')" id="sd-mode-btn-timer" class="py-2 rounded-xl bg-purple-600 text-white text-xs font-extrabold shadow-2xs transition">FTR · Fixed Time Run</button>
+                    <button type="button" onclick="switchSpeedModeCard('arrows')" id="sd-mode-btn-arrows" class="py-2 rounded-xl text-purple-900 text-xs font-bold transition">FAR · Fixed Arrow Run</button>
                 </div>
 
-                <details name="sd-entry" id="sd-entry-arrows" open class="group bg-white rounded-3xl border-[1.5px] border-purple-200/90 shadow-xs">
+                <details name="sd-entry" id="sd-entry-timer" open class="group bg-white rounded-3xl border-[1.5px] border-purple-200/90 shadow-xs">
                     <summary aria-expanded="true" class="flex items-center gap-3 p-4 cursor-pointer list-none text-slate-900 rounded-3xl focus-visible:outline-purple-600">
+                        <span class="w-9 h-9 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0"><i aria-hidden="true" class="fa-solid fa-hourglass-half"></i></span>
+                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold">FTR · Fixed Time Run</strong><span class="block text-[11px] font-semibold text-purple-700">FTR · Fixed Time Run · Result: arrow count</span></span>
+                        <i aria-hidden="true" class="fa-solid fa-chevron-down text-xs text-purple-500 group-open:rotate-180"></i>
+                    </summary>
+                    <form id="sd-entry-timer-form" onsubmit="event.preventDefault(); saveRun('speed', 'timer')" class="mx-4 pb-4 pt-3 border-t border-purple-100 space-y-3">
+                        <div role="group" aria-labelledby="sd-timer-duration-label">
+                            <div id="sd-timer-duration-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Time duration (sec)</div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 10)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">10s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 20)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">20s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 30)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">30s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 60)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">60s</button>
+                                <div class="ml-auto flex items-center gap-1.5">
+                                    <label for="sd-entry-timer-time" class="text-[11px] font-extrabold text-slate-700">Time (sec)</label>
+                                    <input id="sd-entry-timer-time" data-sd-setting="timer" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 10.00" value="10" required oninput="sdGoalChanged('timer')" class="w-24 text-right bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                                </div>
+                            </div>
+                        </div>
+                        <details id="sd-timer-stopwatch" class="bg-purple-50/60 border border-purple-200 rounded-2xl">
+                            <summary class="px-3.5 py-2.5 text-xs font-extrabold text-purple-900 cursor-pointer list-none flex items-center justify-between">
+                                <span><i class="fa-solid fa-stopwatch text-purple-600 mr-1.5" aria-hidden="true"></i>use as stopwatch</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] text-purple-600" aria-hidden="true"></i>
+                            </summary>
+                            <div class="px-3.5 pb-3 pt-2 border-t border-purple-200/70 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <output id="sd-timer-display" aria-label="Remaining time" class="block text-2xl font-black text-purple-950 tracking-tight tabular-nums">10.00s</output>
+                                        <p id="sd-timer-status" role="status" class="text-[11px] font-semibold text-purple-700">Start timer or enter time &amp; arrow count below</p>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button type="button" id="sd-timer-action" onclick="toggleSDClock('timer')" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-xs"><span aria-hidden="true"><i class="fa-solid fa-play mr-1"></i></span><span>Start</span></button>
+                                        <button type="button" onclick="resetSDClock('timer')" aria-label="Reset countdown" class="w-9 h-10 rounded-2xl bg-white border border-purple-300 text-slate-600"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
+                        <div class="bg-purple-100/80 border-[1.5px] border-purple-300 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+                            <label for="sd-entry-timer-count" class="text-sm font-black text-purple-950">Arrows Shot:</label>
+                            <input id="sd-entry-timer-count" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 6" required class="w-28 text-right bg-white border-[1.5px] border-purple-400 rounded-xl px-3.5 py-2.5 text-lg font-black text-purple-950 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div class="bg-purple-50/50 border border-purple-200 rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2"><label for="sd-entry-timer-target" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700"><i class="fa-solid fa-bullseye text-purple-600 mr-1"></i>Target</label><button type="button" onclick="addSDTarget('timer')" class="text-xs font-extrabold text-purple-700">+ Add</button></div>
+                            <select id="sd-entry-timer-target" onchange="updateManualTarget('timer')" class="custom-select w-full bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400"><option value="">No Target (Speed Only)</option></select>
+                            <div id="sd-entry-timer-score-row" hidden><label id="sd-entry-timer-score-label" for="sd-entry-timer-score" class="block text-[11px] font-extrabold text-slate-700 mb-1">Hits (optional)</label>
+                                <input id="sd-entry-timer-score" type="number" min="0" step="1" inputmode="numeric" class="w-full min-w-0 bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400"></div>
+                        </div>
+                        <button type="submit" id="sd-timer-save" class="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-xs"><i class="fa-solid fa-check-circle mr-1"></i> Save FTR · Fixed Time Run</button>
+                    </form>
+                </details>
+                <details name="sd-entry" id="sd-entry-arrows" hidden class="group bg-white rounded-3xl border-[1.5px] border-purple-200/90 shadow-xs">
+                    <summary aria-expanded="false" class="flex items-center gap-3 p-4 cursor-pointer list-none text-slate-900 rounded-3xl focus-visible:outline-purple-600">
                         <span class="w-9 h-9 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0"><i aria-hidden="true" class="fa-solid fa-stopwatch"></i></span>
-                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold">Fixed Arrow Run</strong><span class="block text-[11px] font-semibold text-purple-700">Fixed Arrow Run · Result: elapsed time</span></span>
+                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold">FAR · Fixed Arrow Run</strong><span class="block text-[11px] font-semibold text-purple-700">FAR · Fixed Arrow Run · Result: elapsed time</span></span>
                         <i aria-hidden="true" class="fa-solid fa-chevron-down text-xs text-purple-500 group-open:rotate-180"></i>
                     </summary>
                     <form id="sd-entry-arrows-form" onsubmit="event.preventDefault(); saveRun('speed', 'arrows')" class="mx-4 pb-4 pt-3 border-t border-purple-100 space-y-3">
                         <div>
-                            <label for="sd-entry-arrows-count" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-2">Number of arrows</label>
+                            <label for="sd-entry-arrows-count" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Number of arrows</label>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <button type="button" data-sd-setting="arrows" onclick="setSDGoal('arrows', 3)" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">3</button><button type="button" data-sd-setting="arrows" onclick="setSDGoal('arrows', 5)" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">5</button><button type="button" data-sd-setting="arrows" onclick="setSDGoal('arrows', 6)" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">6</button><button type="button" data-sd-setting="arrows" onclick="setSDGoal('arrows', 10)" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">10</button>
                                 <div class="ml-auto flex items-center gap-1">
@@ -899,68 +963,21 @@
                             <div id="sd-entry-arrows-score-row" hidden><label id="sd-entry-arrows-score-label" for="sd-entry-arrows-score" class="block text-[11px] font-extrabold text-slate-700 mb-1">Hits (optional)</label>
                                 <input id="sd-entry-arrows-score" type="number" min="0" step="1" inputmode="numeric" class="w-full min-w-0 bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400"></div>
                         </div>
-                        <button type="submit" id="sd-arrows-save" class="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-xs"><i class="fa-solid fa-check-circle mr-1"></i> Save Fixed Arrow Run</button>
-                    </form>
-                </details>
-                <details name="sd-entry" id="sd-entry-timer" hidden class="group bg-white rounded-3xl border-[1.5px] border-purple-200/90 shadow-xs">
-                    <summary aria-expanded="false" class="flex items-center gap-3 p-4 cursor-pointer list-none text-slate-900 rounded-3xl focus-visible:outline-purple-600">
-                        <span class="w-9 h-9 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0"><i aria-hidden="true" class="fa-solid fa-hourglass-half"></i></span>
-                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold">Fixed Time Run</strong><span class="block text-[11px] font-semibold text-purple-700">Fixed Time Run · Result: arrow count</span></span>
-                        <i aria-hidden="true" class="fa-solid fa-chevron-down text-xs text-purple-500 group-open:rotate-180"></i>
-                    </summary>
-                    <form id="sd-entry-timer-form" onsubmit="event.preventDefault(); saveRun('speed', 'timer')" class="mx-4 pb-4 pt-3 border-t border-purple-100 space-y-3">
-                        <div class="bg-purple-100/65 border-[1.5px] border-purple-300/85 rounded-2xl p-3.5 space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="min-w-0">
-                                    <output id="sd-timer-display" aria-label="Remaining time" class="block text-3xl font-black text-purple-950 tracking-tight tabular-nums">10.00s</output>
-                                    <p id="sd-timer-status" role="status" class="text-[11px] font-semibold text-purple-700">Start timer or enter time &amp; arrow count below</p>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" id="sd-timer-action" onclick="toggleSDClock('timer')" class="px-4 py-3 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"><span aria-hidden="true"><i class="fa-solid fa-play mr-1"></i></span><span>Start</span></button>
-                                    <button type="button" onclick="resetSDClock('timer')" aria-label="Reset countdown" class="w-10 h-11 rounded-2xl bg-white border border-purple-300 text-slate-600"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
-                                </div>
-                            </div>
-                            <div class="pt-2.5 border-t border-purple-200/80 flex flex-wrap items-center justify-between gap-2">
-                                <label for="sd-entry-timer-time" class="text-[11px] font-extrabold text-slate-700">Total time (sec)</label>
-                                <input id="sd-entry-timer-time" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 4.65" value="10" required oninput="resetSDClock('timer', false)" class="w-28 text-right bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
-                            </div>
-                        </div>
-                        <div role="group" aria-labelledby="sd-timer-duration-label">
-                            <div id="sd-timer-duration-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-2">Timer duration (sec)</div>
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 5)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">5s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 10)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">10s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 15)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">15s</button><button type="button" data-sd-setting="timer" onclick="setSDGoal('timer', 20)" class="px-2.5 max-[419px]:px-2 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800 disabled:opacity-50">20s</button>
-                                <div class="ml-auto flex items-center gap-1">
-                                    <button type="button" data-sd-setting="timer" onclick="stepSDGoal('timer', -1)" aria-label="Decrease fixed time run duration (sec)" class="w-9 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-900 font-black text-base disabled:opacity-50">&minus;</button>
-                                    <button type="button" data-sd-setting="timer" onclick="stepSDGoal('timer', 1)" aria-label="Increase fixed time run duration (sec)" class="w-9 h-10 shrink-0 rounded-xl bg-purple-100 text-purple-900 font-black text-base disabled:opacity-50 bg-purple-600 text-white">+</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="bg-purple-50/50 border border-purple-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
-                            <label for="sd-entry-timer-count" class="text-xs font-extrabold text-slate-700">Arrows Shot within Time:</label>
-                            <input id="sd-entry-timer-count" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 6" required class="w-24 text-right bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
-                        </div>
-                        <div class="bg-purple-50/50 border border-purple-200 rounded-2xl p-3 space-y-2">
-                            <div class="flex items-center justify-between gap-2"><label for="sd-entry-timer-target" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700"><i class="fa-solid fa-bullseye text-purple-600 mr-1"></i>Target</label><button type="button" onclick="addSDTarget('timer')" class="text-xs font-extrabold text-purple-700">+ Add</button></div>
-                            <select id="sd-entry-timer-target" onchange="updateManualTarget('timer')" class="custom-select w-full bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400"><option value="">No Target (Speed Only)</option></select>
-                            <div id="sd-entry-timer-score-row" hidden><label id="sd-entry-timer-score-label" for="sd-entry-timer-score" class="block text-[11px] font-extrabold text-slate-700 mb-1">Hits (optional)</label>
-                                <input id="sd-entry-timer-score" type="number" min="0" step="1" inputmode="numeric" class="w-full min-w-0 bg-white border border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400"></div>
-                        </div>
-                        <button type="submit" id="sd-timer-save" class="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-xs"><i class="fa-solid fa-check-circle mr-1"></i> Save Fixed Time Run</button>
+                        <button type="submit" id="sd-arrows-save" class="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold rounded-2xl transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-xs"><i class="fa-solid fa-check-circle mr-1"></i> Save FAR · Fixed Arrow Run</button>
                     </form>
                 </details>
                 <details name="sd-entry" id="sd-original" hidden class="group bg-white rounded-3xl border-[1.5px] border-purple-200/90 shadow-xs">
                     <summary aria-expanded="false" class="flex items-center gap-3 p-4 cursor-pointer list-none text-purple-950 rounded-3xl focus-visible:outline-purple-600">
                         <span class="w-9 h-9 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0"><i aria-hidden="true" class="fa-solid fa-stopwatch"></i></span>
-                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold"><span id="sd-original-title">Stopwatch</span></strong><span class="block text-[11px] font-semibold text-slate-600">Speed Draw Drill</span></span>
+                        <span class="flex-1 min-w-0"><strong class="block text-sm font-extrabold"><span id="sd-original-title">Stopwatch</span></strong><span class="block text-[11px] font-semibold text-slate-500">Speed Draw Drill</span></span>
                         <i aria-hidden="true" class="fa-solid fa-chevron-down text-xs text-purple-500 group-open:rotate-180"></i>
                     </summary>
                 <div class="bg-white rounded-3xl p-4 border-[1.5px] border-purple-200/90 shadow-xs space-y-3.5">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                             <i class="fa-solid fa-stopwatch text-purple-500"></i>
                             <span id="sd-heading">Speed Draw Drill</span>
                         </span>
-                        <span id="sd-pace-badge" class="text-[11px] font-extrabold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">0.00s / arrow</span>
                     </div>
 
                     <!-- Stopwatch + Manual Time Entry -->
@@ -982,13 +999,13 @@
                         </div>
                         <div class="pt-2.5 border-t border-purple-200/80 flex items-center justify-between gap-2">
                             <label for="sd-manual-time" class="text-[11px] font-extrabold text-slate-700">Total time (sec)</label>
-                            <input type="number" step="0.01" id="sd-manual-time" placeholder="e.g. 4.65" oninput="handleManualSpeedTime()" class="w-28 bg-white border-[1.5px] border-purple-300 rounded-xl px-3 py-1.5 text-right text-xs font-extrabold text-slate-900">
+                            <input type="number" step="0.01" id="sd-manual-time" placeholder="e.g. 4.65" class="w-28 bg-white border-[1.5px] border-purple-300 rounded-xl px-3 py-1.5 text-right text-xs font-extrabold text-slate-900">
                         </div>
                     </div>
 
                     <!-- Number of Arrows -->
                     <div>
-                        <label class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 block mb-1.5">Number of Arrows</label>
+                        <label class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block mb-1.5">Number of Arrows</label>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button type="button" onclick="setArrowCount(3)" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800">3</button>
                             <button type="button" onclick="setArrowCount(5)" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800">5</button>
@@ -996,7 +1013,7 @@
                             <button type="button" onclick="setArrowCount(10)" class="px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-xs font-extrabold text-purple-800">10</button>
                             <div class="flex items-center gap-1 ml-auto">
                                 <button type="button" onclick="stepNumericInput('sd-arrow-count', -1, 1)" aria-label="Decrease arrows" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-100 hover:bg-purple-200 active:scale-95 text-purple-900 font-black text-base flex items-center justify-center shrink-0 transition">&minus;</button>
-                                <input type="number" id="sd-arrow-count" value="5" min="1" oninput="updateSpeedPace()" class="w-11 sm:w-12 bg-white border-[1.5px] border-purple-300 rounded-xl py-1.5 text-center text-sm font-black text-slate-900">
+                                <input type="number" id="sd-arrow-count" value="5" min="1" class="w-11 sm:w-12 bg-white border-[1.5px] border-purple-300 rounded-xl py-1.5 text-center text-sm font-black text-slate-900">
                                 <button type="button" onclick="stepNumericInput('sd-arrow-count', 1, 1)" aria-label="Increase arrows" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-black text-base flex items-center justify-center shrink-0 transition">+</button>
                             </div>
                         </div>
@@ -1020,7 +1037,7 @@
 
             <!-- Optional Run Notes Field -->
             <div class="bg-white rounded-3xl p-4 border border-purple-100 shadow-xs">
-                <label for="log-notes" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 block mb-1.5">
+                <label for="log-notes" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 block mb-1.5">
                     <i class="fa-regular fa-note-sticky text-purple-500 mr-1"></i> Run Notes (Optional)
                 </label>
                 <input type="text" id="log-notes" placeholder="Windy, fast canter, release felt clean..." class="w-full bg-purple-50/40 border border-purple-200 rounded-2xl px-3.5 py-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
@@ -1100,7 +1117,7 @@
                 <div class="pg-section-content"><div id="pg-speed-toggle" class="pg-switch pg-speed-event-switch" role="group" aria-label="Speed Draw event"></div></div>
             </div>
             <details class="pg-section" id="pg-speed-section" open hidden>
-                <summary><span>Speed Draw analysis<span class="pg-section-sub">Timing, pace and drill results</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
+                <summary><span>Speed Draw analysis<span class="pg-section-sub">FTR · Fixed Time Run &amp; FAR · Fixed Arrow Run</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
                 <div class="pg-section-content"><p class="pg-sub pg-scope"></p><div id="pg-speed"></div></div>
             </details>
             <details class="pg-section" id="pg-trends-section" open>
@@ -1182,7 +1199,7 @@
                             <i class="fa-solid fa-sliders text-purple-600 text-[11px]"></i>
                             <span class="text-[11px] font-extrabold text-purple-950">Filter</span>
                             <span id="hist-filter-badge" class="hidden px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-extrabold">0 active</span>
-                            <i id="hist-filter-chevron" class="fa-solid fa-chevron-down text-[10px] text-slate-500 transition-transform"></i>
+                            <i id="hist-filter-chevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform"></i>
                         </button>
                         <button type="button" onclick="resetFilters('hist')" class="text-[11px] font-extrabold text-purple-700 hover:underline">Reset</button>
                     </div>
@@ -1203,7 +1220,7 @@
             </div>
 
             <div class="flex items-center justify-between px-1">
-                <span id="hist-count-label" class="text-xs font-extrabold text-slate-600">0 Runs</span>
+                <span id="hist-count-label" class="text-xs font-extrabold text-slate-500">0 Runs</span>
                 <button type="button" onclick="exportRunsCsv()" class="text-xs font-extrabold text-purple-700 hover:underline">
                     <i class="fa-solid fa-file-csv mr-1"></i> Export CSV
                 </button>
@@ -1225,7 +1242,7 @@
                         </div>
                         <div>
                             <h2 class="text-base font-extrabold text-slate-900 leading-tight">Manage Archers, Venues &amp; Equipment</h2>
-                            <p class="text-[11px] font-medium text-slate-600 mt-0.5">Add, rename, or remove items by category</p>
+                            <p class="text-[11px] font-medium text-slate-500 mt-0.5">Add, rename, or remove items by category</p>
                         </div>
                     </div>
                     <i id="manage-chevron-gear" class="fa-solid fa-chevron-down text-purple-600 text-xs transition-transform"></i>
@@ -1252,7 +1269,7 @@
                         </div>
                         <div>
                             <h2 class="text-base font-extrabold text-slate-900 leading-tight">IHAA Rules &amp; HA Grading Scale</h2>
-                            <p class="text-[11px] font-medium text-slate-600 mt-0.5">Bonus rules &amp; HA1–HA10 qualification thresholds</p>
+                            <p class="text-[11px] font-medium text-slate-500 mt-0.5">Bonus rules &amp; HA1–HA10 qualification thresholds</p>
                         </div>
                     </div>
                     <i id="manage-chevron-rules" class="fa-solid fa-chevron-down text-purple-600 text-xs transition-transform"></i>
@@ -1268,7 +1285,7 @@
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-extrabold uppercase tracking-wider text-purple-900">Group A &amp; Group B Thresholds</span>
-                            <span class="text-[11px] text-slate-500">Swipe table &rarr;</span>
+                            <span class="text-[11px] text-slate-400">Swipe table &rarr;</span>
                         </div>
                         <div class="overflow-x-auto border border-purple-200 rounded-2xl">
                             <table class="min-w-full text-[11px] text-center border-collapse">
@@ -1304,7 +1321,7 @@
                         </div>
                         <div>
                             <h2 class="text-base font-extrabold text-slate-900 leading-tight">Device Storage &amp; Backups</h2>
-                            <p class="text-[11px] font-medium text-slate-600 mt-0.5">Export JSON/CSV backups, load samples, or reset</p>
+                            <p class="text-[11px] font-medium text-slate-500 mt-0.5">Export JSON/CSV backups, load samples, or reset</p>
                         </div>
                     </div>
                     <i id="manage-chevron-storage" class="fa-solid fa-chevron-down text-purple-600 text-xs transition-transform"></i>
@@ -1339,7 +1356,7 @@
 
             <!-- Copyright Footer -->
             <footer class="text-center pt-2 pb-4 px-2">
-                <p class="text-[11px] font-medium text-slate-500">
+                <p class="text-[11px] font-medium text-slate-400">
                     &copy; 2026 Jennifer Lienig - Purple Hwasal. All Rights Reserved
                 </p>
             </footer>
@@ -1355,19 +1372,19 @@
             <i class="fa-solid fa-house text-base"></i>
             <span>Home</span>
         </button>
-        <button type="button" onclick="switchTab('log')" id="nav-log" class="flex flex-col items-center gap-0.5 text-slate-500 font-bold text-[10px]">
+        <button type="button" onclick="switchTab('log')" id="nav-log" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold text-[10px]">
             <i class="fa-solid fa-compass text-base"></i>
             <span>Log Run</span>
         </button>
-        <button type="button" onclick="switchTab('progress')" id="nav-progress" class="flex flex-col items-center gap-0.5 text-slate-500 font-bold text-[10px]">
+        <button type="button" onclick="switchTab('progress')" id="nav-progress" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold text-[10px]">
             <i class="fa-solid fa-chart-line text-base"></i>
             <span>Progress</span>
         </button>
-        <button type="button" onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center gap-0.5 text-slate-500 font-bold text-[10px]">
+        <button type="button" onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold text-[10px]">
             <i class="fa-solid fa-clock-rotate-left text-base"></i>
             <span>History</span>
         </button>
-        <button type="button" onclick="switchTab('manage')" id="nav-manage" class="flex flex-col items-center gap-0.5 text-slate-500 font-bold text-[10px]">
+        <button type="button" onclick="switchTab('manage')" id="nav-manage" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold text-[10px]">
             <i class="fa-solid fa-gear text-base"></i>
             <span>Manage</span>
         </button>
@@ -1747,7 +1764,7 @@
             const speedEdit = record?.discipline === 'speed';
             if (speedEdit || leavingSpeedEdit) {
                 document.querySelector('#panel-speed > div[role="group"]').hidden = speedEdit;
-                for (const mode of ['arrows', 'timer']) {
+                for (const mode of ['timer', 'arrows']) {
                     document.getElementById('sd-entry-' + mode).hidden = speedEdit || mode !== currentSpeedModeCard;
                 }
                 document.getElementById('sd-original-title').textContent = speedEdit ? 'Edit saved record' : 'Stopwatch';
@@ -1803,7 +1820,7 @@
                     nav.className = 'flex flex-col items-center gap-0.5 text-purple-700 font-extrabold text-[10px]';
                 } else {
                     sec.classList.add('hidden');
-                    nav.className = 'flex flex-col items-center gap-0.5 text-slate-500 font-bold text-[10px]';
+                    nav.className = 'flex flex-col items-center gap-0.5 text-slate-400 font-bold text-[10px]';
                 }
             });
 
@@ -1812,7 +1829,6 @@
                 updateSessionSummary();
                 updateHbIhaaPreview();
                 updateGroundSummary();
-                updateSpeedPace();
             }
             if (tab !== 'progress') clearProgressCharts();
             if (tab === 'progress') {
@@ -1903,7 +1919,7 @@
         };
 
         function speedModeLabel(r) {
-            return r.speedMode === 'timer' ? 'Fixed Time Run' : 'Fixed Arrow Run';
+            return r.speedMode === 'timer' ? 'FTR · Fixed Time Run' : 'FAR · Fixed Arrow Run';
         }
 
         function formatRunCompact(r) {
@@ -1936,14 +1952,16 @@
                     sub: `${r.arrowsCount || 0} arr${r.time ? ` · ${r.time}s` : ''}`
                 };
             } else {
+                const mainVal = r.speedMode === 'timer' ? `${r.arrowsCount || 0} arr` : `${r.time}s`;
+                const subVal = r.speedMode === 'timer' ? `${r.time}s` : `${r.arrowsCount || 0} arr`;
                 return {
                     badge: 'bg-purple-200',
                     icon: 'fa-stopwatch',
-                    modeResult: `Speed Draw · ${speedModeLabel(r)} · ${r.secPerArrow}s/arrow (${r.time}s)`,
+                    modeResult: `Speed Draw · ${speedModeLabel(r)} · ${mainVal} (${subVal})`,
                     title: `${speedModeLabel(r)} · ${r.drawStyle || 'Thumb Draw'}`,
                     details: `${r.drawStyle || 'Thumb Draw'} · ${r.arrowsCount} Arrows · ${r.date} (${r.hand || 'RH'})`,
-                    main: `${r.secPerArrow}s/arr`,
-                    sub: `${r.arrowsCount} arr (${r.time}s)`
+                    main: mainVal,
+                    sub: subVal
                 };
             }
         }
@@ -1970,7 +1988,7 @@
 
             const recentEl = document.getElementById('home-recent-list');
             if (myRuns.length === 0) {
-                recentEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">No recent sessions yet for ${escapeHtml(archerName)}.</p>`;
+                recentEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">No recent sessions yet for ${escapeHtml(archerName)}.</p>`;
             } else {
                 recentEl.innerHTML = myRuns.slice(0, 3).map(r => {
                     const info = formatRunCompact(r);
@@ -1982,12 +2000,12 @@
                                 </div>
                                 <div class="min-w-0">
                                     <span class="text-xs font-extrabold text-slate-900 block truncate">${escapeHtml(info.title)}</span>
-                                    <span class="text-[10px] font-semibold text-slate-500 block truncate">${escapeHtml(r.date)} · ${escapeHtml(r.bow || '')} (${escapeHtml(r.hand || 'RH')})</span>
+                                    <span class="text-[10px] font-semibold text-slate-400 block truncate">${escapeHtml(r.date)} · ${escapeHtml(r.bow || '')} (${escapeHtml(r.hand || 'RH')})</span>
                                 </div>
                             </div>
                             <div class="text-right shrink-0">
                                 <span class="text-xs font-black text-purple-900 block">${escapeHtml(info.main)}</span>
-                                <span class="text-[10px] font-semibold text-slate-600 block">${escapeHtml(info.sub)}</span>
+                                <span class="text-[10px] font-semibold text-slate-500 block">${escapeHtml(info.sub)}</span>
                             </div>
                         </button>
                     `;
@@ -2066,7 +2084,7 @@
                 if (!el) return;
                 const prev = el.value;
                 if (!list || list.length === 0) {
-                    el.innerHTML = `<option value="" class="bg-white text-slate-500">${escapeHtml(emptyLabel || 'None added (+ Add)')}</option>`;
+                    el.innerHTML = `<option value="" class="bg-white text-slate-400">${escapeHtml(emptyLabel || 'None added (+ Add)')}</option>`;
                     return;
                 }
                 el.innerHTML = list.map(item => `<option value="${escapeHtml(item)}" class="bg-white text-slate-900">${escapeHtml(item)}</option>`).join('');
@@ -2272,20 +2290,21 @@
         window.handleHbTrackChange = function() {
             const track = document.getElementById('hb-track')?.value || '';
             const rules = getIhaaTrackRules(track);
-            const inlineBtn = document.getElementById('hb-ihaa-inline-btn');
-            const optionsBox = document.getElementById('hb-ihaa-options');
-            if (inlineBtn) {
-                inlineBtn.classList.toggle('hidden', !rules.supported);
+            const card = document.getElementById('hb-ihaa-card');
+            if (card) {
+                card.classList.toggle('hidden', !rules.supported);
             }
             if (!rules.supported) {
                 hbIhaaEnabled = false;
-                if (inlineBtn) {
-                    inlineBtn.textContent = 'IHAA: OFF';
-                    inlineBtn.setAttribute('aria-pressed', 'false');
-                    inlineBtn.className = 'text-xs font-black tracking-wide cursor-pointer text-rose-600 hover:underline';
+                const btn = document.getElementById('hb-ihaa-btn');
+                const body = document.getElementById('hb-ihaa-body');
+                if (btn) {
+                    btn.textContent = 'OFF';
+                    btn.className = 'px-3.5 py-1.5 rounded-xl bg-slate-200 text-slate-600 text-xs font-bold transition';
                 }
-                if (optionsBox) optionsBox.classList.add('hidden');
+                if (body) body.classList.add('hidden');
             }
+            document.getElementById('hb-ihaa-subtitle').textContent = rules.desc;
             const threePlusWrap = document.getElementById('hb-three-plus-wrap');
             if (threePlusWrap) {
                 threePlusWrap.classList.toggle('hidden', !(hbIhaaEnabled && rules.supported));
@@ -2306,14 +2325,13 @@
             const rules = getIhaaTrackRules(track);
             if (!rules.supported) return;
             hbIhaaEnabled = !hbIhaaEnabled;
-            const btn = document.getElementById('hb-ihaa-inline-btn');
-            const body = document.getElementById('hb-ihaa-options');
+            const btn = document.getElementById('hb-ihaa-btn');
+            const body = document.getElementById('hb-ihaa-body');
             if (btn) {
-                btn.textContent = hbIhaaEnabled ? 'IHAA: ON' : 'IHAA: OFF';
-                btn.setAttribute('aria-pressed', String(hbIhaaEnabled));
+                btn.textContent = hbIhaaEnabled ? 'ON' : 'OFF';
                 btn.className = hbIhaaEnabled
-                    ? 'text-xs font-black tracking-wide cursor-pointer text-emerald-700 hover:underline'
-                    : 'text-xs font-black tracking-wide cursor-pointer text-rose-600 hover:underline';
+                    ? 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-2xs transition'
+                    : 'px-3.5 py-1.5 rounded-xl bg-slate-200 text-slate-600 text-xs font-bold transition';
             }
             if (body) body.classList.toggle('hidden', !hbIhaaEnabled);
             handleHbTrackChange();
@@ -2450,7 +2468,7 @@
             container.innerHTML = boards.map((b, idx) => {
                 const tPts = [5, 4, 3, 2, 1, 0].reduce((s, p) => s + p * (b[p] || 0), 0);
                 const removeBtn = boards.length > 1
-                    ? `<button type="button" onclick="removeTargetBoard('${containerId}', ${idx})" class="text-[10px] font-bold text-slate-500 hover:text-rose-500 ml-1.5" title="Remove Target"><i class="fa-solid fa-xmark"></i></button>`
+                    ? `<button type="button" onclick="removeTargetBoard('${containerId}', ${idx})" class="text-[10px] font-bold text-slate-400 hover:text-rose-500 ml-1.5" title="Remove Target"><i class="fa-solid fa-xmark"></i></button>`
                     : '';
                 return `
                     <div class="bg-white border border-purple-200/80 rounded-2xl p-2 space-y-1.5">
@@ -2466,7 +2484,7 @@
                                 const count = b[r.pt] || 0;
                                 return `
                                     <div class="flex flex-col items-center gap-1 py-1 px-0.5 rounded-xl hover:bg-purple-50/70 min-w-0">
-                                        <span class="text-[9px] font-bold text-slate-600 truncate max-w-full">${r.label}</span>
+                                        <span class="text-[9px] font-bold text-slate-500 truncate max-w-full">${r.label}</span>
                                         <button type="button" onclick="tapTargetBoardRing('${containerId}', ${idx}, ${r.pt})" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 font-black text-xs sm:text-sm flex items-center justify-center shadow-2xs active:scale-95 transition shrink-0 ${r.cls}">
                                             ${count}
                                         </button>
@@ -2628,7 +2646,7 @@
         };
 
         // --- Speed Draw Stopwatch ---
-        let currentSpeedModeCard = 'arrows';
+        let currentSpeedModeCard = 'timer';
 
         window.switchSpeedModeCard = function(mode) {
             if (swRunning || sdAnyRunning()) {
@@ -2637,7 +2655,7 @@
             }
             if (mode !== 'arrows' && mode !== 'timer') return;
             currentSpeedModeCard = mode;
-            ['arrows', 'timer'].forEach(m => {
+            ['timer', 'arrows'].forEach(m => {
                 const btn = document.getElementById(`sd-mode-btn-${m}`);
                 const det = document.getElementById(`sd-entry-${m}`);
                 const active = m === mode;
@@ -2659,7 +2677,6 @@
 
         window.setArrowCount = function(n) {
             document.getElementById('sd-arrow-count').value = n;
-            updateSpeedPace();
         };
 
         function getActiveSpeedSeconds() {
@@ -2668,13 +2685,6 @@
             if (manual.value !== '') return manual.valueAsNumber;
             return swElapsedMs > 0 ? Math.round((swElapsedMs / 1000) * 100) / 100 : 0;
         }
-
-        window.updateSpeedPace = function() {
-            const count = document.getElementById('sd-arrow-count').valueAsNumber;
-            const secs = getActiveSpeedSeconds();
-            const pace = Number.isFinite(secs) && secs > 0 && Number.isSafeInteger(count) && count > 0 ? (secs / count).toFixed(2) : '0.00';
-            document.getElementById('sd-pace-badge').textContent = `${pace}s / arrow`;
-        };
 
         window.toggleStopwatch = function() {
             const btn = document.getElementById('sw-btn');
@@ -2693,7 +2703,6 @@
                 swInterval = setInterval(() => {
                     swElapsedMs = performance.now() - swStartTime;
                     document.getElementById('sw-display').textContent = `${(swElapsedMs / 1000).toFixed(2)}s`;
-                    updateSpeedPace();
                 }, 30);
             } else {
                 swRunning = false;
@@ -2704,7 +2713,6 @@
                 icon.className = 'fa-solid fa-play';
                 text.textContent = 'Start';
                 sub.textContent = 'Recorded! Ready to save or resume';
-                updateSpeedPace();
             }
         };
 
@@ -2721,17 +2729,6 @@
             btn.className = 'px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-sm shadow-md active:scale-95 transition flex items-center gap-2 shrink-0';
             document.getElementById('sw-icon').className = 'fa-solid fa-play';
             document.getElementById('sw-btn-text').textContent = 'Start';
-            updateSpeedPace();
-        };
-
-        window.handleManualSpeedTime = function() {
-            if (swRunning) toggleStopwatch();
-            swElapsedMs = 0;
-            const val = getActiveSpeedSeconds();
-            const valid = Number.isFinite(val) && val > 0;
-            document.getElementById('sw-display').textContent = valid ? `${val.toFixed(2)}s` : '0.00s';
-            document.getElementById('sw-sub').textContent = valid ? 'Manual time entered' : 'Tap Start when ready';
-            updateSpeedPace();
         };
 
         const speedRecordSelects = {
@@ -2865,10 +2862,6 @@
             if (sdLocked(mode) || (mode === 'timer' && sdClocks.timer.phase === 'done')) return;
             sdGoal(mode).value = n; sdGoalChanged(mode);
         };
-        window.stepSDGoal = function(mode, delta) {
-            const n = sdGoal(mode).valueAsNumber;
-            setSDGoal(mode, Math.max(mode === 'arrows' ? 1 : 0.01, Number(((Number.isFinite(n) ? n : 0) + delta).toFixed(2))));
-        };
         window.copySDTime = function() {
             const c = sdClocks.arrows;
             if (c.phase !== 'paused' || c.value <= 0) return;
@@ -2901,17 +2894,19 @@
         }
         window.updateManualTarget = updateManualTarget;
         function clearManualSpeedRecords() {
-            for (const mode of ['arrows', 'timer']) {
+            for (const mode of ['timer', 'arrows']) {
                 manualField(mode, 'form').reset();
                 populateSDTargets(mode, '');
                 updateManualTarget(mode);
                 resetSDClock(mode);
             }
-            switchSpeedModeCard('arrows');
+            const swDet = document.getElementById('sd-timer-stopwatch');
+            if (swDet) swDet.open = false;
+            switchSpeedModeCard('timer');
         }
         function openManualSpeedRecord(setup) {
             clearManualSpeedRecords();
-            const mode = setup.speedMode === 'timer' ? 'timer' : 'arrows';
+            const mode = setup.speedMode === 'arrows' ? 'arrows' : 'timer';
             if (mode === 'timer') manualField(mode, 'time').value = setup.time ?? 10;
             else manualField(mode, 'count').value = setup.arrowsCount ?? 5;
             resetSDClock(mode);
@@ -2959,7 +2954,6 @@
             resetStopwatch();
             document.getElementById('sd-arrow-count').value = record.arrowsCount ?? '';
             document.getElementById('sd-manual-time').value = record.time ?? '';
-            updateSpeedPace();
         }
 
         // --- SAVE RUN ---
@@ -3115,7 +3109,7 @@
                     showToast('Reopen this record from History');
                     return;
                 }
-                const metadata = previous ? { ...previous } : { ...baseRun, speedMode: manualMode || 'arrows' };
+                const metadata = previous ? { ...previous } : { ...baseRun, speedMode: manualMode || 'timer' };
                 if (previous) {
                     for (const field of ['date', 'hand', 'event', 'venue', 'drawStyle', 'bow', 'quiver', 'arrows', 'notes']) {
                         if ((previous[field] ?? '') !== baseRun[field]) metadata[field] = baseRun[field];
@@ -3136,8 +3130,7 @@
                 savedRun = {
                     ...metadata,
                     arrowsCount,
-                    time: +secs.toFixed(2),
-                    secPerArrow: +(secs / arrowsCount).toFixed(2)
+                    time: +secs.toFixed(2)
                 };
                 resetStopwatch();
             }
@@ -3208,8 +3201,8 @@
             } else {
                 discLabelEl.textContent = 'Speed Draw · ' + speedModeLabel(run);
                 headlineEl.textContent = `${run.drawStyle || 'Thumb Draw'} · ${run.arrowsCount} Arrows`;
-                scoreLblEl.textContent = 'Pace';
-                scoreEl.textContent = `${run.secPerArrow}s/arr`;
+                scoreLblEl.textContent = run.speedMode === 'timer' ? 'Arrows Shot' : 'Total Time';
+                scoreEl.textContent = run.speedMode === 'timer' ? `${run.arrowsCount} arr` : `${run.time}s`;
                 const target = run.targetType;
                 if (target && run.rawPts != null) {
                     const score = target === '5pt Target'
@@ -3217,9 +3210,9 @@
                         : `${run.rawPts}/${run.arrowsCount} hits (${Math.round(100 * run.rawPts / run.arrowsCount)}%)`;
                     targetEl.textContent = `${target} · ${score}`;
                 } else {
-                    targetEl.textContent = target || `${run.arrowsCount} arrows timed`;
+                    targetEl.textContent = target || `${run.arrowsCount} arrows`;
                 }
-                timeEl.textContent = `${run.time}s total`;
+                timeEl.textContent = `${run.time}s`;
             }
 
             metaEl.textContent = `${run.venue || 'Venue'} · ${run.hand || 'RH'} · ${run.date}`;
@@ -3551,10 +3544,7 @@
                 return Number(r.scoreVal ?? r.totalScore ?? 0) || 0;
             }
             if (r.discipline === 'speed') {
-                const spa = Number(r.secPerArrow);
-                if (spa > 0) return spa;
-                const t = Number(r.time), a = Number(r.arrowsCount);
-                return t > 0 && a > 0 ? +(t / a).toFixed(2) : (t || 0);
+                return r.speedMode === 'timer' ? (Number(r.arrowsCount) || 0) : (Number(r.time) || 0);
             }
             return 0;
         }
@@ -3583,7 +3573,9 @@
                     ? { unit: '%', higherBetter: true, label: 'Hit accuracy' }
                     : { unit: 'pts', higherBetter: true, label: 'Round points' };
             }
-            return { unit: 's/arrow', higherBetter: false, label: 'Seconds per arrow' };
+            return r.speedMode === 'timer'
+                ? { unit: 'arrows', higherBetter: true, label: 'Arrows shot' }
+                : { unit: 's', higherBetter: false, label: 'Total time' };
         }
 
         function renderProgressScopeText() {
@@ -3687,13 +3679,13 @@
                     const bInfo = bestRunLabel(best);
                     el.innerHTML = `<div class="pg-highlights"><div class="pg-accuracy">Hit rate: ${escapeHtml(hitRateSummary(dRuns))}</div><div class="pg-discipline-best" data-run-id="${escapeHtml(String(best.id))}"><small>Best round</small><b>${escapeHtml(bInfo.score)}</b><em>${escapeHtml(bInfo.meta)}</em></div></div>`;
                 } else {
-                    const fixedArrow = dRuns.filter(r => r.speedMode !== 'timer' && Number(r.time) > 0);
                     const fixedTime = dRuns.filter(r => r.speedMode === 'timer' && Number(r.arrowsCount) > 0);
-                    const bestArrow = fixedArrow.length ? fixedArrow.reduce((b, r) => Number(r.time) < Number(b.time) ? r : b, fixedArrow[0]) : null;
+                    const fixedArrow = dRuns.filter(r => r.speedMode !== 'timer' && Number(r.time) > 0);
                     const bestTime = fixedTime.length ? fixedTime.reduce((b, r) => Number(r.arrowsCount) > Number(b.arrowsCount) ? r : b, fixedTime[0]) : null;
-                    const arrowLbl = bestArrow ? bestRunLabel(bestArrow, `${Number(bestArrow.time).toFixed(2)}s (${bestArrow.arrowsCount || '?'} arr)`) : null;
+                    const bestArrow = fixedArrow.length ? fixedArrow.reduce((b, r) => Number(r.time) < Number(b.time) ? r : b, fixedArrow[0]) : null;
                     const timeLbl = bestTime ? bestRunLabel(bestTime, `${bestTime.arrowsCount} arrows`) : null;
-                    el.innerHTML = `<div class="pg-overview-speed-bests"><div class="pg-best pg-speed-summary pg-speed-ftr"${bestArrow ? ` data-run-id="${escapeHtml(String(bestArrow.id))}"` : ''}><small>Fastest fixed-arrow</small><b>${arrowLbl ? escapeHtml(arrowLbl.score) : '—'}</b><em>${arrowLbl ? escapeHtml(arrowLbl.meta) : 'No fixed-arrow runs'}</em></div><div class="pg-best pg-speed-summary pg-speed-far"${bestTime ? ` data-run-id="${escapeHtml(String(bestTime.id))}"` : ''}><small>Most arrows in fixed time</small><b>${timeLbl ? escapeHtml(timeLbl.score) : '—'}</b><em>${timeLbl ? escapeHtml(timeLbl.meta) : 'No fixed-time runs'}</em></div></div>`;
+                    const arrowLbl = bestArrow ? bestRunLabel(bestArrow, `${Number(bestArrow.time).toFixed(2)}s (${bestArrow.arrowsCount || '?'} arr)`) : null;
+                    el.innerHTML = `<div class="pg-overview-speed-bests"><div class="pg-best pg-speed-summary pg-speed-far"${bestTime ? ` data-run-id="${escapeHtml(String(bestTime.id))}"` : ''}><small>Best FTR · Fixed Time Run</small><b>${timeLbl ? escapeHtml(timeLbl.score) : '—'}</b><em>${timeLbl ? escapeHtml(timeLbl.meta) : 'No FTR runs'}</em></div><div class="pg-best pg-speed-summary pg-speed-ftr"${bestArrow ? ` data-run-id="${escapeHtml(String(bestArrow.id))}"` : ''}><small>Best FAR · Fixed Arrow Run</small><b>${arrowLbl ? escapeHtml(arrowLbl.score) : '—'}</b><em>${arrowLbl ? escapeHtml(arrowLbl.meta) : 'No FAR runs'}</em></div></div>`;
                 }
                 return;
             }
@@ -3811,59 +3803,44 @@
             toggleBubble.hidden = false;
 
             toggleEl.innerHTML = `
-                <button type="button" data-drill="arrows" aria-pressed="${String(progSpeedEvent === 'arrows')}">Fixed Arrow (${fixedArrow.length})</button>
-                <button type="button" data-drill="timer" aria-pressed="${String(progSpeedEvent === 'timer')}">Fixed Time (${fixedTime.length})</button>
+                <button type="button" data-drill="timer" aria-pressed="${String(progSpeedEvent === 'timer')}">FTR · Fixed Time (${fixedTime.length})</button>
+                <button type="button" data-drill="arrows" aria-pressed="${String(progSpeedEvent === 'arrows')}">FAR · Fixed Arrow (${fixedArrow.length})</button>
             `;
 
             const activeList = progSpeedEvent === 'timer' ? fixedTime : fixedArrow;
             if (activeList.length === 0) {
-                el.innerHTML = `<div class="pg-empty">No ${progSpeedEvent === 'timer' ? 'Fixed Time' : 'Fixed Arrow'} runs in this selection.</div>`;
+                el.innerHTML = `<div class="pg-empty">No ${progSpeedEvent === 'timer' ? 'FTR · Fixed Time Run' : 'FAR · Fixed Arrow Run'} entries in this selection.</div>`;
                 return;
             }
 
             const times = activeList.map(r => Number(r.time) || 0).filter(n => n > 0);
             const arrows = activeList.map(r => Number(r.arrowsCount) || 0).filter(n => n > 0);
-            const paces = activeList.map(r => runMetricValue(r)).filter(n => n > 0);
 
             const fastest = times.length ? Math.min(...times).toFixed(2) + 's' : '—';
             const avgTime = times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(2) + 's' : '—';
-            const bestPace = paces.length ? Math.min(...paces).toFixed(2) + 's' : '—';
             const avgArrows = arrows.length ? (arrows.reduce((a, b) => a + b, 0) / arrows.length).toFixed(1) : '—';
             const maxArrows = arrows.length ? Math.max(...arrows) + ' arr' : '—';
             const scored = activeList.filter(r => r.targetType && r.rawPts != null);
             const hitCount = scored.filter(isHitRun).length;
             const targetRate = scored.length ? `${Math.round(hitCount / scored.length * 100)}% (${hitCount}/${scored.length} runs)` : 'No target scores';
-            const bestArrowRun = fixedArrow.filter(r => Number(r.time) > 0).sort((a, b) => Number(a.time) - Number(b.time))[0];
-            const bestTimeRun = fixedTime.filter(r => Number(r.arrowsCount) > 0).sort((a, b) => Number(b.arrowsCount) - Number(a.arrowsCount))[0];
 
             el.innerHTML = `
-                <div class="pg-speed-overview">
-                    <button type="button" class="pg-speed-summary pg-speed-ftr" ${bestArrowRun ? `data-run-id="${escapeHtml(String(bestArrowRun.id))}"` : 'disabled'}>
-                        <span>Fastest Fixed Arrow</span>
-                        ${bestArrowRun ? `<strong>${Number(bestArrowRun.time).toFixed(2)}s</strong><small>${bestArrowRun.arrowsCount || '?'} arrows · ${escapeHtml(fmtRunDate(bestArrowRun))}</small>` : `<span class="pg-speed-no-result">No timed runs</span>`}
-                    </button>
-                    <button type="button" class="pg-speed-summary pg-speed-far" ${bestTimeRun ? `data-run-id="${escapeHtml(String(bestTimeRun.id))}"` : 'disabled'}>
-                        <span>Most Arrows in Fixed Time</span>
-                        ${bestTimeRun ? `<strong>${bestTimeRun.arrowsCount} arrows</strong><small>${bestTimeRun.time ? `${Number(bestTimeRun.time).toFixed(2)}s · ` : ''}${escapeHtml(fmtRunDate(bestTimeRun))}</small>` : `<span class="pg-speed-no-result">No arrow counts</span>`}
-                    </button>
-                </div>
                 <div class="pg-box pg-stat pg-speed">
                     <div class="pg-row">
                         <div>
-                            <strong>${progSpeedEvent === 'timer' ? 'Fixed Time Run' : 'Fixed Arrow Run'}</strong>
+                            <strong>${progSpeedEvent === 'timer' ? 'FTR · Fixed Time Run' : 'FAR · Fixed Arrow Run'}</strong>
                             <small>${activeList.length} logged drill${activeList.length === 1 ? '' : 's'}</small>
                         </div>
                         <strong>${progSpeedEvent === 'timer' ? maxArrows : fastest}</strong>
                     </div>
                     <div class="pg-stat-grid">
-                        <div><span>Best pace</span><b>${bestPace}</b></div>
                         <div><span>Avg time</span><b>${avgTime}</b></div>
                         <div><span>Avg arrows</span><b>${avgArrows}</b></div>
                         <div><span>Target hit rate</span><b>${escapeHtml(targetRate)}</b></div>
                     </div>
                 </div>
                 <div class="pg-switch pg-speed-view-switch" role="group" aria-label="Speed chart metric">
-                    <button type="button" data-sview="overview" aria-pressed="${String(progSpeedView === 'overview')}">Pace &amp; time</button>
+                    <button type="button" data-sview="overview" aria-pressed="${String(progSpeedView === 'overview')}">Result trend</button>
                     <button type="button" data-sview="arrows" aria-pressed="${String(progSpeedView === 'arrows')}">Arrows &amp; time</button>
                 </div>
                 <div class="pg-box pg-chart">
@@ -3875,13 +3852,13 @@
             if (canvas && typeof Chart !== 'undefined') {
                 const ordered = [...activeList].reverse();
                 const labels = ordered.map((r, i) => r.date || `#${i + 1}`);
-                const data = ordered.map(r => progSpeedView === 'arrows' ? (Number(r.arrowsCount) || 0) : (runMetricValue(r) || Number(r.time) || 0));
+                const data = ordered.map(r => progSpeedView === 'arrows' ? (Number(r.arrowsCount) || 0) : (runMetricValue(r) || 0));
                 const chart = new Chart(canvas.getContext('2d'), {
                     type: 'line',
                     data: {
                         labels,
                         datasets: [{
-                            label: progSpeedView === 'arrows' ? 'Arrows' : 's / arrow',
+                            label: progSpeedView === 'arrows' ? 'Arrows' : (progSpeedEvent === 'timer' ? 'Arrows shot' : 'Total time (s)'),
                             data,
                             borderColor: '#9333ea',
                             backgroundColor: 'rgba(147,51,234,0.14)',
@@ -3986,7 +3963,7 @@
 
         function renderProgTrends(runs) {
             document.getElementById('pg-explain').textContent = progView === 'daily'
-                ? 'Showing daily mean score/pace per comparable event.'
+                ? 'Showing daily mean score/result per comparable event.'
                 : 'Showing each logged run in chronological order.';
 
             const allGroups = buildTrendEventList(runs);
@@ -4379,7 +4356,7 @@
             if (filtered.length === 0) {
                 listEl.innerHTML = `
                     <div class="bg-white rounded-3xl p-6 text-center border border-purple-100">
-                        <p class="text-xs font-bold text-slate-500">No matching runs found.</p>
+                        <p class="text-xs font-bold text-slate-400">No matching runs found.</p>
                     </div>
                 `;
                 return;
@@ -4391,25 +4368,25 @@
                     <details id="history-run-${r.id}" data-history-run="${r.id}" class="group bg-white rounded-3xl p-3.5 border border-purple-200/80 shadow-2xs">
                         <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
                             <div class="flex items-center gap-2 min-w-0">
-                                <i class="fa-solid fa-chevron-right text-[10px] text-purple-700 transition-transform group-open:rotate-90 shrink-0" aria-hidden="true"></i>
+                                <i class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform group-open:rotate-90 shrink-0" aria-hidden="true"></i>
                                 <div class="w-8 h-8 rounded-xl ${info.badge} flex items-center justify-center shrink-0">
                                     <i class="fa-solid ${info.icon} text-purple-700 text-xs"></i>
                                 </div>
                                 <div class="min-w-0">
                                     <span class="text-xs font-extrabold text-slate-900 block truncate">${escapeHtml(info.title)}</span>
-                                    <span class="text-[10px] font-semibold text-slate-600 block truncate">${escapeHtml(r.date)} · ${escapeHtml(r.venue || '')} · ${escapeHtml(r.hand || 'RH')}</span>
+                                    <span class="text-[10px] font-semibold text-slate-400 block truncate">${escapeHtml(r.date)} · ${escapeHtml(r.venue || '')} · ${escapeHtml(r.hand || 'RH')}</span>
                                 </div>
                             </div>
                             <div class="text-right shrink-0">
                                 <span class="text-sm font-black text-purple-900 block">${escapeHtml(info.main)}</span>
-                                <span class="text-[10px] font-bold text-slate-600 block">${escapeHtml(info.sub)}</span>
+                                <span class="text-[10px] font-bold text-slate-500 block">${escapeHtml(info.sub)}</span>
                             </div>
                         </summary>
                         <div class="mt-2.5 pt-2.5 border-t border-purple-100 space-y-2">
                             <div class="text-[10px] font-bold text-slate-600">${escapeHtml([r.drawStyle, r.bow, r.quiver, r.arrows].filter(Boolean).join(' · '))}</div>
-                            ${r.notes ? `<p class="text-[11px] italic text-slate-700 bg-purple-50/60 px-2.5 py-1.5 rounded-xl">"${escapeHtml(r.notes)}"</p>` : ''}
+                            ${r.notes ? `<p class="text-[11px] italic text-slate-600 bg-purple-50/60 px-2.5 py-1.5 rounded-xl">"${escapeHtml(r.notes)}"</p>` : ''}
                             <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[10px] pt-1">
-                                ${Object.entries(r).filter(([k,v])=>!['id','date','discipline','notes'].includes(k) && v!=='' && v!=null).map(([k,v])=>`<div><span class="block text-slate-500 font-semibold">${escapeHtml(k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()))}</span><b class="text-slate-800 break-words">${escapeHtml(typeof v==='object'?JSON.stringify(v):String(v))}</b></div>`).join('')}
+                                ${Object.entries(r).filter(([k,v])=>!['id','date','discipline','notes'].includes(k) && v!=='' && v!=null).map(([k,v])=>`<div><span class="block text-slate-400 font-semibold">${escapeHtml(k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()))}</span><b class="text-slate-800 break-words">${escapeHtml(typeof v==='object'?JSON.stringify(v):String(v))}</b></div>`).join('')}
                             </div>
                             <div class="grid grid-cols-2 gap-2 pt-2">
                                 <button type="button" onclick="editRun(${r.id})" class="rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 py-2 text-xs font-extrabold transition"><i class="fa-solid fa-pen mr-1"></i> Edit</button>
@@ -4575,7 +4552,7 @@
             container.innerHTML = subCards.map(sc => {
                 const isEditing = !!manageEditModes[sc.key];
                 const chipsHtml = sc.items.length === 0
-                    ? `<p class="text-[11px] text-slate-500 italic py-1">No items yet. Tap + Add below.</p>`
+                    ? `<p class="text-[11px] text-slate-400 italic py-1">No items yet. Tap + Add below.</p>`
                     : `<div class="flex flex-wrap gap-1.5">${sc.items.map((item, idx) => {
                         const isActiveArcher = sc.key === 'archers' && item === state.activeArcher;
                         const colorVal = sc.colorable ? (state.gearColors?.[sc.key]?.[item] || '') : '';
@@ -4601,7 +4578,7 @@
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-extrabold text-purple-950">${escapeHtml(sc.label)}</span>
                             <div class="flex items-center gap-2">
-                                <button type="button" onclick="toggleManageSubEdit('${sc.key}')" class="text-[11px] font-extrabold ${isEditing ? 'text-emerald-700' : 'text-slate-600'} hover:underline">${isEditing ? 'Done' : 'Edit'}</button>
+                                <button type="button" onclick="toggleManageSubEdit('${sc.key}')" class="text-[11px] font-extrabold ${isEditing ? 'text-emerald-700' : 'text-slate-500'} hover:underline">${isEditing ? 'Done' : 'Edit'}</button>
                                 <button type="button" onclick="openAddManageItem('${sc.key}', '${escapeHtml(sc.label)}', '${escapeHtml(sc.venue || '')}')" class="text-[11px] font-extrabold text-purple-700 hover:underline">+ Add</button>
                             </div>
                         </div>
