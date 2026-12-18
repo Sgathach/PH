@@ -1117,7 +1117,7 @@
                 <div class="pg-section-content"><div id="pg-speed-toggle" class="pg-switch pg-speed-event-switch" role="group" aria-label="Speed Draw event"></div></div>
             </div>
             <details class="pg-section" id="pg-speed-section" open hidden>
-                <summary><span>Speed Draw analysis<span class="pg-section-sub">Timing, pace and drill results</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
+                <summary><span>Speed Draw analysis<span class="pg-section-sub">FTR · Fixed Time Run &amp; FAR · Fixed Arrow Run</span></span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
                 <div class="pg-section-content"><p class="pg-sub pg-scope"></p><div id="pg-speed"></div></div>
             </details>
             <details class="pg-section" id="pg-trends-section" open>
@@ -3305,560 +3305,1021 @@
                 ground:    ['archer', 'venue', 'event', 'track', 'target', 'hand', 'bow', 'quiver', 'arrows', 'drawStyle'],
                 speed:     ['archer', 'venue', 'event', 'hand', 'bow', 'quiver', 'arrows', 'drawStyle']
             };
-            const visible = new Set(visibleByCat[cat] || visibleByCat.ALL);
-            ['archer', 'venue', 'event', 'track', 'horse', 'target', 'hand', 'bow', 'quiver', 'arrows', 'drawStyle'].forEach(key => {
-                const el = document.getElementById(`${prefix}-f-${key}`);
+            const allowed = visibleByCat[cat] || visibleByCat.ALL;
+            if (prefix === 'prog' && cat === 'speed') allowed.push('target');
+            ['archer', 'venue', 'event', 'track', 'horse', 'target', 'hand', 'bow', 'quiver', 'arrows', 'drawStyle'].forEach(k => {
+                const el = document.getElementById(`${prefix}-f-${k}`);
                 if (!el) return;
-                const box = prefix === 'prog' ? el.closest('label') : el;
-                const hide = !visible.has(key);
-                if (prefix === 'prog') box.hidden = hide;
-                else box.classList.toggle('hidden', hide);
-                if (hide) el.value = 'ALL';
-            });
-        }
-
-        function getFilteredRuns(prefix, cat, searchQuery = '') {
-            const keys = ['archer', 'venue', 'event', 'track', 'horse', 'target', 'hand', 'bow', 'quiver', 'arrows', 'drawStyle'];
-            const filters = {};
-            let activeCount = 0;
-            keys.forEach(k => {
-                const val = document.getElementById(`${prefix}-f-${k}`)?.value || 'ALL';
-                filters[k] = val;
-                if (val !== 'ALL' && !(k === 'archer' && val === state.activeArcher)) activeCount++;
-            });
-
-            const badge = document.getElementById(`${prefix}-filter-badge`);
-            if (badge) {
-                if (activeCount > 0) {
-                    badge.textContent = `${activeCount} active`;
-                    badge.classList.remove('hidden');
-                } else {
-                    badge.classList.add('hidden');
-                }
-            }
-
-            const q = searchQuery.trim().toLowerCase();
-            return state.runs.filter(r => {
-                if (cat !== 'ALL' && r.discipline !== cat) return false;
-                if (filters.archer !== 'ALL' && (r.archer || state.activeArcher) !== filters.archer) return false;
-                if (filters.venue !== 'ALL' && r.venue !== filters.venue) return false;
-                if (filters.event !== 'ALL' && r.event !== filters.event) return false;
-                if (filters.track !== 'ALL' && r.track !== filters.track && r.distance !== filters.track) return false;
-                if (filters.horse !== 'ALL' && r.horse !== filters.horse) return false;
-                if (filters.target !== 'ALL' && r.targetType !== filters.target) return false;
-                if (filters.hand !== 'ALL' && (r.hand || 'RH') !== filters.hand) return false;
-                if (filters.bow !== 'ALL' && r.bow !== filters.bow) return false;
-                if (filters.quiver !== 'ALL' && r.quiver !== filters.quiver) return false;
-                if (filters.arrows !== 'ALL' && r.arrows !== filters.arrows) return false;
-                if (filters.drawStyle !== 'ALL' && r.drawStyle !== filters.drawStyle) return false;
-
-                if (q) {
-                    const hay = `${r.archer || ''} ${r.discipline || ''} ${r.date || ''} ${r.venue || ''} ${r.event || ''} ${r.track || ''} ${r.horse || ''} ${r.distance || ''} ${r.targetType || ''} ${r.drawStyle || ''} ${r.bow || ''} ${r.quiver || ''} ${r.arrows || ''} ${r.hand || ''} ${r.notes || ''} ${r.discipline === 'speed' ? speedModeLabel(r) : ''}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
-                }
-                return true;
+                const show = allowed.includes(k);
+                el.classList.toggle('hidden', !show);
+                if (prefix === 'prog') el.closest('label').hidden = !show;
+                if (!show) el.value = 'ALL';
             });
         }
 
         window.resetFilters = function(prefix) {
-            if (prefix === 'prog') {
-                resetProgressView();
-                return;
-            }
-            ['archer', 'venue', 'event', 'track', 'horse', 'target', 'hand', 'bow', 'quiver', 'arrows', 'drawStyle'].forEach(k => {
-                const el = document.getElementById(`${prefix}-f-${k}`);
-                if (el) el.value = k === 'archer' ? state.activeArcher : 'ALL';
+            ['archer', 'venue', 'event', 'track', 'horse', 'target', 'hand', 'bow', 'quiver', 'arrows', 'drawStyle'].forEach(f => {
+                const el = document.getElementById(`${prefix}-f-${f}`);
+                if (el) el.value = f === 'archer' ? state.activeArcher : 'ALL';
             });
             if (prefix === 'hist') {
                 document.getElementById('hist-search').value = '';
+                setHistCat('ALL');
+            }
+            if (prefix === 'prog') {
+                resetProgressFilters();
+                renderProgress();
+            } else {
                 renderHistory();
             }
-            showToast('Filters reset');
         };
 
-        // =====================================================
-        // PROGRESS TAB · Compact dashboard and drilldowns
-        // =====================================================
-        const pg = {
-            range: 'all', from: '', to: '', view: 'runs', drill: 'timer', speedView: 'runs', speedCount: 'ALL',
-            speedTime: 'ALL', speedTarget: 'ALL',
-            selected: '', search: '', chosen: null, day: '', open: '',
-            filterKey: 'prog', month: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-            charts: [], mounted: false, detail: '', draft: null, fromMonth: false
-        };
-        const pgText = value => escapeHtml(value ?? '');
-        const pgById = id => document.getElementById(id);
-        const pgIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const pgDate = value => {
-            const match = /^(\d{2})\/(\d{2})\/(\d{2})$/.exec(String(value || '').trim());
-            if (!match) return null;
-            const d = new Date(2000 + +match[1], +match[2] - 1, +match[3]);
-            return d.getMonth() === +match[2] - 1 && d.getDate() === +match[3] ? pgIso(d) : null;
-        };
-        const pgDateLabel = (iso, opts = { month: 'short', day: 'numeric', year: 'numeric' }) => {
-            const [y, m, d] = iso.split('-').map(Number);
-            return new Date(y, m - 1, d).toLocaleDateString('en-US', opts);
-        };
-        const pgMonthIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        const pgMonthText = d => d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-        const pgDays = () => {
-            const today = new Date();
-            if (pg.range === 'all') return { start: null, end: null, label: 'All dates' };
-            if (pg.range === 'month') {
-                const start = new Date(today.getFullYear(), today.getMonth(), 1);
-                return { start: pgIso(start), end: pgIso(today), label: pgMonthText(today) };
-            }
-            if (pg.range === 'range') {
-                const [y, m] = pg.from.split('-').map(Number);
-                return { start: pg.from, end: pg.to, label: pgMonthText(new Date(y, m - 1, 1)) };
-            }
-            if (pg.range === 'custom') return { start: pg.from || null, end: pg.to || null, label: `${pgDateLabel(pg.from)} – ${pgDateLabel(pg.to)}` };
-            const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (+pg.range - 1));
-            return { start: pgIso(start), end: pgIso(today), label: `Last ${pg.range} days` };
-        };
-        const pgInRange = (run, range) => {
-            if (!range.start && !range.end) return true;
-            const date = pgDate(run.date);
-            return !!date && (!range.start || date >= range.start) && (!range.end || date <= range.end);
-        };
-        const pgFilterValues = () => ['archer','venue','event','track','horse','target','hand','bow','quiver','arrows','drawStyle']
-            .map(key => [key, pgById(`prog-f-${key}`)?.value || 'ALL']);
-        const pgResetFilterInputs = () => pgFilterValues().forEach(([key]) => {
-            const el = pgById(`prog-f-${key}`);
-            if (el) el.value = key === 'archer' ? state.activeArcher : 'ALL';
-        });
-        const pgSetDraft = values => values.forEach(([key, value]) => {
-            const el = pgById(`prog-f-${key}`);
-            if (el) el.value = value;
-        });
-        const pgFilterText = () => {
-            const labels = {
-                archer: 'Archer', venue: 'Venue', event: 'Session', track: progCat === 'ground' ? 'Distance' : 'Track',
-                horse: 'Horse', target: 'Target', hand: 'Hand', bow: 'Bow', quiver: 'Quiver', arrows: 'Arrows', drawStyle: 'Draw style'
+        function getActiveFilterCriteria(prefix) {
+            const val = id => document.getElementById(`${prefix}-f-${id}`)?.value || 'ALL';
+            return {
+                archer: val('archer'),
+                venue: val('venue'),
+                event: val('event'),
+                track: val('track'),
+                horse: val('horse'),
+                target: val('target'),
+                hand: val('hand'),
+                bow: val('bow'),
+                quiver: val('quiver'),
+                arrows: val('arrows'),
+                drawStyle: val('drawStyle')
             };
-            const parts = pgFilterValues().filter(([key, value]) => value !== 'ALL' && !(key === 'archer' && value === state.activeArcher))
-                .map(([key, value]) => `${labels[key]}: ${value}`);
-            return parts.length ? parts.join(' · ') : 'All logged setups';
-        };
-        const pgMeta = {
-            horseback: { name: 'Horseback Archery', icon: 'fa-horse-head' },
-            ground: { name: 'Ground Archery', icon: 'fa-bullseye' },
-            speed: { name: 'Speed Draw', icon: 'fa-stopwatch' }
-        };
-        const pgFormatNumber = (value, unit = '') => `${Number.isInteger(value) ? value : +value.toFixed(2)}${unit}`;
-        const pgPlural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-        const pgChrono = runs => [...runs].sort((a, b) => (pgDate(a.date) || '').localeCompare(pgDate(b.date) || '') || Number(a.id) - Number(b.id));
-        const pgMean = nums => nums.reduce((sum, n) => sum + n, 0) / nums.length;
-        const pgValid = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
-        const pgSeriesKey = r => {
-            if (r.discipline === 'horseback') {
-                const mode = r.targetMode === 'other' ? `other:${r.targetType || 'Target'}` : (r.ihaaEnabled ? 'ihaa' : '5pt');
-                return `horseback|${r.track || 'Track'}|${mode}`;
-            }
-            if (r.discipline === 'ground') {
-                return `ground|${r.distance || 'Distance'}|${r.targetType || 'Target'}|${r.scoreMode === 'hits' ? 'hits' : 'points'}`;
-            }
-            return `speed|${r.speedMode === 'timer' ? 'timer' : 'arrows'}|${r.speedMode === 'timer' ? Number(r.time) : Number(r.arrowsCount)}|${r.targetType || ''}`;
-        };
-        const pgSeriesMetric = r => {
-            if (r.discipline === 'horseback') {
-                if (r.validRun === false) return null;
-                if (r.targetMode === 'other') return pgValid(r.rawPts) && Number(r.arrowsCount) > 0 ? { value: 100 * r.rawPts / r.arrowsCount, unit: '%', label: 'Accuracy' } : null;
-                return pgValid(r.totalScore) ? { value: Number(r.totalScore), unit: ' pts', label: r.ihaaEnabled ? 'IHAA score' : 'Score' } : null;
-            }
-            if (r.discipline === 'ground') {
-                if (r.scoreMode === 'hits') return pgValid(r.scoreVal) && Number(r.arrowsCount) > 0 ? { value: 100 * r.scoreVal / r.arrowsCount, unit: '%', label: 'Hit rate' } : null;
-                return pgValid(r.scoreVal) ? { value: Number(r.scoreVal), unit: ' pts', label: 'Round score' } : null;
-            }
-            if (r.speedMode === 'timer') return pgValid(r.arrowsCount) ? { value: Number(r.arrowsCount), unit: ' arr', label: 'Arrows' } : null;
-            return pgValid(r.time) && Number(r.time) > 0 ? { value: Number(r.time), unit: 's', label: 'Time' } : null;
-        };
-        const pgSeriesTitle = r => {
-            if (r.discipline === 'horseback') {
-                const track = r.track || 'Track';
-                return r.targetMode === 'other' ? `${track} · ${r.targetType || 'Target'}` : `${track}${r.ihaaEnabled ? ' · IHAA' : ' · 5pt'}`;
-            }
-            if (r.discipline === 'ground') return `${r.distance || 'Distance'} · ${r.targetType || 'Target'}`;
-            return `${r.speedMode === 'timer' ? 'FTR' : 'FAR'} · ${r.speedMode === 'timer' ? `${pgFormatNumber(Number(r.time))}s` : pgPlural(Number(r.arrowsCount), 'arrow')}${r.targetType ? ` · ${r.targetType}` : ''}`;
-        };
-        const pgRunResult = r => {
-            if (r.discipline === 'horseback') {
-                if (r.validRun === false) return 'Invalid · 0 pts';
-                if (r.targetMode === 'other') return `${r.rawPts}/${r.arrowsCount} hits (${pgFormatNumber(100 * r.rawPts / r.arrowsCount, '%')})`;
-                return `${pgFormatNumber(Number(r.totalScore), ' pts')}${r.time ? ` · ${pgFormatNumber(Number(r.time), 's')}` : ''}`;
-            }
-            if (r.discipline === 'ground') {
-                if (r.scoreMode === 'hits') return `${r.scoreVal}/${r.arrowsCount} hits (${pgFormatNumber(100 * r.scoreVal / r.arrowsCount, '%')})`;
-                return `${pgFormatNumber(Number(r.scoreVal), ' pts')} · ${r.arrowsCount} arr`;
-            }
-            return r.speedMode === 'timer' ? `${r.arrowsCount} arr in ${pgFormatNumber(Number(r.time), 's')}` : `${pgFormatNumber(Number(r.time), 's')} · ${r.arrowsCount} arr`;
-        };
-        const pgEntryContext = r => [r.venue, r.event, r.horse, r.drawStyle, r.bow, r.hand || 'RH'].filter(Boolean).join(' · ');
-        const pgBuildSeries = runs => {
-            const map = new Map();
-            pgChrono(runs).forEach(r => {
-                const metric = pgSeriesMetric(r);
-                const day = pgDate(r.date);
-                if (!metric || !day) return;
-                const key = pgSeriesKey(r);
-                if (!map.has(key)) map.set(key, { key, discipline: r.discipline, title: pgSeriesTitle(r), unit: metric.unit, label: metric.label, runs: [], points: [], days: new Set() });
-                const entry = map.get(key);
-                entry.runs.push(r);
-                entry.points.push({ x: pgDateLabel(day, { month: 'short', day: 'numeric' }), y: +metric.value.toFixed(2), day, run: r });
-                entry.days.add(day);
-            });
-            return [...map.values()].map(s => {
-                const dayMap = new Map();
-                s.points.forEach(p => {
-                    if (!dayMap.has(p.day)) dayMap.set(p.day, []);
-                    dayMap.get(p.day).push(p.y);
-                });
-                const daily = [...dayMap.entries()].map(([day, vals]) => ({ x: pgDateLabel(day, { month: 'short', day: 'numeric' }), y: +pgMean(vals).toFixed(2), day }));
-                const vals = s.points.map(p => p.y);
-                const lower = s.discipline === 'speed' && s.unit === 's';
-                const best = lower ? Math.min(...vals) : Math.max(...vals);
-                const latest = vals[vals.length - 1];
-                const first = vals[0];
-                const delta = +(latest - first).toFixed(2);
-                const better = lower ? delta < 0 : delta > 0;
-                const bestRun = s.points.find(p => p.y === best)?.run;
-                return { ...s, daily, dayCount: s.days.size, count: s.points.length, best, latest, average: +pgMean(vals).toFixed(2), delta, better, lower, bestRun };
-            }).sort((a, b) => b.dayCount - a.dayCount || b.count - a.count || a.title.localeCompare(b.title));
-        };
-        const pgTrendPoints = (series, view = pg.view) => view === 'daily' ? series.daily : series.points;
-        const pgDayRuns = runs => {
-            const map = new Map();
-            runs.forEach(r => {
-                const day = pgDate(r.date);
-                if (!day) return;
-                if (!map.has(day)) map.set(day, []);
-                map.get(day).push(r);
-            });
-            return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]));
-        };
-        const pgHasFilters = () => pg.range !== 'all' || pgFilterValues().some(([k, v]) => v !== 'ALL' && !(k === 'archer' && v === state.activeArcher)) || progCat !== 'ALL';
-        const pgCanCloseFilters = () => {
-            const panel = pgById('prog-filter-body');
-            if (!panel || panel.hidden) return;
-            pg.draft = null;
-            panel.hidden = true;
-            pgById('prog-advanced').setAttribute('aria-expanded', 'false');
-        };
-        function clearProgressCharts() {
-            pg.charts.forEach(c => { try { c.destroy(); } catch {} });
-            pg.charts = [];
         }
-        function pgSpark(series) {
-            const pts = pgTrendPoints(series, 'daily');
-            if (pts.length < 2) return '';
-            const ys = pts.map(p => p.y);
-            const min = Math.min(...ys), max = Math.max(...ys), span = max - min || 1;
-            const path = pts.map((p, i) => `${(i / (pts.length - 1) * 44 + 2).toFixed(1)},${(20 - (p.y - min) / span * 16).toFixed(1)}`).join(' ');
-            return `<svg viewBox="0 0 48 24" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${path}"/></svg>`;
+
+        function matchesCriteria(r, c) {
+            if (c.archer !== 'ALL' && (r.archer || state.activeArcher) !== c.archer) return false;
+            if (c.venue !== 'ALL' && (r.venue || '') !== c.venue) return false;
+            if (c.event !== 'ALL' && (r.event || '') !== c.event) return false;
+            if (c.track !== 'ALL') {
+                const td = r.discipline === 'ground' ? (r.distance || '') : (r.track || r.distance || '');
+                if (td !== c.track) return false;
+            }
+            if (c.horse !== 'ALL' && (r.horse || '') !== c.horse) return false;
+            if (c.target !== 'ALL' && (r.targetType || '') !== c.target) return false;
+            if (c.hand !== 'ALL' && (r.hand || 'RH') !== c.hand) return false;
+            if (c.bow !== 'ALL' && (r.bow || '') !== c.bow) return false;
+            if (c.quiver !== 'ALL' && (r.quiver || '') !== c.quiver) return false;
+            if (c.arrows !== 'ALL' && (r.arrows || '') !== c.arrows) return false;
+            if (c.drawStyle !== 'ALL' && (r.drawStyle || '') !== c.drawStyle) return false;
+            return true;
         }
-        function pgMountChart(canvas, series, view = pg.view) {
-            if (!canvas || typeof Chart === 'undefined') return;
-            const pts = pgTrendPoints(series, view);
-            const tone = series.discipline === 'ground' ? '#087f7a' : (series.discipline === 'speed' ? '#9333ea' : '#8036ad');
-            const chart = new Chart(canvas, {
-                type: 'line',
-                data: {
-                    labels: pts.map(p => p.x),
-                    datasets: [{
-                        label: series.label,
-                        data: pts.map(p => p.y),
-                        borderColor: tone,
-                        backgroundColor: tone + '1f',
-                        pointBackgroundColor: tone,
-                        pointRadius: pts.length === 1 ? 5 : 3.5,
-                        pointHoverRadius: 6,
-                        borderWidth: 2.5,
-                        fill: pts.length > 1,
-                        tension: .25
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: { callbacks: { label: ctx => `${pgFormatNumber(ctx.parsed.y, series.unit)}` } }
-                    },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { color: '#686479', font: { size: 10 }, maxTicksLimit: 5 } },
-                        y: { beginAtZero: series.unit === '%', max: series.unit === '%' ? 100 : undefined, grid: { color: '#efe9f6' }, ticks: { color: '#686479', font: { size: 10 }, maxTicksLimit: 4 } }
-                    }
+
+        function updateFilterBadge(prefix, c) {
+            let count = 0;
+            Object.entries(c).forEach(([k, v]) => {
+                if (k === 'archer') {
+                    if (v !== 'ALL' && v !== state.activeArcher) count++;
+                } else if (v !== 'ALL') {
+                    count++;
                 }
             });
-            pg.charts.push(chart);
-        }
-        function pgChartCard(series, rankLabel = '', pinned = false) {
-            const pts = pgTrendPoints(series);
-            const deltaText = series.count < 2 ? 'First entry' : `${series.delta > 0 ? '+' : ''}${pgFormatNumber(series.delta, series.unit)} since start`;
-            const bestBtn = series.bestRun ? `data-run-id="${pgText(series.bestRun.id)}" tabindex="0" role="button"` : '';
-            return `<article class="pg-box pg-chart pg-${series.discipline}">
-                ${rankLabel ? `<div class="pg-rank">${pgText(rankLabel)}</div>` : ''}
-                ${series.count > 1 ? `<span class="pg-delta${series.better ? ' pg-gain' : ''}">${pgText(deltaText)}</span>` : ''}
-                <div class="pg-title"><span class="pg-symbol"><i class="fa-solid ${pgMeta[series.discipline].icon}" aria-hidden="true"></i></span><div><strong>${pgText(series.title)}</strong><small>${pgPlural(series.dayCount, 'training day')} · ${pgPlural(series.count, 'run')}</small></div></div>
-                <div class="pg-plot"><canvas data-series-key="${pgText(series.key)}"></canvas></div>
-                <div class="pg-stat-grid">
-                    <div><small>Latest</small><b>${pgFormatNumber(series.latest, series.unit)}</b></div>
-                    <div ${bestBtn}><small>Best${series.lower ? ' (lowest)' : ''}</small><b>${pgFormatNumber(series.best, series.unit)}</b></div>
-                </div>
-                <div class="pg-row pg-sub"><span>Average: ${pgFormatNumber(series.average, series.unit)}</span>${pinned ? `<button type="button" class="pg-link" data-pin="">Hide <i class="fa-solid fa-xmark" aria-hidden="true"></i></button>` : `<button type="button" class="pg-link" data-pin="${pgText(series.key)}">Inspect <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>`}</div>
-                ${pts.length < 2 ? `<p class="pg-note">Log another ${pg.view === 'daily' ? 'training day' : 'run'} in this event to draw a trend line.</p>` : ''}
-            </article>`;
-        }
-        function pgRenderCalendar(runs) {
-            const box = pgById('pg-calendar');
-            if (!box) return;
-            const d = new Date(pg.month.getFullYear(), pg.month.getMonth(), 1);
-            const firstWeekday = d.getDay();
-            const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-            const prefix = pgMonthIso(d);
-            const byDay = new Map();
-            runs.forEach(r => {
-                const iso = pgDate(r.date);
-                if (!iso || !iso.startsWith(prefix)) return;
-                if (!byDay.has(iso)) byDay.set(iso, []);
-                byDay.get(iso).push(r);
-            });
-            const cells = [];
-            ['S','M','T','W','T','F','S'].forEach(w => cells.push(`<span>${w}</span>`));
-            for (let i = 0; i < firstWeekday; i++) cells.push(`<button type="button" class="pg-blank" disabled></button>`);
-            for (let day = 1; day <= daysInMonth; day++) {
-                const iso = `${prefix}-${String(day).padStart(2, '0')}`;
-                const list = byDay.get(iso) || [];
-                const level = list.length >= 5 ? 'pg-deep' : list.length >= 2 ? 'pg-medium' : list.length === 1 ? 'pg-light' : '';
-                const icons = [...new Set(list.map(r => r.discipline))].map(disc => `<i class="fa-solid ${pgMeta[disc].icon} pg-${disc} pg-symbol" aria-hidden="true"></i>`).join('');
-                cells.push(`<button type="button" class="${level}" data-day="${iso}" aria-pressed="${pg.day === iso}" ${list.length ? '' : 'disabled'}><span>${day}</span><span class="pg-icons">${icons}</span></button>`);
-            }
-            const selectedRuns = pg.day && byDay.has(pg.day) ? byDay.get(pg.day) : [];
-            const selection = selectedRuns.length ? `<div id="pg-selection"><div class="pg-row"><strong>${pgText(pgDateLabel(pg.day, { weekday: 'short', month: 'short', day: 'numeric' }))}</strong><button type="button" class="pg-link" data-day="">Clear</button></div>${selectedRuns.map(r => `<div class="pg-entry pg-row"><span>${pgText(pgSeriesTitle(r))}<small>${pgText(pgEntryContext(r))}</small></span><b>${pgText(pgRunResult(r))}</b></div>`).join('')}</div>` : '';
-            box.innerHTML = `<div class="pg-row"><h3>${pgText(pgMonthText(d))}</h3><div class="pg-month-nav"><button type="button" data-month="-1" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button><button type="button" data-month="1" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button></div></div><div class="pg-week">${cells.join('')}</div><div class="pg-legend"><span class="pg-light">1</span><span class="pg-medium">2–4</span><span class="pg-deep">5+ runs</span></div>${selection}`;
-        }
-        function pgRenderTimeline(runs) {
-            const box = pgById('pg-timeline');
-            const days = pgDayRuns(runs);
-            pgById('pg-day-count').textContent = `${pgPlural(days.length, 'training day')} · ${pgPlural(runs.length, 'run')}`;
-            if (!days.length) {
-                box.innerHTML = `<div class="pg-empty">No training days match this view.</div>`;
+            const badge = document.getElementById(`${prefix}-filter-badge`);
+            if (!badge) return;
+            if (prefix === 'prog') {
+                const hasCustom = document.getElementById('pg-range').value !== 'all' || !!progDay;
+                const active = count > 0 || hasCustom;
+                badge.textContent = active ? 'Active' : '';
+                badge.classList.toggle('hidden', !active);
                 return;
             }
-            box.innerHTML = days.map(([iso, list]) => {
-                const [, m, d] = iso.split('-');
-                const month = pgDateLabel(iso, { month: 'short' });
-                const names = [...new Set(list.map(r => r.discipline))].map(disc => `<span class="pg-${disc}"><i class="fa-solid ${pgMeta[disc].icon} pg-symbol" aria-hidden="true"></i>${pgMeta[disc].name}</span>`).join('');
-                const records = list.map(r => `<div class="pg-record pg-${r.discipline}"><div class="pg-row"><div class="pg-title"><span class="pg-symbol"><i class="fa-solid ${pgMeta[r.discipline].icon}" aria-hidden="true"></i></span><div><strong>${pgText(pgSeriesTitle(r))}</strong><small>${pgText(pgEntryContext(r))}</small></div></div><b>${pgText(pgRunResult(r))}</b></div>${r.notes ? `<p>${pgText(r.notes)}</p>` : ''}</div>`).join('');
-                return `<details class="pg-box" ${pg.day === iso ? 'open' : ''}><summary class="pg-row"><div class="pg-date"><b>${month}<span>${Number(d)}</span></b><div><strong>${pgText(pgDateLabel(iso, { weekday: 'long', month: 'short', day: 'numeric' }))}</strong><small>${pgPlural(list.length, 'run')}</small></div></div><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary><div class="pg-names">${names}</div>${records}</details>`;
-            }).join('');
-        }
-        function pgRenderSpeed(runs) {
-            const box = pgById('pg-speed');
-            const toggle = pgById('pg-speed-toggle');
-            const speedRuns = pgChrono(runs.filter(r => r.discipline === 'speed'));
-            const ftr = speedRuns.filter(r => r.speedMode === 'timer' && pgValid(r.arrowsCount) && pgValid(r.time));
-            const far = speedRuns.filter(r => r.speedMode !== 'timer' && pgValid(r.arrowsCount) && pgValid(r.time) && Number(r.time) > 0);
-            toggle.innerHTML = `<button type="button" data-drill="timer" aria-pressed="${pg.drill === 'timer'}">FTR · Fixed Time</button><button type="button" data-drill="arrows" aria-pressed="${pg.drill === 'arrows'}">FAR · Fixed Arrow</button>`;
-            const list = pg.drill === 'timer' ? ftr : far;
-            const bestFtr = ftr.length ? [...ftr].sort((a, b) => Number(b.arrowsCount) - Number(a.arrowsCount) || Number(a.time) - Number(b.time))[0] : null;
-            const bestFar = far.length ? [...far].sort((a, b) => Number(a.time) - Number(b.time) || Number(b.arrowsCount) - Number(a.arrowsCount))[0] : null;
-            const summary = `<div class="pg-speed-overview">
-                <button type="button" class="pg-speed-summary pg-speed-ftr" data-drill="timer" ${bestFtr ? '' : 'disabled'}><span>Best FTR</span><strong>${bestFtr ? `${bestFtr.arrowsCount} arr` : '—'}</strong><small>${bestFtr ? `in ${pgFormatNumber(Number(bestFtr.time), 's')} · ${pgText(bestFtr.date)}` : 'No FTR runs yet'}</small></button>
-                <button type="button" class="pg-speed-summary pg-speed-far" data-drill="arrows" ${bestFar ? '' : 'disabled'}><span>Best FAR</span><strong>${bestFar ? `${pgFormatNumber(Number(bestFar.time), 's')}` : '—'}</strong><small>${bestFar ? `${bestFar.arrowsCount} arrows · ${pgText(bestFar.date)}` : 'No FAR runs yet'}</small></button>
-            </div>`;
-            if (!list.length) {
-                box.innerHTML = `${summary}<div class="pg-empty">No ${pg.drill === 'timer' ? 'FTR · Fixed Time' : 'FAR · Fixed Arrow'} runs match the current filters.</div>`;
-                return;
+            if (count > 0) {
+                badge.textContent = `${count} active`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
             }
-            const series = pgBuildSeries(list);
-            const active = series[0];
-            box.innerHTML = `${summary}
-                <div class="pg-switch pg-speed-view-switch" role="group" aria-label="Speed Draw view">
-                    <button type="button" data-speed-view="runs" aria-pressed="${pg.speedView === 'runs'}">Individual runs</button>
-                    <button type="button" data-speed-view="daily" aria-pressed="${pg.speedView === 'daily'}">Training-day averages</button>
-                </div>
-                ${active ? pgChartCard(active, `${pg.drill === 'timer' ? 'FTR' : 'FAR'} most practised`) : ''}`;
-        }
-        function pgRenderExplore(series) {
-            const q = pg.search.trim().toLowerCase();
-            const matches = q ? series.filter(s => s.title.toLowerCase().includes(q) || pgMeta[s.discipline].name.toLowerCase().includes(q)) : series;
-            const opts = pgById('pg-options');
-            if (!matches.length) {
-                opts.innerHTML = `<p class="pg-empty" style="border:0;margin:0;padding:12px 0">No events match "${pgText(pg.search)}".</p>`;
-                pgById('pg-more').innerHTML = '';
-                return;
-            }
-            opts.innerHTML = matches.map(s => `<button type="button" data-select-series="${pgText(s.key)}" aria-pressed="${pg.selected === s.key}"><div class="pg-row"><strong>${pgText(s.title)}</strong><span>${pgPlural(s.count, 'run')}</span></div><small>${pgMeta[s.discipline].name} · Best: ${pgFormatNumber(s.best, s.unit)}</small></button>`).join('');
-            const chosen = series.find(s => s.key === pg.selected);
-            pgById('pg-more').innerHTML = chosen ? pgChartCard(chosen, 'Selected event', true) : '';
-        }
-        function pgRenderOverview(runs) {
-            const kpi = pgById('prog-kpi-grid');
-            const out = pgById('pg-overview');
-            const days = new Set(runs.map(r => pgDate(r.date)).filter(Boolean)).size;
-            const arrows = runs.reduce((s, r) => s + (Number(r.arrowsCount) || 0), 0);
-            const hb = runs.filter(r => r.discipline === 'horseback');
-            const gr = runs.filter(r => r.discipline === 'ground');
-            const sp = runs.filter(r => r.discipline === 'speed');
-            kpi.innerHTML = `<div><b>${runs.length}</b><span>Runs</span></div><div><b>${days}</b><span>Days</span></div><div><b>${arrows}</b><span>Arrows</span></div><div><b>${sp.length}</b><span>Speed</span></div>`;
-            const byDisc = [
-                { id: 'horseback', runs: hb },
-                { id: 'ground', runs: gr },
-                { id: 'speed', runs: sp }
-            ];
-            out.innerHTML = `<div class="pg-highlights">${byDisc.filter(d => progCat === 'ALL' || progCat === d.id).map(d => {
-                const s = pgBuildSeries(d.runs)[0];
-                return `<div class="pg-lead pg-row pg-box pg-${d.id}"><div class="pg-title"><span class="pg-symbol"><i class="fa-solid ${pgMeta[d.id].icon}" aria-hidden="true"></i></span><div><strong>${pgMeta[d.id].name}</strong><small>${pgPlural(d.runs.length, 'run')}${s ? ` · Top: ${pgText(s.title)}` : ''}</small></div></div><span>${s ? pgFormatNumber(s.best, s.unit) : '—'}</span></div>`;
-            }).join('')}</div>`;
-        }
-        function pgRenderAnalysis(runs) {
-            const el = pgById('pg-analysis');
-            if (!el) return;
-            const hbValid = runs.filter(r => r.discipline === 'horseback' && r.validRun !== false && r.targetMode !== 'other' && pgValid(r.totalScore));
-            const grPts = runs.filter(r => r.discipline === 'ground' && r.scoreMode !== 'hits' && pgValid(r.scoreVal));
-            if (!hbValid.length && !grPts.length) {
-                el.hidden = true;
-                return;
-            }
-            el.hidden = false;
-            const hbAvg = hbValid.length ? pgMean(hbValid.map(r => Number(r.totalScore))).toFixed(2) : null;
-            const grAvg = grPts.length ? pgMean(grPts.map(r => Number(r.scoreVal))).toFixed(2) : null;
-            el.innerHTML = `<summary class="pg-row"><span>Quick summary</span><i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i></summary>
-                <div class="pg-stat">
-                    ${hbAvg !== null ? `<div class="pg-row"><span>Horseback 5pt / IHAA average</span><strong>${hbAvg} pts</strong></div>` : ''}
-                    ${grAvg !== null ? `<div class="pg-row"><span>Ground points average</span><strong>${grAvg} pts</strong></div>` : ''}
-                </div>`;
-        }
-        function pgBind() {
-            if (pg.mounted) return;
-            pg.mounted = true;
-            const root = pgById('tab-progress');
-            root.addEventListener('click', e => {
-                const catBtn = e.target.closest('[data-progress-cat]');
-                if (catBtn) { setProgCat(catBtn.dataset.progressCat); return; }
-                const viewBtn = e.target.closest('#pg-mode [data-view]');
-                if (viewBtn) { pg.view = viewBtn.dataset.view; renderProgress(); return; }
-                const drillBtn = e.target.closest('[data-drill]');
-                if (drillBtn) { pg.drill = drillBtn.dataset.drill; renderProgress(); return; }
-                const speedViewBtn = e.target.closest('[data-speed-view]');
-                if (speedViewBtn) { pg.speedView = speedViewBtn.dataset.speedView; renderProgress(); return; }
-                const dayBtn = e.target.closest('[data-day]');
-                if (dayBtn) { pg.day = dayBtn.dataset.day === pg.day ? '' : dayBtn.dataset.day; renderProgress(); return; }
-                const monthBtn = e.target.closest('[data-month]');
-                if (monthBtn) { pg.month = new Date(pg.month.getFullYear(), pg.month.getMonth() + Number(monthBtn.dataset.month), 1); renderProgress(); return; }
-                const pinBtn = e.target.closest('[data-pin]');
-                if (pinBtn) { pg.selected = pinBtn.dataset.pin; renderProgress(); return; }
-                const selBtn = e.target.closest('[data-select-series]');
-                if (selBtn) { pg.selected = selBtn.dataset.selectSeries; renderProgress(); pgById('pg-more')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
-                const runCard = e.target.closest('[data-run-id]');
-                if (runCard) { openHistoryRun(runCard.dataset.runId); }
-            });
-            pgById('pg-range').addEventListener('change', e => {
-                pg.range = e.target.value;
-                pgById('pg-dates').hidden = pg.range !== 'custom';
-                if (pg.range !== 'custom') renderProgress();
-            });
-            pgById('pg-apply').addEventListener('click', () => {
-                const from = pgById('pg-from').value, to = pgById('pg-to').value;
-                if (!from || !to || from > to) { showToast('Select a valid date range'); return; }
-                pg.from = from; pg.to = to; pg.range = 'custom'; renderProgress();
-            });
-            pgById('prog-advanced').addEventListener('click', () => {
-                const panel = pgById('prog-filter-body');
-                const open = panel.hidden;
-                if (open) pg.draft = pgFilterValues();
-                else if (pg.draft) pgSetDraft(pg.draft);
-                panel.hidden = !open;
-                pgById('prog-advanced').setAttribute('aria-expanded', String(open));
-                pgUpdateDraftCount();
-            });
-            pgById('prog-filter-body').addEventListener('change', () => pgUpdateDraftCount());
-            pgById('pg-confirm').addEventListener('click', () => {
-                pg.draft = null;
-                pgCanCloseFilters();
-                renderProgress();
-            });
-            pgById('pg-search').addEventListener('input', e => { pg.search = e.target.value; renderProgress(); });
-            pgById('pg-month-only').addEventListener('click', () => {
-                const y = pg.month.getFullYear(), m = pg.month.getMonth();
-                pg.from = pgIso(new Date(y, m, 1));
-                pg.to = pgIso(new Date(y, m + 1, 0));
-                pg.range = 'range';
-                pgById('pg-range').value = 'month';
-                renderProgress();
-            });
-            pgById('pg-view-month').addEventListener('click', () => {
-                const tl = pgById('pg-timeline-section');
-                tl.hidden = false; tl.open = true;
-                tl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-        }
-        function pgUpdateDraftCount() {
-            const count = getFilteredRuns('prog', progCat).filter(r => pgInRange(r, pgDays())).length;
-            const el = pgById('pg-matches');
-            if (el) el.textContent = `${pgPlural(count, 'run')} match these filters`;
-        }
-        function resetProgressView() {
-            progCat = 'ALL';
-            pg.range = 'all'; pg.from = ''; pg.to = ''; pg.day = ''; pg.selected = ''; pg.search = '';
-            pgById('pg-range').value = 'all';
-            pgById('pg-dates').hidden = true;
-            pgById('pg-search').value = '';
-            pgById('prog-discipline').value = 'ALL';
-            pgResetFilterInputs();
-            populateFilterDropdowns('prog');
-            pgCanCloseFilters();
-            renderProgress();
-            showToast('Progress filters reset');
-        }
-        window.setProgCat = function(cat) {
-            progCat = cat;
-            pgById('prog-discipline').value = cat;
-            document.querySelectorAll('[data-progress-cat]').forEach(btn => {
-                btn.setAttribute('aria-pressed', String(btn.dataset.progressCat === cat));
-            });
-            updateFilterVisibilityForDiscipline('prog', cat);
-            renderProgress();
-        };
-        function renderProgress() {
-            pgBind();
-            clearProgressCharts();
-            const range = pgDays();
-            const allFiltered = getFilteredRuns('prog', progCat);
-            const runs = allFiltered.filter(r => pgInRange(r, range));
-            const series = pgBuildSeries(runs);
-            pgById('pg-period').textContent = `${range.label} · ${pgFilterText()}`;
-            pgById('prog-reset').hidden = !pgHasFilters();
-            document.querySelectorAll('#tab-progress .pg-scope').forEach(el => {
-                el.textContent = `${progCat === 'ALL' ? 'All disciplines' : pgMeta[progCat].name} · ${range.label}`;
-            });
-            document.querySelectorAll('#pg-mode [data-view]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.view === pg.view)));
-            pgById('pg-explain').textContent = pg.view === 'daily' ? 'One point per training day (average).' : 'One point per logged run.';
-            pgById('pg-speed-toggle-bubble').hidden = progCat !== 'speed';
-            pgById('pg-speed-section').hidden = progCat !== 'speed';
-            pgById('pg-feedback').hidden = runs.length > 0;
-            pgById('pg-feedback').textContent = runs.length ? '' : 'No runs match the selected date range and filters. Try broadening your filters or log a new run.';
-            pgRenderOverview(runs);
-            if (progCat === 'speed') pgRenderSpeed(runs);
-            const top = series.slice(0, 3);
-            pgById('pg-charts').innerHTML = top.length
-                ? top.map((s, i) => pgChartCard(s, `#${i + 1} most practised`)).join('')
-                : `<div class="pg-empty">Log runs with comparable tracks, targets, or drills to see trend charts.</div>`;
-            pgRenderCalendar(runs);
-            pgRenderTimeline(runs);
-            pgById('pg-timeline-section').hidden = runs.length === 0;
-            pgRenderExplore(series);
-            pgRenderAnalysis(runs);
-            document.querySelectorAll('#tab-progress canvas[data-series-key]').forEach(canvas => {
-                const s = series.find(item => item.key === canvas.dataset.seriesKey);
-                if (s) pgMountChart(canvas, s, s.discipline === 'speed' && progCat === 'speed' ? pg.speedView : pg.view);
-            });
         }
 
         // =====================================================
-        // HISTORY TAB
+        // TAB 3: PROGRESS · Compact dashboard
+        // =====================================================
+        let progCharts = [], progView = 'runs', progDay = null, progPinned = [];
+        let progMonth = null, progSpeedEvent = 'arrows', progSpeedView = 'overview';
+        let progDateFrom = '', progDateTo = '', progRangeMode = 'all';
+
+        function clearProgressCharts() {
+            progCharts.forEach(c => { try { c.destroy(); } catch {} });
+            progCharts = [];
+        }
+
+        function parseRunDateObj(r) {
+            const raw = String(r.date || '').trim();
+            let m = raw.match(/^(\d{2})\/(\d{2})\/(\d{2})$/);
+            if (m) {
+                const y = 2000 + Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+                const dt = new Date(y, mo, d);
+                if (dt.getFullYear() === y && dt.getMonth() === mo && dt.getDate() === d) return dt;
+            }
+            m = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (m) {
+                const y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+                const dt = new Date(y, mo, d);
+                if (dt.getFullYear() === y && dt.getMonth() === mo && dt.getDate() === d) return dt;
+            }
+            const t = new Date(raw);
+            return Number.isNaN(t.getTime()) ? null : new Date(t.getFullYear(), t.getMonth(), t.getDate());
+        }
+
+        function toIsoDate(dt) {
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatShortDate(dt) {
+            return dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function formatMonthYear(dt) {
+            return dt.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+        }
+
+        function todayDayObj() {
+            const now = new Date();
+            return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        }
+
+        function startOfWeekMon(dt) {
+            const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+            const offset = (d.getDay() + 6) % 7;
+            d.setDate(d.getDate() - offset);
+            return d;
+        }
+
+        function getDateBounds() {
+            const today = todayDayObj();
+            const mode = progRangeMode;
+            if (mode === 'all') return { start: null, end: null, label: 'All dates' };
+            if (mode === 'month') {
+                const start = new Date(today.getFullYear(), today.getMonth(), 1);
+                const end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                return { start, end, label: `This month (${formatMonthYear(today)})` };
+            }
+            if (mode === '7' || mode === '30' || mode === '90') {
+                const days = Number(mode);
+                const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (days - 1));
+                return { start, end: today, label: `Last ${days} days` };
+            }
+            if (mode === 'range' && progMonth) {
+                const [y, m] = progMonth.split('-').map(Number);
+                const start = new Date(y, m - 1, 1);
+                const end = new Date(y, m, 0);
+                return { start, end, label: formatMonthYear(start) };
+            }
+            const fromDt = progDateFrom ? new Date(progDateFrom + 'T00:00:00') : null;
+            const toDt = progDateTo ? new Date(progDateTo + 'T00:00:00') : null;
+            const validFrom = fromDt && !Number.isNaN(fromDt.getTime()) ? new Date(fromDt.getFullYear(), fromDt.getMonth(), fromDt.getDate()) : null;
+            const validTo = toDt && !Number.isNaN(toDt.getTime()) ? new Date(toDt.getFullYear(), toDt.getMonth(), toDt.getDate()) : null;
+            if (validFrom && validTo) return { start: validFrom, end: validTo, label: `${formatShortDate(validFrom)} – ${formatShortDate(validTo)}` };
+            if (validFrom) return { start: validFrom, end: null, label: `From ${formatShortDate(validFrom)}` };
+            if (validTo) return { start: null, end: validTo, label: `Until ${formatShortDate(validTo)}` };
+            return { start: null, end: null, label: 'Custom dates' };
+        }
+
+        function inDateRange(dt, bounds) {
+            if (!dt) return !bounds.start && !bounds.end;
+            if (bounds.start && dt < bounds.start) return false;
+            if (bounds.end && dt > bounds.end) return false;
+            return true;
+        }
+
+        function getFilteredProgressRuns() {
+            const c = getActiveFilterCriteria('prog');
+            const bounds = getDateBounds();
+            return state.runs.filter(r => {
+                if (!matchesCriteria(r, c)) return false;
+                if (progCat !== 'ALL' && r.discipline !== progCat) return false;
+                const dt = parseRunDateObj(r);
+                if (!inDateRange(dt, bounds)) return false;
+                if (progDay && toIsoDate(dt || new Date(0)) !== progDay) return false;
+                return true;
+            });
+        }
+
+        function hasAnyProgressFilter() {
+            const c = getActiveFilterCriteria('prog');
+            const extraField = Object.entries(c).some(([k, v]) => k === 'archer' ? (v !== 'ALL' && v !== state.activeArcher) : v !== 'ALL');
+            return progCat !== 'ALL' || progRangeMode !== 'all' || !!progDay || extraField || progPinned.length > 0;
+        }
+
+        function resetProgressFilters() {
+            progCat = 'ALL';
+            progRangeMode = 'all';
+            progDateFrom = '';
+            progDateTo = '';
+            progDay = null;
+            progPinned = [];
+            progMonth = null;
+            document.getElementById('pg-range').value = 'all';
+            document.getElementById('pg-from').value = '';
+            document.getElementById('pg-to').value = '';
+            document.getElementById('pg-dates').hidden = true;
+            syncDisciplineButtons();
+        }
+
+        function syncDisciplineButtons() {
+            document.querySelectorAll('[data-progress-cat]').forEach(btn => {
+                btn.setAttribute('aria-pressed', String(btn.getAttribute('data-progress-cat') === progCat));
+            });
+            document.getElementById('prog-discipline').value = progCat;
+            updateFilterVisibilityForDiscipline('prog', progCat);
+        }
+
+        window.setProgCat = function(cat) {
+            progCat = cat;
+            progDay = null;
+            syncDisciplineButtons();
+            renderProgress();
+        };
+
+        function runMetricValue(r) {
+            if (r.discipline === 'horseback') {
+                if (r.validRun === false) return 0;
+                return Number(r.totalScore ?? r.rawPts ?? 0) || 0;
+            }
+            if (r.discipline === 'ground') {
+                return Number(r.scoreVal ?? r.totalScore ?? 0) || 0;
+            }
+            if (r.discipline === 'speed') {
+                return r.speedMode === 'timer' ? (Number(r.arrowsCount) || 0) : (Number(r.time) || 0);
+            }
+            return 0;
+        }
+
+        function runArrowsCount(r) {
+            const a = Number(r.arrowsCount);
+            if (Number.isFinite(a) && a > 0) return a;
+            if (r.discipline === 'ground' && r.scoreMode === 'hits') return Number(r.hitsTotal) || 0;
+            return 0;
+        }
+
+        function eventKeyForRun(r) {
+            if (r.discipline === 'horseback') return `HB · ${r.track || 'Track'}`;
+            if (r.discipline === 'ground') return `GR · ${r.distance || '15m'} (${r.scoreMode === 'hits' ? 'Hits' : 'Pts'})`;
+            return `SD · ${speedModeLabel(r)}`;
+        }
+
+        function eventUnitInfo(r) {
+            if (r.discipline === 'horseback') {
+                return r.targetMode === 'other'
+                    ? { unit: '%', higherBetter: true, label: `${r.targetType || 'Target'} accuracy` }
+                    : { unit: r.ihaaEnabled ? 'IHAA pts' : 'pts', higherBetter: true, label: r.ihaaEnabled ? 'IHAA score' : 'Points' };
+            }
+            if (r.discipline === 'ground') {
+                return r.scoreMode === 'hits'
+                    ? { unit: '%', higherBetter: true, label: 'Hit accuracy' }
+                    : { unit: 'pts', higherBetter: true, label: 'Round points' };
+            }
+            return r.speedMode === 'timer'
+                ? { unit: 'arrows', higherBetter: true, label: 'Arrows shot' }
+                : { unit: 's', higherBetter: false, label: 'Total time' };
+        }
+
+        function renderProgressScopeText() {
+            const c = getActiveFilterCriteria('prog');
+            const bounds = getDateBounds();
+            const catName = progCat === 'ALL' ? 'All disciplines' : (progCat === 'horseback' ? 'Horseback Archery' : progCat === 'ground' ? 'Ground Archery' : 'Speed Draw');
+            const bits = [catName, bounds.label];
+            if (c.archer !== 'ALL') bits.push(`Archer: ${c.archer}`);
+            if (c.venue !== 'ALL') bits.push(`Venue: ${c.venue}`);
+            if (c.horse !== 'ALL') bits.push(`Horse: ${c.horse}`);
+            if (c.bow !== 'ALL') bits.push(`Bow: ${c.bow}`);
+            if (c.drawStyle !== 'ALL') bits.push(c.drawStyle);
+            if (c.hand !== 'ALL') bits.push(c.hand);
+            if (progDay) bits.push(`Day: ${progDay}`);
+            return bits.join(' · ');
+        }
+
+        function renderProgress() {
+            clearProgressCharts();
+            const c = getActiveFilterCriteria('prog');
+            const bounds = getDateBounds();
+            updateFilterBadge('prog', c);
+            document.getElementById('prog-reset').hidden = !hasAnyProgressFilter();
+            document.getElementById('pg-period').textContent = `${bounds.label} · ${c.archer === 'ALL' ? 'All archers' : c.archer}`;
+
+            const scopeStr = renderProgressScopeText();
+            document.querySelectorAll('#tab-progress .pg-scope').forEach(el => { el.textContent = scopeStr; });
+
+            const runs = getFilteredProgressRuns();
+            const feedback = document.getElementById('pg-feedback');
+            if (runs.length === 0) {
+                feedback.hidden = false;
+                feedback.textContent = 'No runs match the current filters for this scope.';
+            } else {
+                feedback.hidden = true;
+            }
+
+            renderProgKpis(runs);
+            renderProgOverview(runs);
+            renderProgSpeed(runs);
+            renderProgTrends(runs);
+            renderProgCalendar(runs, bounds);
+            renderProgTimeline(runs);
+            renderProgExplore(runs);
+            renderProgAnalysis(runs);
+        }
+
+        function isHitRun(r){
+            if(r.discipline==='horseback')return r.validRun!==false&&((r.targetMode==='other'?r.rawPts:r.totalScore)>0);
+            if(r.discipline==='ground')return r.scoreMode==='hits'?(Number(r.scoreVal||0)>0):(Number(r.scoreVal||0)>0);
+            if(r.discipline==='speed')return r.targetType&&r.rawPts!=null?Number(r.rawPts)>0:false;
+            return false;
+        }
+        function hitRateSummary(runs){
+            const targetRuns=runs.filter(r=>r.discipline==='horseback'||r.discipline==='ground'||(r.discipline==='speed'&&r.targetType&&r.rawPts!=null));
+            const hits=targetRuns.filter(isHitRun).length;
+            return targetRuns.length?`${Math.round(hits/targetRuns.length*100)}% (${hits}/${targetRuns.length} runs)`:'—';
+        }
+        function fmtRunDate(r){return r.date||r.day||'';}
+        function bestRunLabel(r,metric){
+            const score=metric===null?'':metric===undefined?`${runMetricValue(r)} ${eventUnitInfo(r).unit}`:metric;
+            const date=fmtRunDate(r);
+            return {score,meta:[r.horse||r.distance||r.drawStyle||'',date].filter(Boolean).join(' · ')};
+        }
+        function renderProgKpis(runs) {
+            const days = new Set(runs.map(r => toIsoDate(parseRunDateObj(r) || new Date(0))));
+            const totalArrows = runs.reduce((s, r) => s + runArrowsCount(r), 0);
+            const hitRuns = runs.filter(isHitRun).length;
+            const hitRate = runs.length ? `${Math.round((hitRuns / runs.length) * 100)}%` : '0%';
+            document.getElementById('prog-kpi-grid').innerHTML = `
+                <div><b>${runs.length}</b><span>Runs</span></div>
+                <div><b>${days.size}</b><span>Training days</span></div>
+                <div><b>${totalArrows}</b><span>Arrows</span></div>
+                <div><b>${hitRate}</b><span>Hit rate</span></div>
+            `;
+        }
+
+        window.openHistoryRun = function(id) {
+            switchTab('history');
+            const target = document.querySelector(`[data-history-run="${CSS.escape(String(id))}"]`);
+            if (target) {
+                target.open = true;
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        };
+
+        function renderProgOverview(runs) {
+            const el = document.getElementById('pg-overview');
+            if (progCat !== 'ALL') {
+                const dRuns = runs.filter(r => r.discipline === progCat);
+                if (!dRuns.length) {
+                    el.innerHTML = `<div class="pg-empty">No ${escapeHtml(progCat)} runs in this selection.</div>`;
+                    return;
+                }
+                if (progCat === 'horseback') {
+                    const best = dRuns.reduce((b, r) => runMetricValue(r) > runMetricValue(b) ? r : b, dRuns[0]);
+                    const bInfo = bestRunLabel(best);
+                    el.innerHTML = `<div class="pg-highlights"><div class="pg-accuracy">Hit rate: ${escapeHtml(hitRateSummary(dRuns))}</div><div class="pg-discipline-best" data-run-id="${escapeHtml(String(best.id))}"><small>Best score</small><b>${escapeHtml(bInfo.score)}</b><em>${escapeHtml(bInfo.meta)}</em></div></div>`;
+                } else if (progCat === 'ground') {
+                    const best = dRuns.reduce((b, r) => runMetricValue(r) > runMetricValue(b) ? r : b, dRuns[0]);
+                    const bInfo = bestRunLabel(best);
+                    el.innerHTML = `<div class="pg-highlights"><div class="pg-accuracy">Hit rate: ${escapeHtml(hitRateSummary(dRuns))}</div><div class="pg-discipline-best" data-run-id="${escapeHtml(String(best.id))}"><small>Best round</small><b>${escapeHtml(bInfo.score)}</b><em>${escapeHtml(bInfo.meta)}</em></div></div>`;
+                } else {
+                    const fixedTime = dRuns.filter(r => r.speedMode === 'timer' && Number(r.arrowsCount) > 0);
+                    const fixedArrow = dRuns.filter(r => r.speedMode !== 'timer' && Number(r.time) > 0);
+                    const bestTime = fixedTime.length ? fixedTime.reduce((b, r) => Number(r.arrowsCount) > Number(b.arrowsCount) ? r : b, fixedTime[0]) : null;
+                    const bestArrow = fixedArrow.length ? fixedArrow.reduce((b, r) => Number(r.time) < Number(b.time) ? r : b, fixedArrow[0]) : null;
+                    const timeLbl = bestTime ? bestRunLabel(bestTime, `${bestTime.arrowsCount} arrows`) : null;
+                    const arrowLbl = bestArrow ? bestRunLabel(bestArrow, `${Number(bestArrow.time).toFixed(2)}s (${bestArrow.arrowsCount || '?'} arr)`) : null;
+                    el.innerHTML = `<div class="pg-overview-speed-bests"><div class="pg-best pg-speed-summary pg-speed-far"${bestTime ? ` data-run-id="${escapeHtml(String(bestTime.id))}"` : ''}><small>Best FTR · Fixed Time Run</small><b>${timeLbl ? escapeHtml(timeLbl.score) : '—'}</b><em>${timeLbl ? escapeHtml(timeLbl.meta) : 'No FTR runs'}</em></div><div class="pg-best pg-speed-summary pg-speed-ftr"${bestArrow ? ` data-run-id="${escapeHtml(String(bestArrow.id))}"` : ''}><small>Best FAR · Fixed Arrow Run</small><b>${arrowLbl ? escapeHtml(arrowLbl.score) : '—'}</b><em>${arrowLbl ? escapeHtml(arrowLbl.meta) : 'No FAR runs'}</em></div></div>`;
+                }
+                return;
+            }
+
+            if (runs.length === 0) {
+                el.innerHTML = `<div class="pg-empty">Log runs to see discipline volume, recent trend, and highlights.</div>`;
+                return;
+            }
+
+            const cats = [
+                { key: 'horseback', label: 'Horseback', icon: 'fa-horse-head', cls: 'pg-horseback' },
+                { key: 'ground', label: 'Ground', icon: 'fa-bullseye', cls: 'pg-ground' },
+                { key: 'speed', label: 'Speed Draw', icon: 'fa-stopwatch', cls: 'pg-speed' }
+            ];
+
+            const now = todayDayObj();
+            const weekStarts = [];
+            for (let i = 7; i >= 0; i--) {
+                const ws = startOfWeekMon(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i * 7));
+                weekStarts.push(ws);
+            }
+
+            const cardsHtml = cats.map(cat => {
+                const cRuns = runs.filter(r => r.discipline === cat.key);
+                const cDays = new Set(cRuns.map(r => toIsoDate(parseRunDateObj(r) || new Date(0)))).size;
+                const cArrows = cRuns.reduce((s, r) => s + runArrowsCount(r), 0);
+
+                const weekCounts = weekStarts.map(ws => {
+                    const we = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 6);
+                    return cRuns.filter(r => {
+                        const dt = parseRunDateObj(r);
+                        return dt && dt >= ws && dt <= we;
+                    }).length;
+                });
+                const maxWk = Math.max(1, ...weekCounts);
+                const barsHtml = weekCounts.map(cnt => {
+                    const pct = cnt === 0 ? 10 : Math.max(20, Math.round((cnt / maxWk) * 100));
+                    return `<i style="height:${pct}%" title="${cnt} runs"></i>`;
+                }).join('');
+
+                const recent4 = weekCounts.slice(-4).reduce((a, b) => a + b, 0);
+                const prev4 = weekCounts.slice(0, 4).reduce((a, b) => a + b, 0);
+                const diff = recent4 - prev4;
+                const trendTxt = diff > 0 ? `+${diff} vs prior 4w` : (diff < 0 ? `${diff} vs prior 4w` : 'Steady');
+                const sparkColor = cat.key === 'ground' ? '#087f7a' : '#7e22ce';
+
+                return `
+                    <div class="pg-box ${cat.cls}" style="padding:0;overflow:hidden;margin-bottom:9px">
+                        <div class="pg-row pg-lead" style="background:var(--tint)">
+                            <div class="pg-title">
+                                <span class="pg-symbol"><i class="fa-solid ${cat.icon}" aria-hidden="true"></i></span>
+                                <strong>${cat.label}</strong>
+                            </div>
+                            <span>${cRuns.length} runs · ${cDays}d · ${cArrows} arr</span>
+                        </div>
+                        <div style="padding:0 12px 11px">
+                            <div class="pg-row pg-volume">
+                                <span>8-week run cadence</span>
+                                <div class="pg-bars" aria-hidden="true">${barsHtml}</div>
+                            </div>
+                            <div class="pg-row pg-trend">
+                                <div>
+                                    <strong>4-week momentum</strong>
+                                    <small>${recent4} runs last 4w vs ${prev4} prior 4w</small>
+                                </div>
+                                <b>${escapeHtml(trendTxt)}</b>
+                                <svg viewBox="0 0 48 18" aria-hidden="true">
+                                    <polyline fill="none" stroke="${sparkColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                                        points="${weekCounts.map((v, idx) => `${(idx * 44) / 7 + 2},${15 - Math.round((v / maxWk) * 11)}`).join(' ')}"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const hbRuns = runs.filter(r => r.discipline === 'horseback');
+            const grRuns = runs.filter(r => r.discipline === 'ground');
+            const sdFixedArrow = runs.filter(r => r.discipline === 'speed' && r.speedMode !== 'timer' && Number(r.time) > 0);
+            const bestHb = hbRuns.length ? hbRuns.reduce((b, r) => runMetricValue(r) > runMetricValue(b) ? r : b, hbRuns[0]) : null;
+            const bestGr = grRuns.length ? grRuns.reduce((b, r) => runMetricValue(r) > runMetricValue(b) ? r : b, grRuns[0]) : null;
+            const bestSd = sdFixedArrow.length ? sdFixedArrow.reduce((b, r) => Number(r.time) < Number(b.time) ? r : b, sdFixedArrow[0]) : null;
+            const hbLbl = bestHb ? bestRunLabel(bestHb) : null;
+            const grLbl = bestGr ? bestRunLabel(bestGr) : null;
+            const sdLbl = bestSd ? bestRunLabel(bestSd, `${Number(bestSd.time).toFixed(2)}s (${bestSd.arrowsCount || '?'} arr)`) : null;
+
+            el.innerHTML = `
+                <div class="pg-highlights">
+                    <div class="pg-accuracy">Hit rate: ${escapeHtml(hitRateSummary(runs))}</div>
+                    <div class="pg-bests">
+                        <div class="pg-best"${bestHb ? ` data-run-id="${escapeHtml(String(bestHb.id))}"` : ''}><small>Best Horseback</small><b class="pg-best-line">${hbLbl ? `${escapeHtml(hbLbl.score)}<span>${escapeHtml(hbLbl.meta)}</span>` : '—'}</b></div>
+                        <div class="pg-best"${bestGr ? ` data-run-id="${escapeHtml(String(bestGr.id))}"` : ''}><small>Best Ground</small><b class="pg-best-line">${grLbl ? `${escapeHtml(grLbl.score)}<span>${escapeHtml(grLbl.meta)}</span>` : '—'}</b></div>
+                        <div class="pg-best"${bestSd ? ` data-run-id="${escapeHtml(String(bestSd.id))}"` : ''}><small>Fastest Speed</small><b class="pg-best-line">${sdLbl ? `${escapeHtml(sdLbl.score)}<span>${escapeHtml(sdLbl.meta)}</span>` : '—'}</b></div>
+                    </div>
+                </div>
+                ${cardsHtml}
+            `;
+        }
+
+        function renderProgSpeed(runs) {
+            const toggleBubble = document.getElementById('pg-speed-toggle-bubble');
+            const toggleEl = document.getElementById('pg-speed-toggle');
+            const sec = document.getElementById('pg-speed-section');
+            const el = document.getElementById('pg-speed');
+            if (progCat !== 'speed') {
+                toggleBubble.hidden = true;
+                sec.hidden = true;
+                return;
+            }
+            sec.hidden = false;
+
+            const sdRuns = runs.filter(r => r.discipline === 'speed');
+            const fixedArrow = sdRuns.filter(r => r.speedMode !== 'timer');
+            const fixedTime = sdRuns.filter(r => r.speedMode === 'timer');
+            toggleBubble.hidden = false;
+
+            toggleEl.innerHTML = `
+                <button type="button" data-drill="timer" aria-pressed="${String(progSpeedEvent === 'timer')}">FTR · Fixed Time (${fixedTime.length})</button>
+                <button type="button" data-drill="arrows" aria-pressed="${String(progSpeedEvent === 'arrows')}">FAR · Fixed Arrow (${fixedArrow.length})</button>
+            `;
+
+            const activeList = progSpeedEvent === 'timer' ? fixedTime : fixedArrow;
+            if (activeList.length === 0) {
+                el.innerHTML = `<div class="pg-empty">No ${progSpeedEvent === 'timer' ? 'FTR · Fixed Time Run' : 'FAR · Fixed Arrow Run'} entries in this selection.</div>`;
+                return;
+            }
+
+            const times = activeList.map(r => Number(r.time) || 0).filter(n => n > 0);
+            const arrows = activeList.map(r => Number(r.arrowsCount) || 0).filter(n => n > 0);
+
+            const fastest = times.length ? Math.min(...times).toFixed(2) + 's' : '—';
+            const avgTime = times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(2) + 's' : '—';
+            const avgArrows = arrows.length ? (arrows.reduce((a, b) => a + b, 0) / arrows.length).toFixed(1) : '—';
+            const maxArrows = arrows.length ? Math.max(...arrows) + ' arr' : '—';
+            const scored = activeList.filter(r => r.targetType && r.rawPts != null);
+            const hitCount = scored.filter(isHitRun).length;
+            const targetRate = scored.length ? `${Math.round(hitCount / scored.length * 100)}% (${hitCount}/${scored.length} runs)` : 'No target scores';
+
+            el.innerHTML = `
+                <div class="pg-box pg-stat pg-speed">
+                    <div class="pg-row">
+                        <div>
+                            <strong>${progSpeedEvent === 'timer' ? 'FTR · Fixed Time Run' : 'FAR · Fixed Arrow Run'}</strong>
+                            <small>${activeList.length} logged drill${activeList.length === 1 ? '' : 's'}</small>
+                        </div>
+                        <strong>${progSpeedEvent === 'timer' ? maxArrows : fastest}</strong>
+                    </div>
+                    <div class="pg-stat-grid">
+                        <div><span>Avg time</span><b>${avgTime}</b></div>
+                        <div><span>Avg arrows</span><b>${avgArrows}</b></div>
+                        <div><span>Target hit rate</span><b>${escapeHtml(targetRate)}</b></div>
+                    </div>
+                </div>
+                <div class="pg-switch pg-speed-view-switch" role="group" aria-label="Speed chart metric">
+                    <button type="button" data-sview="overview" aria-pressed="${String(progSpeedView === 'overview')}">Result trend</button>
+                    <button type="button" data-sview="arrows" aria-pressed="${String(progSpeedView === 'arrows')}">Arrows &amp; time</button>
+                </div>
+                <div class="pg-box pg-chart">
+                    <div class="pg-plot"><canvas id="pg-speed-canvas"></canvas></div>
+                </div>
+            `;
+
+            const canvas = document.getElementById('pg-speed-canvas');
+            if (canvas && typeof Chart !== 'undefined') {
+                const ordered = [...activeList].reverse();
+                const labels = ordered.map((r, i) => r.date || `#${i + 1}`);
+                const data = ordered.map(r => progSpeedView === 'arrows' ? (Number(r.arrowsCount) || 0) : (runMetricValue(r) || 0));
+                const chart = new Chart(canvas.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: progSpeedView === 'arrows' ? 'Arrows' : (progSpeedEvent === 'timer' ? 'Arrows shot' : 'Total time (s)'),
+                            data,
+                            borderColor: '#9333ea',
+                            backgroundColor: 'rgba(147,51,234,0.14)',
+                            tension: 0.25,
+                            fill: true,
+                            pointRadius: 3
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+                progCharts.push(chart);
+            }
+        }
+
+        function buildTrendEventList(runs) {
+            const groups = new Map();
+            runs.forEach(r => {
+                const key = eventKeyForRun(r);
+                if (!groups.has(key)) groups.set(key, { key, runs: [], days: new Set(), info: eventUnitInfo(r) });
+                const g = groups.get(key);
+                g.runs.push(r);
+                g.days.add(toIsoDate(parseRunDateObj(r) || new Date(0)));
+            });
+            return [...groups.values()].sort((a, b) => (b.days.size - a.days.size) || (b.runs.length - a.runs.length));
+        }
+
+        function renderSingleTrendCard(container, grp, idx, isPinnedCard) {
+            const ordered = [...grp.runs].sort((a, b) => (parseRunDateObj(a) || 0) - (parseRunDateObj(b) || 0) || (a.id - b.id));
+            let seriesLabels = [];
+            let seriesVals = [];
+
+            if (progView === 'daily') {
+                const byDay = new Map();
+                ordered.forEach(r => {
+                    const dk = toIsoDate(parseRunDateObj(r) || new Date(0));
+                    if (!byDay.has(dk)) byDay.set(dk, []);
+                    byDay.get(dk).push(runMetricValue(r));
+                });
+                seriesLabels = [...byDay.keys()];
+                seriesVals = [...byDay.values()].map(arr => +(arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2));
+            } else {
+                seriesLabels = ordered.map((r, i) => r.date || `#${i + 1}`);
+                seriesVals = ordered.map(r => runMetricValue(r));
+            }
+
+            const latest = seriesVals.length ? seriesVals[seriesVals.length - 1] : 0;
+            const best = seriesVals.length ? (grp.info.higherBetter ? Math.max(...seriesVals) : Math.min(...seriesVals)) : 0;
+            const avg = seriesVals.length ? +(seriesVals.reduce((a, b) => a + b, 0) / seriesVals.length).toFixed(2) : 0;
+            const delta = seriesVals.length >= 2 ? +(seriesVals[seriesVals.length - 1] - seriesVals[0]).toFixed(2) : 0;
+            const improved = grp.info.higherBetter ? delta > 0 : delta < 0;
+            const deltaStr = seriesVals.length < 2 ? 'Single point' : `${delta > 0 ? '+' : ''}${delta} ${grp.info.unit}`;
+            const toneClass = grp.key.startsWith('GR') ? 'pg-ground' : 'pg-horseback';
+            const canvasId = `pg-trend-c-${isPinnedCard ? 'pin' : 'top'}-${idx}`;
+            const pinnedNow = progPinned.includes(grp.key);
+
+            const card = document.createElement('div');
+            card.className = `pg-box pg-chart ${toneClass}`;
+            card.innerHTML = `
+                <div class="pg-row pg-title">
+                    <div>
+                        <strong>${escapeHtml(grp.key)}</strong>
+                        <small>${escapeHtml(grp.info.label)} · ${grp.days.size}d · ${grp.runs.length} runs</small>
+                    </div>
+                    <button type="button" class="pg-link" data-pin="${escapeHtml(grp.key)}">
+                        <i class="fa-solid ${pinnedNow ? 'fa-thumbtack' : 'fa-plus'}" aria-hidden="true"></i>${pinnedNow ? 'Pinned' : 'Pin'}
+                    </button>
+                </div>
+                <span class="pg-delta ${improved ? 'pg-gain' : ''}">${escapeHtml(deltaStr)}</span>
+                <div class="pg-stat-grid">
+                    <div><span>Latest</span><b>${latest} ${escapeHtml(grp.info.unit)}</b></div>
+                    <div><span>Best</span><b>${best} ${escapeHtml(grp.info.unit)}</b></div>
+                    <div><span>Average</span><b>${avg} ${escapeHtml(grp.info.unit)}</b></div>
+                    <div><span>Samples</span><b>${seriesVals.length}</b></div>
+                </div>
+                <div class="pg-plot"><canvas id="${canvasId}"></canvas></div>
+            `;
+            container.appendChild(card);
+
+            const cv = document.getElementById(canvasId);
+            if (cv && typeof Chart !== 'undefined') {
+                const stroke = toneClass === 'pg-ground' ? '#087f7a' : '#8036ad';
+                const fill = toneClass === 'pg-ground' ? 'rgba(8,127,122,0.12)' : 'rgba(128,54,173,0.12)';
+                const chart = new Chart(cv.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: seriesLabels,
+                        datasets: [{
+                            label: grp.info.label,
+                            data: seriesVals,
+                            borderColor: stroke,
+                            backgroundColor: fill,
+                            tension: 0.25,
+                            fill: true,
+                            pointRadius: 2.5
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+                progCharts.push(chart);
+            }
+        }
+
+        function renderProgTrends(runs) {
+            document.getElementById('pg-explain').textContent = progView === 'daily'
+                ? 'Showing daily mean score/result per comparable event.'
+                : 'Showing each logged run in chronological order.';
+
+            const allGroups = buildTrendEventList(runs);
+            const chartsEl = document.getElementById('pg-charts');
+            const pinnedEl = document.getElementById('pg-pinned');
+            chartsEl.innerHTML = '';
+            pinnedEl.innerHTML = '';
+
+            if (allGroups.length === 0) {
+                chartsEl.innerHTML = `<div class="pg-empty">No comparable events in this selection yet.</div>`;
+                return;
+            }
+
+            allGroups.slice(0, 3).forEach((grp, i) => renderSingleTrendCard(chartsEl, grp, i, false));
+
+            const extraPinned = progPinned
+                .map(k => allGroups.find(g => g.key === k))
+                .filter((g, idx) => g && allGroups.indexOf(g) >= 3 && progPinned.indexOf(g.key) === idx);
+
+            if (extraPinned.length > 0) {
+                const h = document.createElement('h3');
+                h.className = 'pg-heading';
+                h.textContent = 'Pinned events';
+                pinnedEl.appendChild(h);
+                extraPinned.forEach((grp, i) => renderSingleTrendCard(pinnedEl, grp, i, true));
+            }
+        }
+
+        function renderProgCalendar(runs, bounds) {
+            const calEl = document.getElementById('pg-calendar');
+            const ref = progMonth
+                ? new Date(Number(progMonth.split('-')[0]), Number(progMonth.split('-')[1]) - 1, 1)
+                : (bounds.start || todayDayObj());
+            const year = ref.getFullYear(), month = ref.getMonth();
+            const firstDow = (new Date(year, month, 1).getDay() + 6) % 7;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const countByDay = new Map();
+            const catsByDay = new Map();
+            runs.forEach(r => {
+                const dt = parseRunDateObj(r);
+                if (!dt || dt.getFullYear() !== year || dt.getMonth() !== month) return;
+                const iso = toIsoDate(dt);
+                countByDay.set(iso, (countByDay.get(iso) || 0) + 1);
+                if (!catsByDay.has(iso)) catsByDay.set(iso, new Set());
+                catsByDay.get(iso).add(r.discipline);
+            });
+
+            const maxDay = Math.max(1, ...countByDay.values());
+            let cells = '';
+            for (let b = 0; b < firstDow; b++) {
+                cells += `<button type="button" class="pg-blank" disabled aria-hidden="true"></button>`;
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const cnt = countByDay.get(iso) || 0;
+                const ratio = cnt / maxDay;
+                const heat = cnt === 0 ? '' : (ratio > 0.66 ? 'pg-deep' : (ratio > 0.33 ? 'pg-medium' : 'pg-light'));
+                const pressed = progDay === iso;
+                const dCats = [...(catsByDay.get(iso) || [])];
+                const dots = dCats.map(cat => {
+                    const ic = cat === 'horseback' ? 'fa-horse-head' : (cat === 'ground' ? 'fa-bullseye' : 'fa-stopwatch');
+                    return `<i class="fa-solid ${ic}" aria-hidden="true"></i>`;
+                }).join('');
+                cells += `
+                    <button type="button" data-day="${iso}" class="${heat}" aria-pressed="${String(pressed)}" ${cnt === 0 ? 'disabled' : ''}>
+                        <span>${d}</span>
+                        <span class="pg-icons">${dots}</span>
+                    </button>
+                `;
+            }
+
+            calEl.innerHTML = `
+                <div class="pg-row">
+                    <h3>${escapeHtml(formatMonthYear(new Date(year, month, 1)))}</h3>
+                    <div class="pg-month-nav">
+                        <button type="button" id="pg-prev-month" aria-label="Previous month"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                        <button type="button" id="pg-next-month" aria-label="Next month"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+                <div class="pg-week">
+                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                    ${cells}
+                </div>
+                <div class="pg-legend">
+                    <span><span class="pg-light">Light</span></span>
+                    <span><span class="pg-medium">Moderate</span></span>
+                    <span><span class="pg-deep">Heavy</span></span>
+                </div>
+                <div id="pg-selection" ${progDay ? '' : 'hidden'}></div>
+            `;
+
+            document.getElementById('pg-prev-month').onclick = () => {
+                const pm = new Date(year, month - 1, 1);
+                progMonth = `${pm.getFullYear()}-${String(pm.getMonth() + 1).padStart(2, '0')}`;
+                renderProgress();
+            };
+            document.getElementById('pg-next-month').onclick = () => {
+                const nm = new Date(year, month + 1, 1);
+                progMonth = `${nm.getFullYear()}-${String(nm.getMonth() + 1).padStart(2, '0')}`;
+                renderProgress();
+            };
+            document.getElementById('pg-view-month').onclick = () => {
+                progRangeMode = 'range';
+                progMonth = `${year}-${String(month + 1).padStart(2, '0')}`;
+                document.getElementById('pg-range').value = 'range';
+                renderProgress();
+            };
+            document.getElementById('pg-month-only').onclick = () => {
+                progRangeMode = 'range';
+                progMonth = `${year}-${String(month + 1).padStart(2, '0')}`;
+                document.getElementById('pg-range').value = 'range';
+                renderProgress();
+            };
+
+            if (progDay) {
+                const dayRuns = runs.filter(r => toIsoDate(parseRunDateObj(r) || new Date(0)) === progDay);
+                const selEl = document.getElementById('pg-selection');
+                selEl.innerHTML = `
+                    <div class="pg-row">
+                        <strong>${escapeHtml(progDay)} (${dayRuns.length} run${dayRuns.length === 1 ? '' : 's'})</strong>
+                        <button type="button" class="pg-link" id="pg-clear-day">Clear day</button>
+                    </div>
+                    ${dayRuns.map(r => {
+                        const info = formatRunCompact(r);
+                        return `<div class="pg-row pg-entry"><span>${escapeHtml(info.title)}</span><b>${escapeHtml(info.main)}</b></div>`;
+                    }).join('')}
+                    <button type="button" class="pg-link" id="pg-open-day">Jump to day in timeline ↓</button>
+                `;
+                document.getElementById('pg-clear-day').onclick = () => { progDay = null; renderProgress(); };
+                document.getElementById('pg-open-day').onclick = () => {
+                    const tSec = document.getElementById('pg-timeline-section');
+                    tSec.open = true;
+                    const card = document.querySelector(`[data-tl-day="${CSS.escape(progDay)}"]`);
+                    if (card) { card.open = true; card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+                };
+            }
+        }
+
+        function renderProgTimeline(runs) {
+            const sec = document.getElementById('pg-timeline-section');
+            const listEl = document.getElementById('pg-timeline');
+            const countEl = document.getElementById('pg-day-count');
+            if (runs.length === 0) {
+                sec.hidden = true;
+                return;
+            }
+            sec.hidden = false;
+
+            const byDay = new Map();
+            runs.forEach(r => {
+                const dt = parseRunDateObj(r) || new Date(0);
+                const iso = toIsoDate(dt);
+                if (!byDay.has(iso)) byDay.set(iso, { iso, dt, items: [] });
+                byDay.get(iso).items.push(r);
+            });
+            const days = [...byDay.values()].sort((a, b) => b.iso.localeCompare(a.iso));
+            countEl.textContent = `${days.length} training day${days.length === 1 ? '' : 's'} · ${runs.length} runs`;
+
+            listEl.innerHTML = days.map(d => {
+                const mon = d.dt.toLocaleDateString(undefined, { month: 'short' });
+                const dayNum = d.dt.getDate();
+                const wk = d.dt.toLocaleDateString(undefined, { weekday: 'short' });
+                const pills = [...new Set(d.items.map(r => r.discipline))].map(cat => {
+                    const ic = cat === 'horseback' ? 'fa-horse-head' : (cat === 'ground' ? 'fa-bullseye' : 'fa-stopwatch');
+                    return `<span><i class="fa-solid ${ic}" aria-hidden="true"></i>${escapeHtml(cat)}</span>`;
+                }).join('');
+                const entries = d.items.map(r => {
+                    const info = formatRunCompact(r);
+                    return `
+                        <div class="pg-record">
+                            <div class="pg-row">
+                                <span class="pg-title"><strong>${escapeHtml(info.title)}</strong></span>
+                                <b>${escapeHtml(info.main)}</b>
+                            </div>
+                            <small>${escapeHtml([r.venue, r.bow, r.drawStyle, r.hand || 'RH'].filter(Boolean).join(' · '))}</small>
+                            ${r.notes ? `<p>${escapeHtml(r.notes)}</p>` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <details class="pg-box" data-tl-day="${d.iso}" ${progDay === d.iso ? 'open' : ''}>
+                        <summary class="pg-row">
+                            <div class="pg-date">
+                                <b>${escapeHtml(mon)}<span>${dayNum}</span></b>
+                                <div>
+                                    <strong>${escapeHtml(wk)} · ${d.items.length} run${d.items.length === 1 ? '' : 's'}</strong>
+                                    <div class="pg-names">${pills}</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i>
+                        </summary>
+                        ${entries}
+                    </details>
+                `;
+            }).join('');
+        }
+
+        function renderProgExplore(runs) {
+            const q = (document.getElementById('pg-search')?.value || '').trim().toLowerCase();
+            const groups = buildTrendEventList(runs).filter(g => !q || g.key.toLowerCase().includes(q) || g.info.label.toLowerCase().includes(q));
+            const optsEl = document.getElementById('pg-options');
+            const moreEl = document.getElementById('pg-more');
+
+            if (groups.length === 0) {
+                optsEl.innerHTML = `<div class="pg-empty" style="border:0;padding:10px 0">No matching events.</div>`;
+                moreEl.innerHTML = '';
+                return;
+            }
+
+            const chosen = progPinned.find(k => groups.some(g => g.key === k)) || groups[0].key;
+            optsEl.innerHTML = groups.map(g => `
+                <button type="button" data-pick-event="${escapeHtml(g.key)}" aria-pressed="${String(g.key === chosen)}">
+                    <div class="pg-row">
+                        <strong>${escapeHtml(g.key)}</strong>
+                        <span>${g.runs.length} runs</span>
+                    </div>
+                    <small>${escapeHtml(g.info.label)} · ${g.days.size} training day${g.days.size === 1 ? '' : 's'}</small>
+                </button>
+            `).join('');
+
+            const activeGrp = groups.find(g => g.key === chosen) || groups[0];
+            const vals = activeGrp.runs.map(r => runMetricValue(r));
+            const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '0';
+            const best = vals.length ? (activeGrp.info.higherBetter ? Math.max(...vals) : Math.min(...vals)) : '0';
+            moreEl.innerHTML = `
+                <div class="pg-box pg-stat">
+                    <div class="pg-row">
+                        <div>
+                            <strong>${escapeHtml(activeGrp.key)}</strong>
+                            <small>${escapeHtml(activeGrp.info.label)}</small>
+                        </div>
+                        <strong>${best} ${escapeHtml(activeGrp.info.unit)}</strong>
+                    </div>
+                    <div class="pg-stat-grid">
+                        <div><span>Runs</span><b>${activeGrp.runs.length}</b></div>
+                        <div><span>Days</span><b>${activeGrp.days.size}</b></div>
+                        <div><span>Average</span><b>${avg} ${escapeHtml(activeGrp.info.unit)}</b></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProgAnalysis(runs) {
+            const box = document.getElementById('pg-analysis');
+            const byVenue = new Map(), byBow = new Map(), byDraw = new Map();
+            runs.forEach(r => {
+                if (r.venue) byVenue.set(r.venue, (byVenue.get(r.venue) || 0) + 1);
+                if (r.bow) byBow.set(r.bow, (byBow.get(r.bow) || 0) + 1);
+                if (r.drawStyle) byDraw.set(r.drawStyle, (byDraw.get(r.drawStyle) || 0) + 1);
+            });
+            const topList = m => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+            const renderRows = (title, arr) => `
+                <h3>${title}</h3>
+                ${arr.length ? arr.map(([k, v]) => `<div class="pg-record pg-row"><span>${escapeHtml(k)}</span><b>${v} runs</b></div>`).join('') : `<p class="pg-sub">No entries yet.</p>`}
+            `;
+
+            box.innerHTML = `
+                <summary class="pg-row">
+                    <span>Equipment &amp; venue breakdown</span>
+                    <i class="fa-solid fa-chevron-down pg-caret" aria-hidden="true"></i>
+                </summary>
+                <div class="pg-section-content">
+                    ${renderRows('Top venues', topList(byVenue))}
+                    ${renderRows('Top bows', topList(byBow))}
+                    ${renderRows('Top draw styles', topList(byDraw))}
+                </div>
+            `;
+        }
+
+        (function initProgressEvents() {
+            document.querySelectorAll('[data-progress-cat]').forEach(btn => {
+                btn.addEventListener('click', () => setProgCat(btn.getAttribute('data-progress-cat')));
+            });
+            document.getElementById('pg-range').addEventListener('change', e => {
+                progRangeMode = e.target.value;
+                progMonth = null;
+                document.getElementById('pg-dates').hidden = progRangeMode !== 'custom';
+                if (progRangeMode !== 'custom') renderProgress();
+            });
+            document.getElementById('pg-apply').addEventListener('click', () => {
+                progDateFrom = document.getElementById('pg-from').value;
+                progDateTo = document.getElementById('pg-to').value;
+                progRangeMode = 'custom';
+                renderProgress();
+            });
+            document.getElementById('prog-advanced').addEventListener('click', () => {
+                const body = document.getElementById('prog-filter-body');
+                const btn = document.getElementById('prog-advanced');
+                const next = body.hidden;
+                body.hidden = !next;
+                btn.setAttribute('aria-expanded', String(next));
+                document.getElementById('pg-filter-title').hidden = !next;
+                if (next) document.getElementById('pg-matches').textContent = `${getFilteredProgressRuns().length} matching runs`;
+            });
+            document.getElementById('pg-confirm').addEventListener('click', () => {
+                document.getElementById('prog-filter-body').hidden = true;
+                document.getElementById('prog-advanced').setAttribute('aria-expanded', 'false');
+                document.getElementById('pg-filter-title').hidden = true;
+                renderProgress();
+            });
+            document.getElementById('pg-mode').addEventListener('click', e => {
+                const b = e.target.closest('button[data-view]');
+                if (!b) return;
+                progView = b.getAttribute('data-view');
+                document.querySelectorAll('#pg-mode button[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+                renderProgress();
+            });
+            document.getElementById('pg-speed-toggle').addEventListener('click', e => {
+                const b = e.target.closest('button[data-drill]');
+                if (!b) return;
+                progSpeedEvent = b.getAttribute('data-drill');
+                renderProgress();
+            });
+            document.getElementById('pg-speed').addEventListener('click', e => {
+                const b = e.target.closest('button[data-sview]');
+                if (b) {
+                    progSpeedView = b.getAttribute('data-sview');
+                    renderProgress();
+                    return;
+                }
+                const runCard = e.target.closest('[data-run-id]');
+                if (runCard) openHistoryRun(runCard.getAttribute('data-run-id'));
+            });
+            document.getElementById('pg-overview').addEventListener('click', e => {
+                const runCard = e.target.closest('[data-run-id]');
+                if (runCard) openHistoryRun(runCard.getAttribute('data-run-id'));
+            });
+            document.getElementById('tab-progress').addEventListener('click', e => {
+                const pinBtn = e.target.closest('button[data-pin]');
+                if (pinBtn) {
+                    const k = pinBtn.getAttribute('data-pin');
+                    progPinned = progPinned.includes(k) ? progPinned.filter(x => x !== k) : [...progPinned, k];
+                    renderProgress();
+                    return;
+                }
+                const dayBtn = e.target.closest('button[data-day]');
+                if (dayBtn) {
+                    const d = dayBtn.getAttribute('data-day');
+                    progDay = progDay === d ? null : d;
+                    renderProgress();
+                    return;
+                }
+                const pickBtn = e.target.closest('button[data-pick-event]');
+                if (pickBtn) {
+                    const ev = pickBtn.getAttribute('data-pick-event');
+                    if (!progPinned.includes(ev)) progPinned = [ev, ...progPinned.filter(x => x !== ev)];
+                    renderProgExplore(getFilteredProgressRuns());
+                }
+            });
+            document.getElementById('pg-search').addEventListener('input', () => renderProgExplore(getFilteredProgressRuns()));
+        })();
+
+        // =====================================================
+        // TAB 4: HISTORY & EDIT / DELETE RUNS
         // =====================================================
         window.setHistCat = function(cat) {
             histCat = cat;
@@ -3873,109 +4334,139 @@
             renderHistory();
         };
 
-        window.openHistoryRun = function(id) {
-            switchTab('history');
-            const target = document.getElementById(`hist-run-${id}`);
-            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        };
+        window.renderHistory = function() {
+            const q = (document.getElementById('hist-search')?.value || '').trim().toLowerCase();
+            const criteria = getActiveFilterCriteria('hist');
+            updateFilterBadge('hist', criteria);
 
-        function renderHistory() {
-            const q = document.getElementById('hist-search')?.value || '';
-            const runs = getFilteredRuns('hist', histCat, q);
-            document.getElementById('hist-count-label').textContent = `${runs.length} Run${runs.length === 1 ? '' : 's'}`;
-            const list = document.getElementById('hist-list');
-            if (!runs.length) {
-                list.innerHTML = `<div class="bg-white rounded-3xl p-6 border border-purple-100 text-center text-xs text-slate-400">No runs match your search or filters.</div>`;
+            const filtered = state.runs.filter(r => {
+                if (histCat !== 'ALL' && r.discipline !== histCat) return false;
+                if (!matchesCriteria(r, criteria)) return false;
+                if (!q) return true;
+                const hay = [
+                    r.archer, r.date, r.hand, r.event, r.venue, r.track, r.horse,
+                    r.distance, r.targetType, r.drawStyle, r.bow, r.quiver, r.arrows, r.notes
+                ].filter(Boolean).join(' ').toLowerCase();
+                return hay.includes(q);
+            });
+
+            document.getElementById('hist-count-label').textContent = `${filtered.length} Run${filtered.length === 1 ? '' : 's'}`;
+            const listEl = document.getElementById('hist-list');
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-3xl p-6 text-center border border-purple-100">
+                        <p class="text-xs font-bold text-slate-400">No matching runs found.</p>
+                    </div>
+                `;
                 return;
             }
-            list.innerHTML = runs.map(r => {
+
+            listEl.innerHTML = filtered.map(r => {
                 const info = formatRunCompact(r);
-                const gear = [r.bow, r.quiver, r.arrows].filter(Boolean).join(' · ');
                 return `
-                    <article id="hist-run-${escapeHtml(String(r.id))}" class="bg-white rounded-3xl p-4 border border-purple-100 shadow-xs space-y-2.5">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="w-9 h-9 rounded-2xl ${info.badge} flex items-center justify-center shrink-0">
-                                    <i class="fa-solid ${info.icon} text-purple-700 text-sm"></i>
+                    <details id="history-run-${r.id}" data-history-run="${r.id}" class="group bg-white rounded-3xl p-3.5 border border-purple-200/80 shadow-2xs">
+                        <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <i class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform group-open:rotate-90 shrink-0" aria-hidden="true"></i>
+                                <div class="w-8 h-8 rounded-xl ${info.badge} flex items-center justify-center shrink-0">
+                                    <i class="fa-solid ${info.icon} text-purple-700 text-xs"></i>
                                 </div>
                                 <div class="min-w-0">
-                                    <h3 class="text-xs font-black text-slate-900 truncate">${escapeHtml(info.title)}</h3>
-                                    <p class="text-[10px] font-semibold text-slate-500 truncate">${escapeHtml(r.date)} · ${escapeHtml(r.venue || '')} · ${escapeHtml(r.event || '')} · ${escapeHtml(r.hand || 'RH')}</p>
+                                    <span class="text-xs font-extrabold text-slate-900 block truncate">${escapeHtml(info.title)}</span>
+                                    <span class="text-[10px] font-semibold text-slate-400 block truncate">${escapeHtml(r.date)} · ${escapeHtml(r.venue || '')} · ${escapeHtml(r.hand || 'RH')}</span>
                                 </div>
                             </div>
                             <div class="text-right shrink-0">
-                                <span class="text-sm font-black text-purple-900 block leading-none">${escapeHtml(info.main)}</span>
-                                <span class="text-[10px] font-bold text-slate-500 block mt-0.5">${escapeHtml(info.sub)}</span>
+                                <span class="text-sm font-black text-purple-900 block">${escapeHtml(info.main)}</span>
+                                <span class="text-[10px] font-bold text-slate-500 block">${escapeHtml(info.sub)}</span>
+                            </div>
+                        </summary>
+                        <div class="mt-2.5 pt-2.5 border-t border-purple-100 space-y-2">
+                            <div class="text-[10px] font-bold text-slate-600">${escapeHtml([r.drawStyle, r.bow, r.quiver, r.arrows].filter(Boolean).join(' · '))}</div>
+                            ${r.notes ? `<p class="text-[11px] italic text-slate-600 bg-purple-50/60 px-2.5 py-1.5 rounded-xl">"${escapeHtml(r.notes)}"</p>` : ''}
+                            <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[10px] pt-1">
+                                ${Object.entries(r).filter(([k,v])=>!['id','date','discipline','notes'].includes(k) && v!=='' && v!=null).map(([k,v])=>`<div><span class="block text-slate-400 font-semibold">${escapeHtml(k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()))}</span><b class="text-slate-800 break-words">${escapeHtml(typeof v==='object'?JSON.stringify(v):String(v))}</b></div>`).join('')}
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-2">
+                                <button type="button" onclick="editRun(${r.id})" class="rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 py-2 text-xs font-extrabold transition"><i class="fa-solid fa-pen mr-1"></i> Edit</button>
+                                <button type="button" onclick="deleteRun(${r.id})" class="rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 py-2 text-xs font-extrabold transition"><i class="fa-solid fa-trash-can mr-1"></i> Delete</button>
                             </div>
                         </div>
-                        ${gear ? `<p class="text-[11px] font-semibold text-slate-600 bg-purple-50/50 rounded-xl px-3 py-1.5">${escapeHtml(gear)}</p>` : ''}
-                        ${r.notes ? `<p class="text-[11px] text-slate-600 italic px-1">&ldquo;${escapeHtml(r.notes)}&rdquo;</p>` : ''}
-                        <div class="flex items-center justify-end gap-2 pt-1 border-t border-purple-50">
-                            <button type="button" onclick="editRun('${escapeHtml(String(r.id))}')" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 text-[11px] font-extrabold transition"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
-                            <button type="button" onclick="deleteRun('${escapeHtml(String(r.id))}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold transition"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
-                        </div>
-                    </article>
+                    </details>
                 `;
             }).join('');
-        }
+        };
 
         window.editRun = function(id) {
-            const run = state.runs.find(r => String(r.id) === String(id));
+            const run = state.runs.find(r => r.id === id);
             if (!run) return;
-            openLogWithMode(run.discipline || 'horseback');
-            setEditingRunState(run.id);
-            document.getElementById('log-date').value = run.date || getTodayYYMMDD();
-            document.getElementById('log-notes').value = run.notes || '';
-            setRunHand(run.hand || 'RH');
-            if (run.discipline === 'speed') {
-                loadSpeedRecord(run);
-            } else {
-                document.getElementById('log-event').value = run.event ?? '';
-                document.getElementById('log-venue').value = run.venue ?? '';
-                populateHorseDropdown();
-                populateTrackDropdown();
-                document.getElementById('log-draw-style').value = run.drawStyle ?? '';
-                document.getElementById('log-bow').value = run.bow ?? '';
-                document.getElementById('log-quiver').value = run.quiver ?? '';
-                document.getElementById('log-arrows').value = run.arrows ?? '';
-                if (run.discipline === 'horseback') {
-                    document.getElementById('hb-track').value = run.track ?? '';
-                    document.getElementById('hb-horse').value = run.horse ?? '';
-                    handleHbTrackChange();
-                    setHbValidity(run.validRun !== false);
-                    setHbTargetMode(run.targetMode === 'other' ? 'other' : '5pt');
-                    if (run.targetMode === 'other') {
-                        hbOtherTarget = run.targetType || 'Drum';
-                        document.getElementById('hb-other-hits').value = run.rawPts ?? 0;
-                        document.getElementById('hb-other-total').value = run.arrowsCount ?? 1;
-                    } else {
-                        document.getElementById('hb-pts').value = run.rawPts ?? 0;
-                        document.getElementById('hb-arrows-count').value = run.arrowsCount ?? 0;
-                        document.getElementById('hb-three-plus').checked = !!run.threePlus;
-                    }
-                    document.getElementById('hb-time').value = run.time ?? '';
-                    updateHbIhaaPreview();
-                } else if (run.discipline === 'ground') {
-                    document.getElementById('gr-dist').value = run.distance ?? '';
-                    document.getElementById('gr-target').value = run.targetType ?? '';
-                    setGroundScoreMode(run.scoreMode === 'hits' ? 'hits' : 'points');
-                    if (run.scoreMode === 'hits') {
-                        document.getElementById('gr-hits-scored').value = run.scoreVal ?? 0;
-                        document.getElementById('gr-hits-total').value = run.arrowsCount ?? 1;
-                    } else {
-                        document.getElementById('gr-pts-arrows').value = run.arrowsCount ?? 1;
-                        document.getElementById('gr-pts-total').value = run.scoreVal ?? 0;
-                    }
-                    document.getElementById('gr-opt-time').value = run.time ?? '';
-                    updateGroundSummary();
-                }
+
+            if (run.archer && state.archers.includes(run.archer)) {
+                state.activeArcher = run.archer;
+                renderHeaderArcher();
             }
+
+            switchTab('log');
+            setEditingRunState(id);
+            selectDiscipline(run.discipline || 'horseback');
+
+            document.getElementById('log-date').value = run.date || getTodayYYMMDD();
+            setRunHand(run.hand || 'RH');
+            if (run.event) document.getElementById('log-event').value = run.event;
+            if (run.venue) document.getElementById('log-venue').value = run.venue;
+            populateTrackDropdown();
+            populateHorseDropdown();
+            if (run.drawStyle) document.getElementById('log-draw-style').value = run.drawStyle;
+            if (run.bow) document.getElementById('log-bow').value = run.bow;
+            if (run.quiver) document.getElementById('log-quiver').value = run.quiver;
+            if (run.arrows) document.getElementById('log-arrows').value = run.arrows;
+            document.getElementById('log-notes').value = run.notes || '';
+
+            if (run.discipline === 'horseback') {
+                if (run.track) document.getElementById('hb-track').value = run.track;
+                if (run.horse) document.getElementById('hb-horse').value = run.horse;
+                setHbValidity(run.validRun !== false);
+                setHbTargetMode(run.targetMode === 'other' ? 'other' : '5pt');
+                if (run.targetMode === 'other') {
+                    hbOtherTarget = run.targetType || 'Drum';
+                    renderHbOtherTargetPills();
+                    document.getElementById('hb-other-hits').value = run.rawPts ?? 0;
+                    document.getElementById('hb-other-total').value = run.arrowsCount ?? 5;
+                } else {
+                    document.getElementById('hb-pts').value = run.rawPts ?? '';
+                    document.getElementById('hb-arrows-count').value = run.arrowsCount ?? '';
+                    document.getElementById('hb-three-plus').checked = !!run.threePlus;
+                }
+                document.getElementById('hb-time').value = run.time ?? '';
+                handleHbTrackChange();
+                updateHbIhaaPreview();
+            } else if (run.discipline === 'ground') {
+                if (run.distance) document.getElementById('gr-dist').value = run.distance;
+                if (run.targetType) document.getElementById('gr-target').value = run.targetType;
+                document.getElementById('gr-opt-time').value = run.time ?? '';
+                setGroundScoreMode(run.scoreMode === 'hits' ? 'hits' : 'points');
+                if (run.scoreMode === 'hits') {
+                    document.getElementById('gr-hits-scored').value = run.scoreVal ?? 0;
+                    document.getElementById('gr-hits-total').value = run.arrowsCount ?? 12;
+                } else {
+                    document.getElementById('gr-pts-arrows').value = run.arrowsCount ?? 6;
+                    document.getElementById('gr-pts-total').value = run.scoreVal ?? 0;
+                }
+                updateGroundSummary();
+            } else if (run.discipline === 'speed') {
+                loadSpeedRecord(run);
+            }
+
             updateSessionSummary();
-            showToast('Editing run');
+            showToast('Loaded run for editing');
         };
 
         window.deleteRun = function(id) {
-            state.runs = state.runs.filter(r => String(r.id) !== String(id));
+            if (editingRunId === id) {
+                setEditingRunState(null);
+            }
+            state.runs = state.runs.filter(r => r.id !== id);
             saveState();
             renderHistory();
             renderHome();
@@ -3983,15 +4474,26 @@
         };
 
         // =====================================================
-        // MANAGE TAB, QUICK-ADD MODAL & BACKUPS
+        // TAB 5: MANAGE (Collapsible Sections, Lists, Rules & Backups)
         // =====================================================
-        window.toggleManageSection = function(key) {
-            const body = document.getElementById(`manage-body-${key}`);
-            const chev = document.getElementById(`manage-chevron-${key}`);
-            if (!body) return;
-            const hide = !body.classList.contains('hidden');
-            body.classList.toggle('hidden', hide);
-            if (chev) chev.classList.toggle('rotate-180', !hide);
+        window.toggleManageSection = function(secKey) {
+            const isOpening = !manageOpenSections[secKey];
+            if (isOpening) {
+                ['gear', 'rules', 'storage'].forEach(k => {
+                    manageOpenSections[k] = (k === secKey);
+                });
+            } else {
+                manageOpenSections[secKey] = false;
+            }
+            ['gear', 'rules', 'storage'].forEach(k => {
+                const body = document.getElementById(`manage-body-${k}`);
+                const chev = document.getElementById(`manage-chevron-${k}`);
+                const open = !!manageOpenSections[k];
+                if (body) body.classList.toggle('hidden', !open);
+                if (chev) chev.classList.toggle('rotate-180', open);
+            });
+            if (secKey === 'gear' && manageOpenSections.gear) renderManageLists();
+            if (secKey === 'rules' && manageOpenSections.rules) renderIhaaGradingTable();
         };
 
         window.setManageCat = function(cat) {
@@ -4006,137 +4508,311 @@
             renderManageLists();
         };
 
-        function renderManageLists() {
-            const box = document.getElementById('manage-lists-container');
-            if (!box) return;
-            const groups = {
-                gear: [
-                    { key: 'archers', title: 'Archers', list: state.archers },
-                    { key: 'bows', title: 'Bows', list: state.bows },
-                    { key: 'quivers', title: 'Quivers', list: state.quivers },
-                    { key: 'arrows', title: 'Arrows', list: state.arrows },
-                    { key: 'drawStyles', title: 'Draw Styles', list: state.drawStyles }
-                ],
-                venues: [
-                    { key: 'venues', title: 'Venues', list: state.venues },
-                    { key: 'events', title: 'Session / Event Types', list: state.events }
-                ],
-                tracks: [
-                    { key: 'ihaaTracks', title: 'IHAA Tracks', list: state.ihaaTracks },
-                    { key: 'targets', title: 'Ground Targets', list: state.targets },
-                    { key: 'otherTargets', title: 'Horseback Other Targets', list: state.otherTargets }
-                ],
-                horses: [
-                    { key: 'distances', title: 'Ground Distances', list: state.distances }
-                ]
-            };
-            const list = groups[manageCat] || groups.gear;
-            box.innerHTML = list.map(g => `
-                <div class="bg-purple-50/50 border border-purple-100 rounded-2xl p-3 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-purple-950">${escapeHtml(g.title)}</span>
-                        <button type="button" onclick="quickAddOption('${g.key}', null, 'Add ${escapeHtml(g.title)}')" class="text-[11px] font-extrabold text-purple-700 hover:underline">+ Add</button>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                        ${(g.list || []).length ? g.list.map(item => `
-                            <span class="inline-flex items-center gap-1.5 bg-white border border-purple-200 rounded-xl px-2.5 py-1 text-[11px] font-bold text-slate-700">
-                                ${escapeHtml(item)}
-                                <button type="button" onclick="removeManageItem('${g.key}', '${escapeHtml(item)}')" aria-label="Remove ${escapeHtml(item)}" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark text-[10px]"></i></button>
-                            </span>
-                        `).join('') : '<span class="text-[11px] text-slate-400">None added yet</span>'}
-                    </div>
-                </div>
-            `).join('');
+        function getManageSubCards() {
+            const venue = document.getElementById('log-venue')?.value || state.venues[0] || 'Home Arena';
+            if (manageCat === 'gear') {
+                return [
+                    { key: 'archers', label: 'Archers', items: state.archers, colorable: false },
+                    { key: 'bows', label: 'Bows', items: state.bows, colorable: true },
+                    { key: 'quivers', label: 'Quivers', items: state.quivers, colorable: true },
+                    { key: 'arrows', label: 'Arrows', items: state.arrows, colorable: true },
+                    { key: 'drawStyles', label: 'Draw Styles', items: state.drawStyles, colorable: false }
+                ];
+            }
+            if (manageCat === 'venues') {
+                return [
+                    { key: 'venues', label: 'Venues', items: state.venues, colorable: false },
+                    { key: 'events', label: 'Session / Event Types', items: state.events, colorable: false }
+                ];
+            }
+            if (manageCat === 'tracks') {
+                return [
+                    { key: 'ihaaTracks', label: 'IHAA Tracks (All Venues)', items: state.ihaaTracks, colorable: false },
+                    { key: 'venueTracks', label: `Custom Tracks (${venue})`, items: state.tracksByVenue[venue] || [], colorable: false, venue },
+                    { key: 'targets', label: 'Ground Targets', items: state.targets, colorable: false },
+                    { key: 'otherTargets', label: 'Horseback Other Targets', items: state.otherTargets, colorable: false }
+                ];
+            }
+            return [
+                { key: 'horses', label: `Horses (${venue})`, items: state.horsesByVenue[venue] || [], colorable: false, venue },
+                { key: 'distances', label: 'Ground Distances', items: state.distances, colorable: false }
+            ];
         }
 
-        window.removeManageItem = function(key, value) {
-            if (key === 'archers' && state.archers.length <= 1) {
+        window.toggleManageSubEdit = function(subKey) {
+            manageEditModes[subKey] = !manageEditModes[subKey];
+            renderManageLists();
+        };
+
+        function renderManageLists() {
+            const container = document.getElementById('manage-lists-container');
+            if (!container) return;
+            const subCards = getManageSubCards();
+
+            container.innerHTML = subCards.map(sc => {
+                const isEditing = !!manageEditModes[sc.key];
+                const chipsHtml = sc.items.length === 0
+                    ? `<p class="text-[11px] text-slate-400 italic py-1">No items yet. Tap + Add below.</p>`
+                    : `<div class="flex flex-wrap gap-1.5">${sc.items.map((item, idx) => {
+                        const isActiveArcher = sc.key === 'archers' && item === state.activeArcher;
+                        const colorVal = sc.colorable ? (state.gearColors?.[sc.key]?.[item] || '') : '';
+                        const dotHtml = colorVal ? `<span class="w-2.5 h-2.5 rounded-full border border-slate-400 shrink-0" style="background:${escapeHtml(colorVal)}"></span>` : '';
+                        const editControls = isEditing
+                            ? `<span class="inline-flex items-center gap-1 ml-1 pl-1 border-l border-purple-200">
+                                <button type="button" onclick="openRenameManageItem('${sc.key}', ${idx}, '${escapeHtml(sc.venue || '')}')" class="text-[10px] font-extrabold text-purple-700 hover:underline">Rename</button>
+                                ${sc.colorable ? `<label class="cursor-pointer text-[10px] font-extrabold text-purple-700 hover:underline" title="Color">Color<input type="color" value="${escapeHtml(colorVal || '#9333ea')}" onchange="setManageGearColor('${sc.key}', ${idx}, this.value)" class="sr-only"></label>` : ''}
+                                <button type="button" onclick="deleteManageItem('${sc.key}', ${idx}, '${escapeHtml(sc.venue || '')}')" class="text-[10px] font-extrabold text-rose-600 hover:underline">&times;</button>
+                               </span>`
+                            : '';
+                        return `
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold border ${isActiveArcher ? 'bg-purple-600 text-white border-purple-600' : 'bg-purple-50/70 text-slate-800 border-purple-200/80'}">
+                                ${dotHtml}
+                                <span>${escapeHtml(item)}</span>
+                                ${editControls}
+                            </span>
+                        `;
+                    }).join('')}</div>`;
+
+                return `
+                    <div class="bg-purple-50/35 border border-purple-100 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-purple-950">${escapeHtml(sc.label)}</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="toggleManageSubEdit('${sc.key}')" class="text-[11px] font-extrabold ${isEditing ? 'text-emerald-700' : 'text-slate-500'} hover:underline">${isEditing ? 'Done' : 'Edit'}</button>
+                                <button type="button" onclick="openAddManageItem('${sc.key}', '${escapeHtml(sc.label)}', '${escapeHtml(sc.venue || '')}')" class="text-[11px] font-extrabold text-purple-700 hover:underline">+ Add</button>
+                            </div>
+                        </div>
+                        ${chipsHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getTargetArrayForKey(key, venue) {
+            if (key === 'archers') return state.archers;
+            if (key === 'bows') return state.bows;
+            if (key === 'quivers') return state.quivers;
+            if (key === 'arrows') return state.arrows;
+            if (key === 'drawStyles') return state.drawStyles;
+            if (key === 'venues') return state.venues;
+            if (key === 'events') return state.events;
+            if (key === 'ihaaTracks') return state.ihaaTracks;
+            if (key === 'venueTracks') {
+                const v = venue || state.venues[0] || 'Home Arena';
+                if (!state.tracksByVenue[v]) state.tracksByVenue[v] = [];
+                return state.tracksByVenue[v];
+            }
+            if (key === 'targets') return state.targets;
+            if (key === 'otherTargets') return state.otherTargets;
+            if (key === 'horses') {
+                const v = venue || state.venues[0] || 'Home Arena';
+                if (!state.horsesByVenue[v]) state.horsesByVenue[v] = [];
+                return state.horsesByVenue[v];
+            }
+            if (key === 'distances') return state.distances;
+            return null;
+        }
+
+        window.openAddManageItem = function(key, label, venue) {
+            openQuickModal(`Add ${label}`, '', val => {
+                const arr = getTargetArrayForKey(key, venue);
+                if (!arr) return;
+                if (!arr.includes(val)) arr.push(val);
+                if (key === 'venues') {
+                    if (!state.tracksByVenue[val]) state.tracksByVenue[val] = [];
+                    if (!state.horsesByVenue[val]) state.horsesByVenue[val] = [];
+                }
+                if (key === 'archers') {
+                    state.activeArcher = val;
+                    renderHeaderArcher();
+                }
+                saveState();
+                populateAllFormDropdowns();
+                updateSessionSummary();
+                renderManageLists();
+                showToast(`Added "${val}"`);
+            }, 'Add');
+        };
+
+        window.openRenameManageItem = function(key, idx, venue) {
+            const arr = getTargetArrayForKey(key, venue);
+            if (!arr || !arr[idx]) return;
+            const oldVal = arr[idx];
+            openQuickModal(`Rename "${oldVal}"`, oldVal, newVal => {
+                if (newVal === oldVal) return;
+                arr[idx] = newVal;
+                if (key === 'archers' && state.activeArcher === oldVal) {
+                    state.activeArcher = newVal;
+                    renderHeaderArcher();
+                }
+                if (key === 'venues') {
+                    state.tracksByVenue[newVal] = state.tracksByVenue[oldVal] || [];
+                    state.horsesByVenue[newVal] = state.horsesByVenue[oldVal] || [];
+                    delete state.tracksByVenue[oldVal];
+                    delete state.horsesByVenue[oldVal];
+                }
+                if (state.gearColors?.[key]?.[oldVal]) {
+                    state.gearColors[key][newVal] = state.gearColors[key][oldVal];
+                    delete state.gearColors[key][oldVal];
+                }
+                saveState();
+                populateAllFormDropdowns();
+                updateSessionSummary();
+                renderManageLists();
+                showToast(`Renamed to "${newVal}"`);
+            }, 'Save');
+        };
+
+        window.setManageGearColor = function(key, idx, hexColor) {
+            const arr = getTargetArrayForKey(key);
+            if (!arr || !arr[idx]) return;
+            const name = arr[idx];
+            if (!state.gearColors[key]) state.gearColors[key] = {};
+            state.gearColors[key][name] = hexColor;
+            saveState();
+            renderManageLists();
+        };
+
+        window.deleteManageItem = function(key, idx, venue) {
+            const arr = getTargetArrayForKey(key, venue);
+            if (!arr || !arr[idx]) return;
+            if (key === 'archers' && arr.length <= 1) {
                 showToast('At least one archer is required');
                 return;
             }
-            if (Array.isArray(state[key])) {
-                state[key] = state[key].filter(x => x !== value);
-                if (key === 'archers' && state.activeArcher === value) state.activeArcher = state.archers[0];
-                saveState();
-                populateAllFormDropdowns();
-                renderHeaderArcher();
-                renderManageLists();
-                showToast(`Removed ${value}`);
+            if (key === 'venues' && arr.length <= 1) {
+                showToast('At least one venue is required');
+                return;
             }
+            const removed = arr.splice(idx, 1)[0];
+            if (key === 'archers' && state.activeArcher === removed) {
+                state.activeArcher = state.archers[0] || 'Archer';
+                renderHeaderArcher();
+            }
+            saveState();
+            populateAllFormDropdowns();
+            updateSessionSummary();
+            renderManageLists();
+            showToast(`Removed "${removed}"`);
         };
 
         function renderIhaaGradingTable() {
             const tbody = document.getElementById('iha-grading-tbody');
             if (!tbody) return;
             tbody.innerHTML = IHAA_GRADING_TABLE.map(row => `
-                <tr>
-                    <td class="py-1.5 px-2 font-black text-purple-900 sticky left-0 bg-purple-50">${row.level}</td>
-                    <td class="py-1.5 px-2">${row.r23}</td><td class="py-1.5 px-2">${row.r123}</td>
-                    <td class="py-1.5 px-2">${row.r233}</td><td class="py-1.5 px-2">${row.r234}</td>
-                    <td class="py-1.5 px-2">${row.r235}</td><td class="py-1.5 px-2">${row.t4}</td>
-                    <td class="py-1.5 px-2">${row.sk}</td><td class="py-1.5 px-2">${row.t4sk}</td>
-                    <td class="py-1.5 px-2">${row.t90}</td><td class="py-1.5 px-2">${row.t110}</td>
+                <tr class="hover:bg-purple-50/50">
+                    <td class="py-1.5 px-2 font-black text-purple-950 bg-purple-50 sticky left-0 z-10">${escapeHtml(row.level)}</td>
+                    <td class="py-1.5 px-2">${row.r23}</td>
+                    <td class="py-1.5 px-2">${row.r123}</td>
+                    <td class="py-1.5 px-2">${row.r233}</td>
+                    <td class="py-1.5 px-2">${row.r234}</td>
+                    <td class="py-1.5 px-2">${row.r235}</td>
+                    <td class="py-1.5 px-2">${row.t4}</td>
+                    <td class="py-1.5 px-2">${row.sk}</td>
+                    <td class="py-1.5 px-2">${row.t4sk}</td>
+                    <td class="py-1.5 px-2">${row.t90}</td>
+                    <td class="py-1.5 px-2">${row.t110}</td>
                     <td class="py-1.5 px-2">${row.kassai}</td>
                 </tr>
             `).join('');
         }
 
-        window.quickAddOption = function(key, selectId, title) {
-            quickModalContext = { key, selectId };
-            document.getElementById('quick-modal-title').textContent = title || 'Add New Item';
-            document.getElementById('quick-modal-input').value = '';
+        // =====================================================
+        // QUICK-ADD MODAL & BACKUP / EXPORT / CLEAR
+        // =====================================================
+        function openQuickModal(title, initialVal, onConfirm, btnLabel = 'Add') {
+            quickModalContext = { onConfirm };
+            document.getElementById('quick-modal-title').textContent = title;
+            const input = document.getElementById('quick-modal-input');
+            input.value = initialVal || '';
+            document.getElementById('quick-modal-confirm-btn').textContent = btnLabel;
             document.getElementById('quick-modal').classList.remove('hidden');
-            setTimeout(() => document.getElementById('quick-modal-input').focus(), 50);
-        };
-
-        window.quickAddGear = function(key, selectId, title) {
-            window.quickAddOption(key, selectId, title);
-        };
+            setTimeout(() => input.focus(), 40);
+        }
 
         window.closeQuickModal = function() {
-            document.getElementById('quick-modal').classList.add('hidden');
             quickModalContext = null;
+            document.getElementById('quick-modal').classList.add('hidden');
         };
 
         window.confirmQuickModal = function() {
-            const val = document.getElementById('quick-modal-input').value.trim();
-            if (!val || !quickModalContext) return;
-            const { key, selectId } = quickModalContext;
-            const venue = document.getElementById('log-venue')?.value || state.venues[0];
-            if (key === 'horses') {
-                if (!state.horsesByVenue[venue]) state.horsesByVenue[venue] = [];
-                if (!state.horsesByVenue[venue].includes(val)) state.horsesByVenue[venue].push(val);
-            } else if (key === 'tracks') {
-                if (!state.tracksByVenue[venue]) state.tracksByVenue[venue] = [];
-                if (!state.tracksByVenue[venue].includes(val)) state.tracksByVenue[venue].push(val);
-            } else if (Array.isArray(state[key])) {
-                if (!state[key].includes(val)) state[key].push(val);
-                if (key === 'venues') {
-                    if (!state.tracksByVenue[val]) state.tracksByVenue[val] = [];
-                    if (!state.horsesByVenue[val]) state.horsesByVenue[val] = [];
-                }
+            if (!quickModalContext) return;
+            const input = document.getElementById('quick-modal-input');
+            const val = input.value.trim();
+            if (!val) {
+                showToast('Please enter a name');
+                return;
             }
-            saveState();
-            populateAllFormDropdowns();
-            if (selectId) {
-                const el = document.getElementById(selectId);
-                if (el) el.value = val;
-            }
-            renderHeaderArcher();
-            renderManageLists();
-            updateSessionSummary();
+            const cb = quickModalContext.onConfirm;
             closeQuickModal();
-            showToast(`Added ${val}`);
+            cb(val);
+        };
+
+        window.quickAddOption = function(stateKey, selectId, title) {
+            openQuickModal(title, '', val => {
+                if (stateKey === 'tracks') {
+                    const venue = document.getElementById('log-venue')?.value || state.venues[0] || 'Home Arena';
+                    if (val.toLowerCase().startsWith('ihaa')) {
+                        if (!state.ihaaTracks.includes(val)) state.ihaaTracks.push(val);
+                    } else {
+                        if (!state.tracksByVenue[venue]) state.tracksByVenue[venue] = [];
+                        if (!state.tracksByVenue[venue].includes(val)) state.tracksByVenue[venue].push(val);
+                    }
+                    saveState();
+                    populateTrackDropdown();
+                    document.getElementById(selectId).value = val;
+                    handleHbTrackChange();
+                    showToast(`Added "${val}"`);
+                    return;
+                }
+
+                if (stateKey === 'horses') {
+                    const venue = document.getElementById('log-venue')?.value || state.venues[0] || 'Home Arena';
+                    if (!state.horsesByVenue[venue]) state.horsesByVenue[venue] = [];
+                    if (!state.horsesByVenue[venue].includes(val)) state.horsesByVenue[venue].push(val);
+                    saveState();
+                    populateHorseDropdown();
+                    document.getElementById(selectId).value = val;
+                    updateSessionSummary();
+                    showToast(`Added "${val}"`);
+                    return;
+                }
+
+                if (!Array.isArray(state[stateKey])) state[stateKey] = [];
+                if (!state[stateKey].includes(val)) state[stateKey].push(val);
+                saveState();
+                populateAllFormDropdowns();
+                const sel = document.getElementById(selectId);
+                if (sel) sel.value = val;
+                if (selectId === 'gr-dist') handleGroundDistChange();
+                if (selectId === 'gr-target') handleGroundTargetChange();
+                updateSessionSummary();
+                showToast(`Added "${val}"`);
+            }, 'Add');
+        };
+
+        window.quickAddGear = function(gearKey, selectId, title) {
+            openQuickModal(title, '', val => {
+                if (!Array.isArray(state[gearKey])) state[gearKey] = [];
+                if (!state[gearKey].includes(val)) state[gearKey].push(val);
+                saveState();
+                populateAllFormDropdowns();
+                const sel = document.getElementById(selectId);
+                if (sel) sel.value = val;
+                updateSessionSummary();
+                showToast(`Added "${val}"`);
+            }, 'Add');
         };
 
         window.exportBackupJson = function() {
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
+            a.href = url;
             a.download = `purple-hwasal-backup-${getTodayYYMMDD().replace(/\//g, '-')}.json`;
             a.click();
-            URL.revokeObjectURL(a.href);
-            showToast('Backup saved');
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON downloaded');
         };
 
         window.importBackupJson = function(event) {
@@ -4145,14 +4821,14 @@
             const reader = new FileReader();
             reader.onload = e => {
                 try {
-                    state = normalizeAndMigrateState(JSON.parse(e.target.result));
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || typeof parsed !== 'object') throw new Error('Invalid format');
+                    state = normalizeAndMigrateState(parsed);
                     saveState();
-                    populateAllFormDropdowns();
-                    renderHeaderArcher();
-                    renderHome();
-                    showToast('Backup restored');
-                } catch {
-                    showToast('Invalid backup file');
+                    initApp();
+                    showToast('Backup restored!');
+                } catch (err) {
+                    showToast('Invalid JSON backup file');
                 }
             };
             reader.readAsText(file);
@@ -4160,47 +4836,66 @@
         };
 
         window.exportRunsCsv = function() {
-            const headers = ['Date','Archer','Discipline','Venue','Event','Track/Distance','Horse','Target','Hand','Arrows','Score','Time','DrawStyle','Bow','Quiver','ArrowSet','Notes'];
-            const rows = state.runs.map(r => [
-                r.date, r.archer, r.discipline, r.venue, r.event, r.track || r.distance, r.horse, r.targetType, r.hand, r.arrowsCount, r.totalScore ?? r.scoreVal, r.time, r.drawStyle, r.bow, r.quiver, r.arrows, r.notes
-            ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
-            const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            if (!state.runs.length) {
+                showToast('No runs to export');
+                return;
+            }
+            const headers = ['id', 'archer', 'discipline', 'date', 'hand', 'event', 'venue', 'track', 'horse', 'distance', 'targetType', 'drawStyle', 'bow', 'quiver', 'arrows', 'arrowsCount', 'rawPts', 'scoreVal', 'totalScore', 'time', 'secPerArrow', 'notes'];
+            const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const rows = [headers.join(',')].concat(
+                state.runs.map(r => headers.map(h => escCsv(r[h])).join(','))
+            );
+            const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
+            a.href = url;
             a.download = `purple-hwasal-runs-${getTodayYYMMDD().replace(/\//g, '-')}.csv`;
             a.click();
-            URL.revokeObjectURL(a.href);
-            showToast('CSV downloaded');
+            URL.revokeObjectURL(url);
+            showToast('CSV exported');
         };
 
+        let pendingClearMode = 'runs';
+
         window.promptClearAllRuns = function() {
+            pendingClearMode = 'runs';
+            document.getElementById('confirm-clear-title').textContent = 'Clear All Runs?';
+            document.getElementById('confirm-clear-desc').textContent = 'This will permanently remove all logged runs from this device. Export a backup first if needed.';
             document.getElementById('confirm-clear-modal').classList.remove('hidden');
         };
 
         window.confirmClearAction = function() {
-            state.runs = [];
-            saveState();
             document.getElementById('confirm-clear-modal').classList.add('hidden');
-            renderHome();
-            showToast('All runs cleared');
+            if (pendingClearMode === 'runs') {
+                state.runs = [];
+                saveState();
+                renderHome();
+                renderHistory();
+                showToast('All runs cleared');
+            }
         };
 
         // =====================================================
-        // INITIALIZE APP
+        // INITIALIZATION
         // =====================================================
-        function init() {
+        function initApp() {
             document.getElementById('log-date').value = getTodayYYMMDD();
             renderHeaderArcher();
             populateAllFormDropdowns();
+            selectDiscipline('horseback');
+            handleHbTrackChange();
+            updateGroundTargetFacesVisibility();
             renderTargetBoards('hb-rings-grid');
             renderTargetBoards('gr-rings-grid');
-            handleHbTrackChange();
-            updateGroundSummary();
-            updateSessionSummary();
             renderHome();
             renderIhaaGradingTable();
+            clearManualSpeedRecords();
         }
-        init();
+
+        document.addEventListener('DOMContentLoaded', initApp);
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
     </script>
 </body>
 </html>
