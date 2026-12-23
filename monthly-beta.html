@@ -3585,29 +3585,57 @@
                     <polyline points="${coords.map(c=>c.join(',')).join(' ')}" stroke="currentColor" stroke-width="1.3" fill="none"/>
                     ${coords.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="currentColor"/>`).join('')}</svg>`;
             }
-function hitTotals(runs){
-    let hits=0, shots=0;
+function accuracyTotals(runs){
+    let hits=0, shots=0, points=0, scored=0;
     for(const r of runs){
         const n=count(r.arrowsCount);
-        const isHit = r.discipline==='ground' ? r.scoreMode==='hits' :
-            r.discipline==='horseback' ? r.targetMode==='other' :
-            r.discipline==='speed' && r.targetType && r.targetType!=='5pt Target';
-        const h=numeric(r.discipline==='ground'?r.scoreVal:r.rawPts);
-        if(isHit && n && Number.isInteger(h) && h>=0 && h<=n && r.validRun!==false){hits+=h;shots+=n}
+        const ground=r.discipline==='ground', horse=r.discipline==='horseback', speed=r.discipline==='speed';
+        const value=numeric(ground?r.scoreVal:r.rawPts);
+        if(!n || r.validRun===false || !Number.isSafeInteger(value) || value<0)continue;
+        const five=r.targetType==='5pt Target';
+        const binary=ground?r.scoreMode==='hits':horse?r.targetMode==='other':speed && r.targetType && !five;
+        const graded=horse?(r.targetMode==='5pt'||(!r.targetMode && five)):(ground||speed)&&five;
+        if(binary){
+            if(value<=n){hits+=value;shots+=n}
+        }else if(graded && value<=5*n){points+=value;scored+=n}
     }
-    return {hits,shots,rate:shots?Math.round(100*hits/shots):null};
+    // Each eligible arrow has equal weight, even across scoring modes.
+    const rate=scored+shots?Math.round(200*(points+5*hits)/(scored+shots))/10:null;
+    return {hits,shots,points,scored,rate};
 }
-function accuracySummary(rows){return rateText(hitTotals(rows.map(x=>x.run)).rate)}
+function accuracySummary(rows){return rateText(accuracyTotals(rows.map(x=>x.run)).rate)}
 function rateText(n){return n==null?'—':n+'%'}
+function monthBests(list){
+    const groups=new Map();
+    let officialRuns=0;
+    for(const r of list){
+        const official=r.discipline==='horseback' && r.ihaaEnabled===true;
+        if(official)officialRuns++;
+        if(r.validRun===false || !['horseback','ground','speed'].includes(r.discipline))continue;
+        const event=describe(r), speed=event.kind==='speed', n=count(r.arrowsCount);
+        if(event.value==null || !Number.isFinite(event.value) || !n)continue;
+        if(event.unit==='pts' && !official && (event.value<0 || (r.targetMode==='5pt'||r.targetType==='5pt Target') && event.value>5*n))continue;
+        const key=JSON.stringify([event.key,official,speed||official?null:n]);
+        const prev=groups.get(key);
+        if(prev && (event.unit==='s'?prev.value<=event.value:prev.value>=event.value))continue;
+        const title=speed?(r.speedMode==='timer'?'Speed Draw · FTR':'Speed Draw · FAR'):
+            event.kind==='horseback'?'Horseback Archery':'Ground Archery';
+        const detail=speed?event.condition:official?event.name:
+            [event.kind==='horseback'?event.name:r.distance,r.targetType,plural(n,'arrow')].filter(Boolean).join(' · ');
+        groups.set(key,{title,detail,official,value:event.value,result:fmt(event.value)+(event.unit==='%'?'%':' '+event.unit)});
+    }
+    const rows=[...groups.values()].sort((a,b)=>a.title.localeCompare(b.title)||a.detail.localeCompare(b.detail));
+    return {officialRuns,bests:rows.filter(x=>!x.official),officialBests:rows.filter(x=>x.official)};
+}
 function monthData(runs,key){
     const list=runs.filter(r=>dateKey(r.date)?.startsWith(key.slice(0,7)));
     const title=new Date(moment(key)).toLocaleDateString('en-GB',{timeZone:'UTC',month:'long',year:'numeric'});
     const parts=[['Horseback Archery','horseback'],['Ground Archery','ground'],['Speed Draw · FAR','speed','arrows'],['Speed Draw · FTR','speed','timer'],['Speed Draw · Other','speed','legacy']];
-    return {title,key,days:new Set(list.map(r=>dateKey(r.date))).size,runs:list.length,
-        arrows:list.reduce((s,r)=>s+(count(r.arrowsCount)||0),0),...hitTotals(list),
+    return {title,key,...monthBests(list),days:new Set(list.map(r=>dateKey(r.date))).size,runs:list.length,
+        arrows:list.reduce((s,r)=>s+(count(r.arrowsCount)||0),0),...accuracyTotals(list),
         parts:parts.map(([name,kind,mode])=>{
             const items=list.filter(r=>r.discipline===kind && (!mode || (mode==='legacy'?!['arrows','timer'].includes(r.speedMode):r.speedMode===mode)));
-            return {name,runs:items.length,...hitTotals(items)}
+            return {name,runs:items.length,...accuracyTotals(items)}
         })};
 }
 function metrics(m){return [['Arrows',m.arrows],['Runs',m.runs],['Training days',m.days],['Accuracy',rateText(m.rate)]]}
@@ -3631,8 +3659,11 @@ function openMonth(m,prev){
         c.font=weight+' '+size+'px Arial,sans-serif'; c.fillStyle=color;c.textAlign=align;c.fillText(s,x,y);
     }
     function box(x,y,w,h,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+    const start=m.parts[4].runs?1280:1200;
+    const extra=(m.bests.length?90+132*m.bests.length:0)+(m.officialRuns?110+132*Math.max(1,m.officialBests.length):0);
+    canvas.height=Math.max(1350,start+extra+108);
     const grad=c.createLinearGradient(0,0,1080,400);grad.addColorStop(0,'#492096');grad.addColorStop(1,'#a027df');
-    box(0,0,1080,1350,0,white);box(0,0,1080,380,0,grad);
+    box(0,0,1080,canvas.height,0,white);box(0,0,1080,380,0,grad);
     c.save();c.translate(925,138);c.strokeStyle='#ffffff30';c.lineWidth=10;
     for(const r of [44,92,140,188]){c.beginPath();c.arc(0,0,r,0,2*Math.PI);c.stroke()}
     c.beginPath();c.moveTo(0,0);c.lineTo(127,-127);c.moveTo(6,-44);c.lineTo(0,0);c.lineTo(44,-6);c.stroke();c.restore();
@@ -3643,23 +3674,46 @@ function openMonth(m,prev){
         const x=103+i%2*486,y=350+Math.floor(i/2)*155;
         text(val,x,y,70,violet);text(label,x,y+47,34,muted,500)
     });
-    const change=(r,p)=>r.rate==null||p.rate==null?'—':(r.rate>p.rate?'+':'')+(r.rate-p.rate)+' pp';
+    const change=(r,p)=>r.rate==null||p.rate==null?'—':(r.rate>p.rate?'+':'')+Number((r.rate-p.rate).toFixed(1))+' pp';
     const diff=change(m,prev);
     text('Accuracy vs '+prev.title,62,682,37);
     text(diff,1018,682,42,violet,700,'right');
-    text(m.shots?m.hits+' hits / '+m.shots+' arrows with hit records':'No hit data recorded',62,733,32,muted,500);
-    text('DISCIPLINE',62,831,30,muted);text('RUNS',640,831,30,muted,700,'right');
-    text('ACCURACY',851,831,30,muted,700,'right');text('CHANGE',1018,831,30,muted,700,'right');
-    const lines=[m.title,...metrics(m).map(a=>a.join(' ')),'Accuracy change '+diff];
+    const basis=[m.scored && m.points+' / '+(5*m.scored)+' points',m.shots && m.hits+' / '+m.shots+' hits'].filter(Boolean).join('  ·  ') || 'No accuracy data recorded';
+    text(basis,62,733,32,muted,500);
+    text('DISCIPLINE',62,831,30,muted);text('RUNS',580,831,30,muted,700,'right');
+    text('ACCURACY',790,831,30,muted,700,'right');text('CHANGE',1018,831,30,muted,700,'right');
+    const lines=[m.title,...metrics(m).map(a=>a.join(' ')),'Accuracy change '+diff,basis];
     m.parts.forEach((r,i)=>{
         if(i===4&&!r.runs)return;
         const y=903+i*81,d=change(r,prev.parts[i]);
         box(62,y-49,956,2,0,'#e7e0ee');
-        text(r.name,62,y,36); text(r.runs,640,y,36,ink,700,'right');
-        text(rateText(r.rate),851,y,36,violet,700,'right');text(d,1018,y,32,muted,500,'right');
+        text(r.name,62,y,36); text(r.runs,580,y,36,ink,700,'right');
+        text(rateText(r.rate),790,y,36,violet,700,'right');text(d,1018,y,32,muted,500,'right');
         lines.push(r.name+' '+r.runs+' runs '+rateText(r.rate)+' '+d);
     });
-    text('pp = percentage points    ·    — = unavailable',62,1302,31,muted,500);
+    let top=start;
+    function bestBlock(title,rows,official){
+        const height=80+132*Math.max(1,rows.length);
+        box(46,top,988,height,30,official?'#e6f7ef':'#f6f0ff');
+        const accent=official?'#126548':violet;
+        text(title,82,top+54,34,accent);lines.push(title);
+        if(!rows.length){text('No valid scores recorded',82,top+150,34,muted);lines.push('No valid scores recorded')}
+        rows.forEach((row,i)=>{
+            const y=top+128+i*132;
+            if(i)box(82,y-51,916,2,0,'#dcd6e7');
+            text(official?'Best score':row.title,82,y,37);
+            text(row.result,995,y,42,accent,700,'right');
+            c.font='500 32px Arial,sans-serif';
+            let detail=row.detail;
+            while(c.measureText(detail).width>880)detail=detail.slice(0,-1);
+            text(detail+(detail===row.detail?'':'…'),82,y+45,32,muted,500);
+            lines.push(row.title+' '+row.detail+' '+row.result);
+        });
+        top+=height+20;
+    }
+    if(m.bests.length)bestBlock('MONTHLY BESTS',m.bests,false);
+    if(m.officialRuns)bestBlock('IHAA   ·   '+plural(m.officialRuns,'run'),m.officialBests,true);
+    text('pp = percentage points    ·    — = unavailable',62,canvas.height-40,31,muted,500);
     canvas.setAttribute('aria-label',lines.join('. '));
     const save=el('ph-save'),share=el('ph-share'),name='Purple-Hwasal-'+m.key.slice(0,7)+'.png';
     const url=canvas.toDataURL('image/png');save.href=url;save.download=name;
@@ -3671,7 +3725,7 @@ function openMonth(m,prev){
     dlg.showModal();dlg.scrollTop=0;
 }
 
-function accuracyForRow(row){return hitTotals([row.run]).rate}
+function accuracyForRow(row){return accuracyTotals([row.run]).rate}
             function speedResultText(row) {
                 if (!row) return 'No result recorded';
                 return row.run.speedMode==='timer'
@@ -3703,7 +3757,7 @@ function accuracyForRow(row){return hitTotals([row.run]).rate}
                     } else {
                         const acc=accuracyForRow(best);
                         const points=best.unit==='pts' ? label(best.value,'points') : '';
-                        out.push({kind,value:[points,acc==null?'':Math.round(acc)+'% accuracy'].filter(Boolean).join(' · ') || 'No score data',condition:best.run.targetType || best.condition,run:best});
+                        out.push({kind,value:[points,acc==null?'':acc+'% accuracy'].filter(Boolean).join(' · ') || 'No score data',condition:best.run.targetType || best.condition,run:best});
                     }
                 }
                 return out;
@@ -3722,7 +3776,7 @@ function accuracyForRow(row){return hitTotals([row.run]).rate}
                     return `${label(best.value,best.unit==='pts'?'points':'%')}${details.length?' · '+details.join(' · '):''}`;
                 }
                 const acc=accuracyForRow(best);
-                return `${best.unit==='pts'?label(best.value,'points'):label(best.value,'%')}${acc==null?'':' · '+Math.round(acc)+'% accuracy'}${best.run.targetType?' · '+best.run.targetType:''}`;
+                return `${best.unit==='pts'?label(best.value,'points'):label(best.value,'%')}${acc==null?'':' · '+acc+'% accuracy'}${best.run.targetType?' · '+best.run.targetType:''}`;
             }
             function overview() {
                 const {rows,days,events}=model;
@@ -4218,7 +4272,7 @@ function accuracyForRow(row){return hitTotals([row.run]).rate}
             function draw() {
                 destroyCharts();
                 el('pg-mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
-                el('pg-explain').textContent=view==='daily' ? 'One point per day for each event. Scores and times use the daily mean. Accuracy uses total hits divided by total arrows with hit data.' : 'Each point is one run, in the order it was recorded.';
+                el('pg-explain').textContent=view==='daily' ? 'One point per day for each event. Scores and times use the daily mean. Accuracy uses points out of 5 or hits per arrow, weighted by arrows with results.' : 'Each point is one run, in the order it was recorded.';
                 const area=el('pg-charts');
                 area.replaceChildren();
                 if (!model.events.length) area.innerHTML=empty('No events to chart.');
