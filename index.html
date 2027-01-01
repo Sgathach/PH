@@ -1443,6 +1443,13 @@ html:lang(mn) .towerChoice{--toggleWidth:68px}
 #month45 button:last-child em{background:#8424c3}
 #month45 button:active{opacity:.65}
 #month45 summary{color:#7421ad;padding:14px 2px;font-weight:650;cursor:pointer}
+
+#ph-months button.monthLine{width:100%;text-align:left;min-height:44px;color:inherit}
+#ph-months .monthLine strong:after{content:' ›';color:#8127be;font-weight:800;font-size:16px}
+#ph-months .monthLine:active{background:#f5ecff}
+#month45 .sets46 button{min-height:42px;grid-template-columns:30% 1fr 30%}
+#month45 .sets46 button:last-child em{background:#167760}
+#month45 .sets46 button:first-of-type em{background:#85c8b6}
 </style>
 <details id="unfinished-box" hidden>
 <summary><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span id="unfinished-title">Unfinished runs</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
@@ -3156,7 +3163,7 @@ window.phAndroidBack=()=>{
   }
  }
  appBackNavigation=true;
- try{switchTab(phoneTabs.pop()||'home')}finally{appBackNavigation=false}
+ try{const entry=phoneTabs.pop();switchTab(entry?.tab||entry||'home',entry?.monthly)}finally{appBackNavigation=false}
  return true
 };
 
@@ -3169,8 +3176,10 @@ window.phAndroidBack=()=>{
             if(currentSpeedModeCard!==mode) switchSpeedModeCard(mode);storeSetup();
             syncLogHeading();
         };
-        window.switchTab = function(tab) {
-document.getElementById("month45")?.remove();
+        window.switchTab = function(tab,restoreMonthly) {
+const monthPanel=document.getElementById('month45');
+const monthly=monthPanel?.snapshot47();
+monthPanel?.remove();
 const requested=tab,wasCompare=document.body.classList.contains('inCompare');
 if(tab==='compare')tab='progress';
 document.body.classList.toggle('inCompare',requested==='compare');
@@ -3180,7 +3189,8 @@ document.body.classList.toggle('inCompare',requested==='compare');
             const current=['home','log','progress','history','manage'].find(t=>!document.getElementById(`tab-${t}`)?.classList.contains('hidden'));
             if(!appBackNavigation&&current&&(current==='progress'&&wasCompare?'compare':current)!==requested){
  const previous=current==='progress'&&wasCompare?'compare':current;
- if(requested==='home')phoneTabs.length=0;else{phoneTabs.push(previous);if(phoneTabs.length>50)phoneTabs.shift()}
+ if(requested==='home')phoneTabs.length=0;else{phoneTabs.push(monthly?{tab:previous,monthly}:previous);if(phoneTabs.length>50)phoneTabs.shift()}
+ if(!window.PhoneFiles&&monthly)history.replaceState({purpleHwasalTab:'compare',monthly},'');
  if(!window.PhoneFiles)history.pushState({purpleHwasalTab:requested},'','#'+requested);
 }
 collapseSessionDrawer();
@@ -3220,6 +3230,7 @@ if (tab === 'home'){ihEl('unfinished-box').open=false;renderHome();listDrafts()}
             if (tab !== 'progress') clearProgressCharts();
             if (tab === 'progress') {
                 progress.destination(requested==='compare');
+                if(requested==='compare'&&restoreMonthly)progress.restoreMonth47(restoreMonthly);
             }
             if (tab === 'history') {
                 populateFilterDropdowns('hist');
@@ -3235,8 +3246,7 @@ if (tab === 'home'){ihEl('unfinished-box').open=false;renderHome();listDrafts()}
         window.addEventListener('popstate',event=>{
             const tab=event.state?.purpleHwasalTab || 'home';
             appBackNavigation=true;
-            switchTab(tab);
-            appBackNavigation=false;
+            try{switchTab(tab,event.state?.monthly)}finally{appBackNavigation=false}
         });
 
         window.changeActiveArcher = function(name) {
@@ -6055,17 +6065,20 @@ function monthly(runs){
         const m=monthData(runs,shiftMonth(today(),offset));
         root.innerHTML=`<div class="dashHead"><button aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button><strong aria-live="polite">${m.title}</strong><button aria-label="Next month" ${offset===0?'disabled':''}><i class="fa-solid fa-chevron-right"></i></button></div>
         <div class="totals">${[['Training days',m.days],['Total runs',m.runs],['Total arrows',m.arrows]].map(([label,n])=>'<span><b>'+n+'</b>'+label+'</span>').join('')}</div>
-        <div>${m.parts.map(p=>'<div class="dashRow monthLine">'+icon(p.icon)+'<span>'+esc(p.name.split(' · ')[0])+(p.name.includes(' · ')?'<small>'+esc(p.name.split(' · ')[1])+'</small>':'')+'</span><small>'+plural(p.runs,'run')+'</small><strong>'+esc(p.formatted)+'</strong></div>').join('')}</div>
+        <div>${m.parts.map(p=>'<button type="button" class="dashRow monthLine">'+icon(p.icon)+'<span>'+esc(p.name.split(' · ')[0])+(p.name.includes(' · ')?'<small>'+esc(p.name.split(' · ')[1])+'</small>':'')+'</span><small>'+plural(p.runs,'run')+'</small><strong>'+esc(p.formatted)+'</strong></button>').join('')}</div>
         ${m.bulls.scored?'<div class="monthGold"><strong><i class="fa-solid fa-bullseye"></i> '+dx(1)+' · '+m.bulls.gold+'</strong><span>'+usage(9)+' · '+m.bulls.scored+'</span></div>':''}
         <div class="dashHead"><details class="monthInfo"><summary><i class="fa-solid fa-circle-info"></i> Performance</summary><div>5pt = Point accuracy</div><div>Other = Hit rate</div><div>Speed Draw = Avg. seconds/arrow</div>${m.parts.some(p=>p.id==='ih')?'<div>IHAA = Point accuracy before adjustments</div>':''}</details><button aria-haspopup="dialog">View recap <i class="fa-solid fa-chevron-right"></i></button></div>`;
-        const [prev,next,detail]=root.querySelectorAll('button');
+        const [prev,next,detail]=root.querySelectorAll('.dashHead button');
+        root.querySelectorAll('.monthLine').forEach((button,i)=>{
+          button.onclick=()=>compareMonths45(m.parts[i],m,monthData(runs,shiftMonth(m.key,-1)),offset)
+        });
 const create=document.createElement('button');create.id='createRecap';create.innerHTML='<i class="fa-solid fa-sliders"></i> Create your own summary';create.onclick=()=>{recaps(true,m.key);drawer.showModal()};root.append(create);
         prev.onclick=()=>showMonth(offset-1);
         next.onclick=()=>showMonth(offset+1);
         detail.onclick=()=>openMonth({...m,...monthBests(runs,m.key)},monthData(runs,shiftMonth(today(),offset-1)));
     }
     function icon(i){return '<i aria-hidden="true" class="fa-solid fa-'+['horse-head','bullseye','stopwatch'][i]+'"></i>'}
-    showMonth(0);
+    root.showMonth46=showMonth;showMonth(0);
     const latest=el('latest');
     latest.replaceChildren();
     const recent=runs.slice().sort((a,b)=>(dateKey(b.date)||'').localeCompare(dateKey(a.date)||'')).slice(0,3);
@@ -6164,8 +6177,18 @@ function linkMonth45(canvas,links,m,prev){
   buttons.forEach((b,i)=>Object.assign(b.style,{top:(origin+links[i].y*scale)+'px',height:(links[i].h*scale)+'px'}))
  });watch45.observe(canvas)
 }
-function compareMonths45(row,m,prev){
- switchTab('compare');
+// Rebuild from current records so edits in History are reflected on return.
+function restoreMonth47(route){
+ if(route.archer!==state.activeArcher)return;
+ const runs=state.runs.filter(r=>(r.archer||state.activeArcher)===route.archer);
+ const m=monthData(runs,route.key),row=m.parts.find(p=>p.id===route.kind);
+ if(!row)return;
+ const prev=monthData(runs,shiftMonth(m.key,-1));
+ if(route.homeOffset==null)Object.assign(m,monthBests(runs,m.key));
+ compareMonths45(row,m,prev,route.homeOffset,route)
+}
+function compareMonths45(row,m,prev,homeOffset,restore){
+ if(!restore)switchTab('compare');
  const panel=document.createElement('section');panel.id='month45';panel.dataset.original='';
  el('tab-progress').before(panel);
  const kind=recapKinds.find(k=>k[0]===row.id),ground=row.icon===1;
@@ -6173,8 +6196,8 @@ function compareMonths45(row,m,prev){
  const names=months.map(month=>new Date(moment(month.key)).toLocaleDateString(locale,{month:'long',year:'numeric',timeZone:'UTC'}));
  const title=tr(['Horseback Archery','Ground Archery','Speed Draw'][row.icon]);
  const sub=tr(({gr5:'5pt Target',hb5:'5pt Target',grOther:'Other',hbOther:'Other',timer:'F.T.R.',arrows:'F.A.R.',metro:'Metronome',ih:'IHAA'})[row.id]||'Other');
- panel.innerHTML='<div class="top45"><button>‹ '+esc(tr('Monthly recap'))+'</button><b>'+esc(tr('Compare'))+'</b></div><h2>'+esc(title)+'</h2><strong>'+esc(sub)+'</strong><p>'+esc(names.join(' → '))+'</p>';
- panel.querySelector('button').onclick=()=>{switchTab('home');openMonth(m,prev)};
+ panel.innerHTML='<div class="top45"><button>‹ '+esc(tr(homeOffset==null?'Monthly recap':'Home'))+'</button><b>'+esc(tr('Compare'))+'</b></div><h2>'+esc(title)+'</h2><strong>'+esc(sub)+'</strong><p>'+esc(names.join(' → '))+'</p>';
+ panel.querySelector('button').onclick=()=>{switchTab('home');if(homeOffset==null)openMonth(m,prev);else el('ph-months').showMonth46(homeOffset)};
  const groupName=r=>ground?r.targetType:row.icon===0?r.track:row.id==='timer'?fmt(r.time)+' '+tr('s'):row.id==='arrows'?plural(r.arrowsCount,'arrow'):sub;
  const groups=new Map();
  data.forEach((list,i)=>list.forEach(r=>{
@@ -6183,32 +6206,61 @@ function compareMonths45(row,m,prev){
   if(!groups.has(key))groups.set(key,{name,distance,rows:[[],[]]});
   groups.get(key).rows[i].push(r)
  }));
- function draw(parent,label,lists){
+ const ih=row.id==='ih';
+ const accuracy={en:'Target accuracy',ko:'과녁 득점률',mn:'Байны онооны хувь',id:'Akurasi poin sasaran'}[locale];
+ const average={en:'Average completed set score',ko:'완료한 세트 평균 점수',mn:'Дууссан багцын дундаж оноо',id:'Rata-rata skor set lengkap'}[locale];
+ function setAverage(list){
+  const sets=groups36(list).filter(g=>!g.status);
+  const value=sets.length?mean36(sets.map(g=>g.score)):null;
+  return {value,runs:sets.length,items:sets.flatMap(g=>g.items),formatted:value==null?'—':fix36(value)+' '+tr('pts')}
+ }
+ function draw(parent,label,lists,sets=false){
+  if(sets){
+   const stats=lists.map(setAverage);
+   if(!stats.some(s=>s.runs))return;
+   const diff=stats.every(s=>s.value!=null)?Number((stats[1].value-stats[0].value).toFixed(3)):null;
+   const change=diff==null?'—':(diff>0?'↑ ':diff<0?'↓ ':'')+fix36(Math.abs(diff));
+   return pair(parent,label,stats.map(s=>s.items),stats,change,!diff?'#685975':diff>0?'#087956':'#be3045',true)
+  }
   const stats=lists.map(list=>recapRow(list,kind)),{change,color}=difference45(stats[1],stats[0]);
+  pair(parent,label,lists,stats,change,color,false)
+ }
+ function pair(parent,label,lists,stats,change,color,sets){
   const box=document.createElement('div');box.className='pair45';
+  if(sets)box.classList.add('sets46');
   box.innerHTML='<div><b>'+esc(label)+'</b><strong style="color:'+color+'">'+esc(change)+'</strong></div>';
-  const max=row.pace?Math.max(1,...stats.map(s=>s.value||0)):100;
+  const max=sets||row.pace?Math.max(1,...stats.map(s=>s.value||0)):100;
   stats.forEach((s,i)=>{
    const b=document.createElement('button');b.type='button';b.disabled=!s.runs;
    b.innerHTML='<span>'+esc(names[i])+'</span><i><em style="width:'+100*(s.value||0)/max+'%"></em></i><b>'+esc(s.value==null&&s.runs?plural(s.runs,'run'):s.formatted)+'</b>';
-   b.onclick=()=>HistoryScope.open(lists[i],[names[i],sub,label].join(' · '));box.append(b)
+   if(sets&&s.runs)b.querySelector('span').append(document.createElement('br'),countSets36(s.runs));
+   b.onclick=()=>HistoryScope.open(lists[i],[names[i],sub,parent.querySelector('h3')?.textContent,label].filter(Boolean).join(' · '));box.append(b)
   });parent.append(box)
  }
- draw(panel,words45(ground?2:3),data);
+ draw(panel,words45(ground?2:3)+(ih?' · '+accuracy:''),data);
  const note=document.createElement('small');note.textContent=words45(4);panel.append(note);
  let last,section,parent=panel;
  const older=document.createElement('details'),summary=document.createElement('summary');
  summary.textContent=names[0]+' · '+({en:'Previous only',ko:'지난달에만 기록',mn:'Зөвхөн өмнөх сар',id:'Hanya bulan sebelumnya'})[locale];older.append(summary);
  for(const {name,distance,rows} of [...groups.values()].sort((a,b)=>Number(!!b.rows[1].length)-Number(!!a.rows[1].length)||natural(String(a.name),String(b.name))||natural(String(a.distance),String(b.distance)))){
   if(!rows[1].length&&parent===panel){panel.append(older);parent=older;section=null}
-  if(!section||ground&&last!==name){
+  if(!section||(ground||ih)&&last!==name){
    section=document.createElement('article');parent.append(section);
-   if(ground){const h=document.createElement('h3');h.textContent=name;section.append(h)}
+   if(ground||ih){const h=document.createElement('h3');h.textContent=name;section.append(h)}
    last=name
   }
-  draw(section,distance||name,rows)
+  draw(section,ih?accuracy:distance||name,rows);if(ih)draw(section,average,rows,true)
  }
- window.scrollTo(0,0);document.querySelector('main').scrollTop=0
+ const main=document.querySelector('main'),archer=state.activeArcher;
+ panel.snapshot47=()=>({archer,key:m.key,kind:row.id,homeOffset,expanded:older.open,y:window.scrollY,mainY:main.scrollTop});
+ older.open=!!restore?.expanded;
+ function position(){
+  if(!panel.isConnected)return;
+  window.scrollTo({top:restore?.y||0,behavior:'instant'});
+  main.scrollTop=restore?.mainY||0
+ }
+ position();
+ if(restore)requestAnimationFrame(position)
 }
 function paintRecap(m,prev,source){
 
@@ -7910,7 +7962,7 @@ for(const prefix of ['prog','hist']){
  }
  dashPrefs.clear();
 }
-return {renameFilter,destination,validDate:dateKey,render,category,reset,leave,monthly, accuracyText:r=>rateText(singleRate(accuracyTotals([r])))};
+return {restoreMonth47,renameFilter,destination,validDate:dateKey,render,category,reset,leave,monthly, accuracyText:r=>rateText(singleRate(accuracyTotals([r])))};
         })();
         window.renderProgress=progress.render;
         window.setProgCat=progress.category;
@@ -13413,7 +13465,7 @@ function activate(i){
 }
 sections[0].before($('language-row'));
 sections[2].lastChild.append(ihInfo);
-const version42=make('div','version42','Purple Hwasal · v0.45');
+const version42=make('div','version42','Purple Hwasal · v0.47');
 version42.dataset.original='';
 sections[4].lastChild.append(storage,$('phHelp'),version42);
 const pref=make('button','pref31');sections[0].lastChild.append(pref);
